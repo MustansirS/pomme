@@ -1,0 +1,137 @@
+import Foundation
+import FrenchGateCore
+import SwiftData
+
+/// Progress on one exercise, found by the exercise's id.
+@Model
+final class StoredReview {
+    @Attribute(.unique) var id: String
+    var step: Int
+    var due: Date
+    var lastSeen: Date
+
+    init(id: String, _ record: ReviewRecord) {
+        self.id = id
+        step = record.step
+        due = record.due
+        lastSeen = record.lastSeen
+    }
+
+    var record: ReviewRecord {
+        get { ReviewRecord(step: step, due: due, lastSeen: lastSeen) }
+        set { (step, due, lastSeen) = (newValue.step, newValue.due, newValue.lastSeen) }
+    }
+}
+
+@Model
+final class StoredSessionType {
+    @Attribute(.unique) var id: UUID
+    var position: Int
+    /// A `SessionType` as JSON, so new options can be added without changing the database.
+    var settings: Data
+
+    init(_ type: SessionType, position: Int) throws {
+        id = type.id
+        settings = try JSONEncoder().encode(type)
+        self.position = position
+    }
+}
+
+/// A first attempt at an exercise. Skill scores are worked out from these.
+@Model
+final class StoredAnswer {
+    var exerciseID: String
+    var date: Date
+    var correct: Bool
+
+    init(exerciseID: String, date: Date, correct: Bool) {
+        self.exerciseID = exerciseID
+        self.date = date
+        self.correct = correct
+    }
+
+    var record: AnswerRecord { AnswerRecord(exerciseID: exerciseID, date: date, correct: correct) }
+}
+
+/// A word the user marked as known or not known.
+@Model
+final class StoredMark {
+    @Attribute(.unique) var id: String
+    var isKnown: Bool
+    var date: Date
+    var checkDue: Date
+
+    init(id: String, _ mark: WordMark) {
+        self.id = id
+        (isKnown, date, checkDue) = (mark.isKnown, mark.date, mark.checkDue)
+    }
+
+    var mark: WordMark {
+        get { WordMark(isKnown: isKnown, date: date, checkDue: checkDue) }
+        set { (isKnown, date, checkDue) = (newValue.isKnown, newValue.date, newValue.checkDue) }
+    }
+}
+
+/// A day on which at least one session was finished.
+@Model
+final class StudyDay {
+    @Attribute(.unique) var key: String
+    init(key: String) { self.key = key }
+}
+
+enum Storage {
+    /// Each app test names its own empty storage with `-testRun`, so none has to reinstall the app.
+    private static let testRun = UserDefaults.standard.string(forKey: "testRun")
+    static let folder = testRun.map { URL.temporaryDirectory.appending(path: "FrenchGate-\($0)") }
+        ?? URL.applicationSupportDirectory.appending(path: "FrenchGate")
+    nonisolated(unsafe) static let defaults = testRun.flatMap { UserDefaults(suiteName: "test-\($0)") } ?? .standard
+    static let gate = FileGate(url: folder.appending(path: "unlock.json"))
+    static let sessionFile = folder.appending(path: "current-session.json")
+
+    static func makeContainer() throws -> ModelContainer {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return try ModelContainer(
+            for: StoredReview.self, StoredAnswer.self, StoredSessionType.self, StudyDay.self, StoredMark.self,
+            configurations: ModelConfiguration(url: folder.appending(path: "progress.store")))
+    }
+
+    /// Adds the starter sessions the first time the app runs, and brings older data up to date.
+    @MainActor
+    static func addStarterData(to context: ModelContext) throws {
+        try once("addedStarterSessions") {
+            guard try context.fetchCount(FetchDescriptor<StoredSessionType>()) == 0 else { return }
+            for (index, type) in SessionType.starters.enumerated() {
+                context.insert(try StoredSessionType(type, position: index))
+            }
+            try context.save()
+        }
+        try once("addedWeakSpots") {
+            let types = try context.fetch(FetchDescriptor<StoredSessionType>())
+            guard !types.contains(where: { $0.id == SessionType.weakSpots.id }) else { return }
+            context.insert(try StoredSessionType(.weakSpots, position: (types.map(\.position).max() ?? -1) + 1))
+            try context.save()
+        }
+        try once("renamedGenderSession") {
+            for stored in try context.fetch(FetchDescriptor<StoredSessionType>()) {
+                guard var type = try? JSONDecoder().decode(SessionType.self, from: stored.settings), type.name == "Un or une?" else { continue }
+                type.name = "Le or la?"
+                stored.settings = try JSONEncoder().encode(type)
+            }
+            try context.save()
+        }
+        // Progress made before answers were kept still counts: the last result for each exercise is known.
+        try once("countedEarlierReviews") {
+            guard try context.fetchCount(FetchDescriptor<StoredAnswer>()) == 0 else { return }
+            for review in try context.fetch(FetchDescriptor<StoredReview>()) {
+                context.insert(StoredAnswer(exerciseID: review.id, date: review.lastSeen, correct: review.step > 0))
+            }
+            try context.save()
+        }
+    }
+
+    private static func once(_ key: String, _ work: () throws -> Void) rethrows {
+        guard !defaults.bool(forKey: key) else { return }
+        try work()
+        defaults.set(true, forKey: key)
+    }
+}

@@ -1,0 +1,234 @@
+import FrenchGateCore
+import SwiftUI
+
+/// Swipe right on words you know and left on words you don't.
+struct WordSortView: View {
+    private struct Sorted {
+        let word: Entry
+        let isKnown: Bool
+    }
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var word: Entry?
+    @State private var offset = CGSize.zero
+    @State private var isLeaving = false
+    @State private var history: [Sorted] = []
+    @State private var levelChange: String?
+
+    private var isStill: Bool { reduceMotion || Motion.isStill }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            VStack(spacing: 4) {
+                Text("Do you know it?").font(Theme.title).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
+                Text(levelChange ?? "Level \(model.sortLevel.name) words")
+                    .font(Theme.caption).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("sort-level")
+            }
+            Spacer(minLength: 0)
+            if let word {
+                card(word)
+            } else {
+                SittingDragon(wake: 1, flame: 1).frame(height: 170)
+                Text("You've sorted every word there is.").font(Theme.body).foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 0)
+            Text(tally)
+                .font(Theme.caption).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+                // The card stays where it is when this gets shorter.
+                .lineLimit(2, reservesSpace: true)
+                .accessibilityIdentifier("tally")
+            if word != nil {
+                HStack(spacing: 12) {
+                    Button("I don't") { sort(isKnown: false) }.buttonStyle(GateButtonStyle(kind: .outlined))
+                    Button("I know it") { sort(isKnown: true) }.buttonStyle(GateButtonStyle())
+                }
+            }
+            NavigationLink { KnownWordsView() } label: {
+                LinkRow(title: "Words you know", details: "\(model.knownWords.count) marked as known")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("known-words")
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
+        .background { NightBackground() }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("Undo", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty || isLeaving)
+        }
+        // A word marked elsewhere meanwhile, such as in the list, must not be offered again.
+        .onAppear { if word.map({ model.marks[$0.id] != nil }) ?? true { word = model.nextWordToSort() } }
+        .onDisappear { model.refresh() }
+    }
+
+    private func card(_ word: Entry) -> some View {
+        let pull = min(1, abs(offset.width) / 110)
+        return WordFace(word: word)
+            .frame(maxWidth: .infinity, minHeight: 230)
+            .padding(.horizontal, 30)
+            .background(Theme.panel, in: ScoopedCorners())
+            .overlay { VineFrame(corner: 72) }
+            .overlay(alignment: offset.width > 0 ? .topLeading : .topTrailing) {
+                Text(offset.width > 0 ? "I know it" : "I don't")
+                    .font(Theme.heading)
+                    .foregroundStyle(Theme.night)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(offset.width > 0 ? Theme.good : Theme.bad, in: Capsule())
+                    .padding(14)
+                    .opacity(pull)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+            .offset(x: offset.width, y: offset.height * 0.3)
+            .rotationEffect(.degrees(offset.width / 22))
+            .gesture(DragGesture()
+                .onChanged { if !isLeaving { offset = $0.translation } }
+                .onEnded { drag in
+                    let end = abs(drag.predictedEndTranslation.width) > abs(drag.translation.width) ? drag.predictedEndTranslation.width : drag.translation.width
+                    // A quick flick counts too, as long as it is clearly sideways.
+                    if abs(end) > 130, abs(drag.translation.width) > 30, end * drag.translation.width > 0 {
+                        sort(isKnown: end > 0)
+                    } else {
+                        withAnimation(isStill ? nil : .spring(duration: 0.35)) { offset = .zero }
+                    }
+                })
+            .id(word.id)
+            .transition(isStill ? .identity : .scale(scale: 0.9).combined(with: .opacity))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("sort-card")
+    }
+
+    private var tally: String {
+        guard !history.isEmpty else { return "Swipe right if you know it, left if you don't. Stop whenever you like." }
+        let known = history.filter(\.isKnown).count
+        return "This time: \(known) known, \(history.count - known) to learn"
+    }
+
+    private func sort(isKnown: Bool) {
+        guard let sorted = word, !isLeaving else { return }
+        isLeaving = true
+        withAnimation(isStill ? nil : .easeIn(duration: 0.2)) {
+            offset = CGSize(width: isKnown ? 600 : -600, height: offset.height)
+        } completion: {
+            let before = model.sortLevel
+            model.mark(sorted.id, isKnown: isKnown)
+            history.append(Sorted(word: sorted, isKnown: isKnown))
+            let after = model.sortLevel
+            if after != before {
+                levelChange = after > before ? "You know most of these, so here are \(after.name) words" : "Back to \(after.name) words"
+            } else if history.count.isMultiple(of: 4) {
+                levelChange = nil
+            }
+            show(model.nextWordToSort())
+        }
+    }
+
+    private func undo() {
+        guard let last = history.popLast() else { return }
+        model.removeMark(last.word.id)
+        levelChange = nil
+        show(last.word)
+    }
+
+    private func show(_ next: Entry?) {
+        offset = .zero
+        withAnimation(isStill ? nil : .easeOut(duration: 0.2)) { word = next }
+        isLeaving = false
+    }
+}
+
+/// A word with its meaning and a speaker button.
+private struct WordFace: View {
+    let word: Entry
+
+    var body: some View {
+        VStack(spacing: 8) {
+            let french = word.answers(in: .french)[0]
+            Text(french)
+                .font(french.count > 16 ? Theme.title : Theme.hero)
+                .foregroundStyle(Theme.text)
+                .minimumScaleFactor(0.6)
+                .accessibilityIdentifier("word")
+            Text(word.answers(in: .english).prefix(2).joined(separator: " / "))
+                .font(Theme.body)
+                .foregroundStyle(Theme.action)
+            SpeakerButton(text: french)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.vertical, 20)
+    }
+}
+
+/// Every word marked as known, newest first.
+struct KnownWordsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let words = model.knownWords
+        ScrollView {
+            LazyVStack(spacing: 10) {
+                Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
+                Text(words.isEmpty
+                    ? "Words you mark as known are listed here."
+                    : "These stay out of the widget and your sessions. Now and then one comes back as a check, and if you miss it, it returns to normal practice.")
+                    .font(Theme.caption).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 8)
+                ForEach(words) { word in
+                    let french = word.answers(in: .french)[0]
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(french).font(Theme.heading).foregroundStyle(Theme.text)
+                            Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.caption).foregroundStyle(Theme.muted)
+                        }
+                        .accessibilityElement(children: .combine)
+                        Spacer(minLength: 8)
+                        Button("Undo") { withAnimation(Motion.isStill ? nil : .default) { model.removeMark(word.id) } }
+                            .font(Theme.body)
+                            .foregroundStyle(Theme.action)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .accessibilityLabel("Undo \(french)")
+                    }
+                    .panel()
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background { NightBackground() }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// One word, opened by tapping the Lock Screen widget.
+struct WordSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let word: Entry
+
+    var body: some View {
+        VStack(spacing: 16) {
+            WordFace(word: word)
+                .frame(maxWidth: .infinity, minHeight: 200)
+                .padding(.horizontal, 30)
+                .overlay { VineFrame(corner: 72) }
+            Button("I know this") { choose(isKnown: true) }.buttonStyle(GateButtonStyle())
+            Button("Keep showing me") { choose(isKnown: false) }.buttonStyle(GateButtonStyle(kind: .outlined))
+        }
+        .padding(24)
+        .frame(maxHeight: .infinity)
+        .background { NightBackground() }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func choose(isKnown: Bool) {
+        model.mark(word.id, isKnown: isKnown)
+        model.refresh()
+        dismiss()
+    }
+}

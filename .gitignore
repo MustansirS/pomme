@@ -1,0 +1,7 @@
+.DS_Store
+xcuserdata/
+.build/
+.swiftpm/
+DerivedData/
+# Xcode's index, written here by a command-line build
+FrenchGate.xcodeproj/-Xcc/

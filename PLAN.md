@@ -1,0 +1,179 @@
+# French Gate: plan
+
+Our shared reference. I tick things off here as they are built **and** tested.
+Status: `[x]` done, `[~]` started, `[ ]` not started.
+
+## What you asked for
+
+1. **Vocabulary section.** Today's sessions (Standard, Quick 5, Hard 20, Practice) all move into it.
+2. **New sections:** verbs, nouns, prepositions, cognates and faux amis (with English), adverbs, and as many of the basic grammar topics as possible.
+3. **Careful control in Verbs.** Choose infinitives, participles or conjugations. For conjugations, choose exactly which tenses.
+4. **Composite sections,** such as translating full sentences.
+5. **A level switch for the whole app** (A1, A2, B1 and so on). Every exercise and session scales with it.
+
+Still true from the original brief: Instagram and YouTube unlock together after a session, the app also works purely for learning, everything stays on the phone, and it is free.
+
+## How it will work
+
+### Levels
+- One switch on Home sets your level. It applies everywhere at once.
+- Every word, verb, tense and exercise has its own level. You see your level and below, never above.
+- New material comes from your own level first. Easier material returns when it is due for review.
+- Changing level never deletes progress.
+- If you pick tenses yourself, your choice wins, even if a tense is above your level.
+- Your own word lists have no level, so they are always available.
+
+### Sections and sessions
+- Home shows the level switch and the sections. Opening a section shows its saved sessions.
+- Any session can be edited: length, topics, direction, checking rules, unlock time.
+- Any session can be the one that unlocks Instagram and YouTube.
+
+### Verbs
+
+| Control | Choices |
+|---|---|
+| What to practise | Infinitives (meaning), past participles, present participles, conjugations. Any mix. |
+| Tenses | "Match my level", or tick each one |
+| After each answer | Show the présent for comparison: all persons, same person, or off |
+| Verb types | Regular -er, -ir, -re, irregular, reflexive |
+
+| Level | Tenses added when matching your level |
+|---|---|
+| A1 | présent, futur proche, impératif |
+| A2 | passé composé, imparfait, futur simple, passé récent |
+| B1 | conditionnel présent, subjonctif présent, plus-que-parfait |
+| B2 | futur antérieur, conditionnel passé, subjonctif passé |
+| C1 | passé simple |
+
+Verb answers are checked more strictly than vocabulary: `parle` is never accepted for `parlé`, even with missing accents allowed, because it is a different form.
+
+### Sessions that adapt to you
+- Every first try is remembered, and each skill (such as "Imparfait" or "Nouns: Gender") gets a score where recent answers count more. It is judged after five answers.
+- **Your skills** on Home shows what needs work, what is getting there and what is strong, with a "Practise my weak spots" button.
+- Skills are shared: missing the imparfait in Verbs also brings up sentences that use it.
+- "Lean towards" in the session editor sets the mix:
+
+| Choice | Due reviews | Weak skills | New |
+|---|---|---|---|
+| Balanced | half | about a third | the rest |
+| Weak spots | a fifth | most | only to fill gaps |
+| New material | a fifth | a tenth | most |
+| Reviews | all | none | only to fill gaps |
+
+### Other sections
+
+| Section | Topics |
+|---|---|
+| Vocabulary | Themed word lists for each level, plus your own lists |
+| Nouns | Gender (le or la; un or une when l' would hide it), plurals, meanings |
+| Prepositions | Place, time, countries and cities, à and de contractions, verbs with à or de |
+| Adverbs | Common adverbs, forming adverbs with -ment, placement |
+| Cognates and faux amis | True cognates, false friends with a note on the trap |
+| Grammar | Articles, adjectives, possessives, demonstratives, negation, questions, pronouns, y and en, relative pronouns, comparisons, si clauses, subjunctive or indicative, passé composé or imparfait, connectors |
+| Sentences | Full sentence translation in either direction |
+| Mixed | Any sections you choose, combined in one session |
+
+### Checking full sentences
+- Several translations are accepted. Contractions (`I'm` = `I am`), commas and hyphens do not matter.
+- When only "tu" or only "vous" is accepted, the question says so.
+- No list can hold every correct translation, so sentences get an "I was right" button.
+
+## Steps
+
+### Step 1: foundations
+- [x] Levels, sections and one common format for every kind of exercise
+- [x] Choose exercises by level, review date and a fair mix of topics
+- [x] Home screen with level switch and sections; a screen for each section
+- [x] Existing sessions moved into Vocabulary
+
+### Step 2: verbs
+- [x] Conjugation rules, checked against about 100 forms written out by hand
+- [x] Infinitives, participles, conjugations, and the tense and verb-type controls
+
+### Step 3: content for the single-topic sections
+- [x] First version of Vocabulary, Nouns, Prepositions, Adverbs, Cognates and faux amis
+- [x] First version of Grammar (17 topics)
+- [ ] More content, mainly at B1 and above, where some topics have only a few exercises
+
+### Step 4: composite sections
+- [x] Sentences, with "I was right"
+- [x] Mixed
+- [x] About 2,000 sentences from Tatoeba (free licence, credited in Settings), each main version read through
+- [x] C1 sentences written for the app
+
+### Step 4b: sessions that adapt
+- [x] Skill scores, weak spots session, "Your skills" screen, "Lean towards" control
+- [ ] Suggest moving up a level when most of it is strong
+
+- [x] Progress shows from the first answer: practised, to retry, on the way, learned (right three times over at least four days), and what is ready to review
+
+### Step 5: make it yours
+- [x] Session editor (create, change, delete)
+- [ ] Your own word lists, with paste-in
+- [ ] Multiple choice as an answer style
+- [ ] Backup: export and import
+
+### Step 5b: pronunciation
+- [x] Speaker button in every exercise, using the iPhone's own French voice
+- [x] "Read answers aloud" setting, off by default
+
+### Step 6: blocking
+- [x] Two Shortcuts actions: "Are My Apps Unlocked?" and "Start French Session"
+- [x] "Set up blocking" screen, which shows whether Shortcuts is connected
+- [x] Optional "time is up" notification
+
+### Step 6b: word widget
+- [x] Lock Screen widget, plus small and medium Home Screen versions: shows the word and its meaning, new word every ten minutes. On the Home Screen a tap shows the next word
+- [x] Shows 40 words at your level, a mix of shaky and unseen ones; words you have learned are left out. The list is refreshed when you open the app
+- [x] Seeing or turning words never changes your progress
+- [x] Checked on the iPhone (single Lock Screen widget)
+- [x] Lock Screen: a blurred plate behind the words, a shaded dragon, and a wide version made of two widgets side by side (Apple allows one widget half a row at most, without colour)
+- [ ] Check the wide version on the iPhone
+
+### Step 6c: livelier drawings
+- [x] A dragon that flies past the castle, leads the progress bar, wakes when you finish practice, and sleeps on "Your skills" until there is something to show
+- [x] Twinkling stars, and a burst of stars for a right answer. All movement stops if Reduce Motion is on
+- [x] The widget has its own dragon, awake for one word and napping for the next
+- [x] `tools/test.sh` runs every check at once, in about 90 seconds
+
+### Step 6d: characters
+- [x] Every section has a host: wizard (Vocabulary), knight (Verbs), queen (Nouns), ghost (Prepositions), werewolf (Adverbs), Dracula (Cognates and faux amis), witch (Grammar), bard (Sentences), dragon (Mixed)
+- [x] The host greets you in French, watches while you think, cheers or sympathises after each answer, and joins the result. Mixed sessions bring the host of each question
+- [x] A knight guards the castle gate while your apps are locked, and bats sometimes fly past
+
+### Step 6e: words you already know
+- [x] 602 new general words: 100 at A2, 201 at B1, 201 at B2, 100 at C1. They are in Vocabulary practice too
+- [x] **Sort words** on Home: swipe right if you know a word, left if you don't. It starts at your level. Once you know at least 6 of the last 8 words, it moves up a level; at 2 or fewer it comes back down, but never below your own level
+- [x] Tapping the Lock Screen widget opens its word, with "I know this" and "Keep showing me". The Home Screen widget has a tick button
+- [x] Known words leave the widget and your sessions, and are counted separately from "Learned". Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
+- [x] "Words you know" lists them all, and any can be undone
+- [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose
+- [ ] Check all of this on the iPhone
+
+### Step 7: your iPhone
+- [x] Installed on the iPhone (free account: press ▶ in Xcode again every 7 days)
+- [ ] Set up the automation and test the full loop on the phone
+
+## How much content there is
+
+Exercises available at each level (each level includes the ones below it).
+
+| Section | A1 | A2 | B1 | B2 | C1 |
+|---|---|---|---|---|---|
+| Vocabulary | 142 | 318 | 555 | 780 | 892 |
+| Verbs | 876 | 3,880 | 7,633 | 11,649 | 13,193 |
+| Nouns | 78 | 141 | 186 | 222 | 240 |
+| Prepositions | 25 | 47 | 64 | 72 | 75 |
+| Adverbs | 12 | 33 | 52 | 61 | 66 |
+| Cognates and faux amis | 16 | 37 | 54 | 66 | 72 |
+| Grammar | 39 | 94 | 144 | 169 | 175 |
+| Sentences | 538 | 1,128 | 1,668 | 2,108 | 2,137 |
+
+### Later
+- [ ] C2, which is not in the level switch yet because it has no content
+- [ ] Listening exercises (hear it, type it), using the iPhone's built-in French voice
+- [ ] Real blocking with the paid Apple developer account, only if you ask
+
+## Decisions to confirm
+- The built-in words can't be edited in the app, so that I can add and correct content without touching your progress. Your own lists can be.
+- Most sentences come from Tatoeba. To change them, add numbers to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py`. All other French content is written by me, not taken from a textbook. The levels follow common CEFR practice but are my judgement. If something looks wrong, tell me.

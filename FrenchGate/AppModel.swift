@@ -1,0 +1,411 @@
+import Foundation
+import FrenchGateCore
+import Observation
+import SwiftData
+import WidgetKit
+import WordDeck
+
+/// Connects the rules in FrenchGateCore to saved data and the screens.
+@MainActor @Observable
+final class AppModel {
+    struct Summary: Equatable {
+        var correct: Int
+        var total: Int
+        var missed: [Exercise]
+        var section: FrenchGateCore.Section
+        /// `nil` when the session was practice only.
+        var unlockedMinutes: Int?
+    }
+
+    private struct Miss {
+        let exercise: Exercise
+        let wasFirstTry: Bool
+        let earlierRecord: ReviewRecord?
+        let answer: StoredAnswer?
+    }
+
+    private enum Key {
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", level = "level", unlockType = "unlockSessionType"
+    }
+
+    private let context: ModelContext
+    private let gate: any Gate
+    private let defaults = Storage.defaults
+
+    private(set) var session: Session?
+    /// Stays true after the last answer until the user has read the feedback.
+    private(set) var isInSession = false
+    private(set) var summary: Summary?
+    private(set) var unlock: Unlock?
+    private(set) var progress = LearningProgress()
+    private(set) var marks: [String: WordMark] = [:]
+    /// A word opened from the Lock Screen widget.
+    var openedWord: Entry?
+    /// The word just missed was marked as known, and no longer is.
+    private(set) var returnedToPractice = false
+    private(set) var streak = 0
+    private(set) var skills = SkillReport()
+    private(set) var sessionTypes: [SessionType] = []
+    /// The session used when a blocked app sends the user here.
+    private(set) var unlockTypeID: UUID?
+    private var lastMiss: Miss?
+    var errorMessage: String?
+
+    /// When off, French Gate is purely a learning app and never blocks anything.
+    var blockingOn: Bool {
+        didSet {
+            defaults.set(blockingOn, forKey: Key.blocking)
+            updateTimeUpNotice()
+        }
+    }
+
+    private(set) var timeUpNoticeOn: Bool
+    /// Off unless the user turns it on; the speaker button is always there.
+    var readsAnswersAloud: Bool { didSet { defaults.set(readsAnswersAloud, forKey: Key.readAloud) } }
+    /// When the Shortcuts automation last asked whether the apps are unlocked.
+    private(set) var lastGateCheck: Date?
+
+    /// The running app's model, for actions that arrive from Shortcuts.
+    private(set) static weak var current: AppModel?
+
+    /// Sets the difficulty of the whole app.
+    var level: Level {
+        didSet {
+            guard level != oldValue else { return }
+            defaults.set(level.rawValue, forKey: Key.level)
+            // An unfinished session was built for the old level.
+            discardSession()
+            updateWidget()
+        }
+    }
+
+    init(context: ModelContext, gate: any Gate) {
+        self.context = context
+        self.gate = gate
+        blockingOn = GateCheck.isBlockingOn(defaults)
+        timeUpNoticeOn = defaults.bool(forKey: Key.timeUpNotice)
+        readsAnswersAloud = defaults.bool(forKey: Key.readAloud)
+        level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
+        session = savedSession()
+        Self.current = self
+        refresh()
+    }
+
+    /// Call whenever the app comes to the front.
+    func refresh(now: Date = Date()) {
+        unlock = gate.currentUnlock()
+        lastGateCheck = GateCheck.lastRun
+        sessionTypes = storedTypes().compactMap { try? JSONDecoder().decode(SessionType.self, from: $0.settings) }
+        let chosen = defaults.string(forKey: Key.unlockType).flatMap(UUID.init)
+        unlockTypeID = (unlockTypes.first { $0.id == chosen } ?? unlockTypes.first)?.id
+        takeOverWidgetMarks()
+        let records = records()
+        // Words marked as known are counted on their own.
+        progress = LearningProgress(records: records.filter { marks[$0.key]?.isKnown != true }.values, now: now)
+        updateWidget(records: records, now: now)
+        skills = SkillReport(answers: recentAnswers())
+        let days = (try? context.fetch(FetchDescriptor<StudyDay>())) ?? []
+        streak = Streak.length(days: Set(days.map(\.key)), now: now)
+    }
+
+    /// Gives the widget new words when the old ones no longer fit.
+    private func updateWidget(records: [String: ReviewRecord]? = nil, now: Date = Date()) {
+        var generator = SystemRandomNumberGenerator()
+        guard let store = WordDeckStore.shared,
+              let deck = DeckBuilder.refreshed(store.deck, level: level, records: records ?? self.records(), marks: marks, now: now, using: &generator)
+        else { return }
+        // The widget is an extra, so a failure here is not worth interrupting the user for.
+        try? store.save(deck)
+        try? store.save(WordTurn(since: now))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    // MARK: Words marked as known
+
+    var knownWords: [Entry] {
+        marks.filter(\.value.isKnown).sorted { ($0.value.date, $0.key) > ($1.value.date, $1.key) }.compactMap { Catalog.wordToKnow($0.key) }
+    }
+
+    /// Where the word sort is now; the widget uses the same level.
+    var sortLevel: Level { WordSorter.level(from: level, marks: marks) }
+
+    func nextWordToSort() -> Entry? {
+        var generator = SystemRandomNumberGenerator()
+        return WordSorter.next(level: sortLevel, marks: marks, records: records(), using: &generator)
+    }
+
+    func mark(_ id: String, isKnown: Bool, now: Date = Date()) {
+        setMark(WordMark(isKnown: isKnown, date: now), for: id)
+        save()
+    }
+
+    /// Back to normal practice, as if it had never been marked.
+    func removeMark(_ id: String) {
+        setMark(nil, for: id)
+        save()
+    }
+
+    func openWord(from url: URL) {
+        openedWord = WordLink.id(in: url).flatMap(Catalog.wordToKnow)
+    }
+
+    private func setMark(_ mark: WordMark?, for id: String) {
+        guard marks[id] != mark else { return }
+        marks[id] = mark
+        let stored = try? context.fetch(FetchDescriptor<StoredMark>(predicate: #Predicate { $0.id == id })).first
+        switch (stored, mark) {
+        case let (stored?, mark?): stored.mark = mark
+        case let (stored?, nil): context.delete(stored)
+        case let (nil, mark?): context.insert(StoredMark(id: id, mark))
+        case (nil, nil): break
+        }
+    }
+
+    /// The widget can't reach the app's data, so its "I know this" taps wait in the shared folder.
+    private func takeOverWidgetMarks() {
+        marks = Dictionary(((try? context.fetch(FetchDescriptor<StoredMark>())) ?? []).map { ($0.id, $0.mark) }, uniquingKeysWith: { first, _ in first })
+        guard let store = WordDeckStore.shared else { return }
+        let waiting = store.known
+        guard !waiting.isEmpty else { return }
+        for (id, date) in waiting where Catalog.wordToKnow(id) != nil { setMark(WordMark(isKnown: true, date: date), for: id) }
+        do {
+            try context.save()
+            store.clearKnown()
+        } catch { errorMessage = "Your progress could not be saved." }
+    }
+
+    // MARK: Time is up
+
+    func setTimeUpNotice(_ on: Bool) async {
+        if on, !(await TimeUpNotice.requestPermission()) {
+            errorMessage = "Notifications are off for French Gate. You can allow them in the iPhone's Settings app."
+            timeUpNoticeOn = false
+        } else {
+            timeUpNoticeOn = on
+        }
+        defaults.set(timeUpNoticeOn, forKey: Key.timeUpNotice)
+        updateTimeUpNotice()
+    }
+
+    private func updateTimeUpNotice() {
+        if timeUpNoticeOn, blockingOn { TimeUpNotice.schedule(for: unlock) } else { TimeUpNotice.cancel() }
+    }
+
+    // MARK: Session types
+
+    var unlockTypes: [SessionType] { sessionTypes.filter(\.unlocksApps) }
+    var unlockType: SessionType? { sessionTypes.first { $0.id == unlockTypeID } }
+
+    func types(in section: Section) -> [SessionType] { sessionTypes.filter { $0.section == section } }
+
+    func useForUnlocking(_ id: UUID) {
+        unlockTypeID = id
+        defaults.set(id.uuidString, forKey: Key.unlockType)
+    }
+
+    /// How many different exercises a session can draw on at the current level.
+    func exerciseCount(_ type: SessionType) -> Int { Catalog.entries(for: type, level: level).count }
+
+    func saveType(_ type: SessionType) {
+        do {
+            let stored = storedTypes()
+            if let existing = stored.first(where: { $0.id == type.id }) {
+                existing.settings = try JSONEncoder().encode(type)
+            } else {
+                context.insert(try StoredSessionType(type, position: (stored.map(\.position).max() ?? -1) + 1))
+            }
+        } catch {
+            errorMessage = "The session could not be saved."
+        }
+        save()
+        refresh()
+    }
+
+    func deleteType(_ id: UUID) {
+        storedTypes().filter { $0.id == id }.forEach(context.delete)
+        save()
+        if session?.type.id == id { discardSession() }
+        refresh()
+    }
+
+    // MARK: Running a session
+
+    func canResume(_ type: SessionType, at now: Date = Date()) -> Bool {
+        session?.type == type && session?.canResume(at: now) == true
+    }
+
+    /// Resumes this session if it was left within the last 10 minutes, or begins a new one.
+    func startSession(_ type: SessionType, now: Date = Date()) {
+        summary = nil
+        lastMiss = nil
+        if canResume(type, at: now) {
+            isInSession = true
+            return
+        }
+        var generator = SystemRandomNumberGenerator()
+        let entries = EntrySelector.select(
+            type.wordCount, from: Catalog.entries(for: type, level: level), records: records(),
+            skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
+        guard !entries.isEmpty else {
+            errorMessage = "This session has no exercises at level \(level.name). Edit it to include more."
+            return
+        }
+        session = Session(type: type, entries: entries, now: now, using: &generator)
+        isInSession = true
+        saveSession()
+    }
+
+    /// Where a blocked app sends the user. Carries on with a session that already earns time.
+    func startUnlockSession(now: Date = Date()) {
+        refresh(now: now)
+        guard blockingOn, unlock?.timeLeft(at: now) ?? 0 <= 0 else { return }
+        if let session, session.type.unlocksApps, session.canResume(at: now) {
+            startSession(session.type, now: now)
+        } else if let unlockType {
+            startSession(unlockType, now: now)
+        } else {
+            errorMessage = "None of your sessions unlock your apps. Edit one and turn on unlocking."
+        }
+    }
+
+    func submit(_ answer: String, now: Date = Date()) -> Verdict? {
+        guard var current = session, let exercise = current.current else { return nil }
+        let isFirstTry = !current.answeredIDs.contains(exercise.id)
+        guard let verdict = current.submit(answer, vocabulary: Catalog.words, now: now) else { return nil }
+        let earlier = storedReview(exercise.id)?.record
+        returnedToPractice = false
+        var stored: StoredAnswer?
+        if isFirstTry {
+            setRecord(ReviewRecord.updated(earlier, correct: verdict.isCorrect, at: now), for: exercise.id)
+            let mark = WordMark.updated(marks[exercise.id], correct: verdict.isCorrect, at: now)
+            returnedToPractice = mark == nil && marks[exercise.id] != nil
+            setMark(mark, for: exercise.id)
+            let answer = StoredAnswer(exerciseID: exercise.id, date: now, correct: verdict.isCorrect)
+            context.insert(answer)
+            stored = answer
+        }
+        lastMiss = verdict.isCorrect ? nil : Miss(exercise: exercise, wasFirstTry: isFirstTry, earlierRecord: earlier, answer: stored)
+        advance(to: current, now: now)
+        return verdict
+    }
+
+    /// No list holds every correct translation, so the user can overrule the app on a sentence.
+    var canOverrule: Bool { lastMiss?.exercise.isSentence == true && session != nil }
+
+    func overruleLastMiss(now: Date = Date()) {
+        guard canOverrule, let miss = lastMiss, var current = session else { return }
+        current.acceptLastMiss(miss.exercise, wasFirstTry: miss.wasFirstTry)
+        if miss.wasFirstTry {
+            setRecord(ReviewRecord.updated(miss.earlierRecord, correct: true, at: now), for: miss.exercise.id)
+        }
+        miss.answer?.correct = true
+        lastMiss = nil
+        advance(to: current, now: now)
+    }
+
+    private func advance(to next: Session, now: Date) {
+        session = next
+        save()
+        saveSession()
+        // Unlock straight away, so closing the app on the last answer cannot lose it.
+        if next.isFinished { finishSession(now: now) }
+    }
+
+    /// Called once the user has read the feedback on the last answer.
+    func closeSession() {
+        if session?.isFinished == true { finishSession() }  // Saving the unlock failed; try again.
+        if summary != nil { isInSession = false }
+    }
+
+    /// Leaving early earns nothing, but the session can be resumed for 10 minutes.
+    func leaveSession(now: Date = Date()) {
+        isInSession = false
+        session?.markLeft(at: now)
+        saveSession()
+        refresh(now: now)
+    }
+
+    func wentToBackground(now: Date = Date()) {
+        updateWidget(now: now)
+        guard isInSession, session?.isFinished == false else { return }
+        session?.markLeft(at: now)
+        saveSession()
+    }
+
+    func returnedToFront(now: Date = Date()) {
+        if isInSession, let session, !session.isFinished, !session.canResume(at: now) { isInSession = false }
+        refresh(now: now)
+    }
+
+    /// Unlocks only if every exercise is done. The unlock is saved before this returns.
+    private func finishSession(now: Date = Date()) {
+        guard let finished = session, finished.isFinished else { return }
+        let earnsTime = blockingOn && finished.type.unlocksApps
+        if earnsTime {
+            do {
+                unlock = try gate.unlock(minutes: finished.type.unlockMinutes, at: now)
+                updateTimeUpNotice()
+            } catch {
+                errorMessage = "The unlock could not be saved. Please try again."
+                return
+            }
+        }
+        let key = Streak.dayKey(for: now)
+        let existing = try? context.fetchCount(FetchDescriptor<StudyDay>(predicate: #Predicate { $0.key == key }))
+        if existing == 0 { context.insert(StudyDay(key: key)) }
+        save()
+
+        summary = Summary(
+            correct: finished.firstTryCorrect, total: finished.total, missed: finished.missed, section: finished.type.section,
+            unlockedMinutes: earnsTime ? finished.type.unlockMinutes : nil)
+        discardSession()
+        refresh(now: now)
+    }
+
+    func closeSummary() { summary = nil }
+
+    // MARK: Saving
+
+    private func storedTypes() -> [StoredSessionType] {
+        (try? context.fetch(FetchDescriptor<StoredSessionType>(sortBy: [SortDescriptor(\.position)]))) ?? []
+    }
+
+    private func records() -> [String: ReviewRecord] {
+        let stored = (try? context.fetch(FetchDescriptor<StoredReview>())) ?? []
+        return Dictionary(stored.map { ($0.id, $0.record) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Older answers have faded to almost nothing in the scores, so a few thousand are plenty.
+    private func recentAnswers() -> [AnswerRecord] {
+        var request = FetchDescriptor<StoredAnswer>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        request.fetchLimit = 5000
+        return ((try? context.fetch(request)) ?? []).map(\.record)
+    }
+
+    private func storedReview(_ id: String) -> StoredReview? {
+        try? context.fetch(FetchDescriptor<StoredReview>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    private func setRecord(_ record: ReviewRecord, for id: String) {
+        if let stored = storedReview(id) { stored.record = record } else { context.insert(StoredReview(id: id, record)) }
+    }
+
+    private func save() {
+        do { try context.save() } catch { errorMessage = "Your progress could not be saved." }
+    }
+
+    private func savedSession() -> Session? {
+        guard let data = try? Data(contentsOf: Storage.sessionFile) else { return nil }
+        return try? JSONDecoder().decode(Session.self, from: data)
+    }
+
+    private func saveSession() {
+        guard let session else { return }
+        try? JSONEncoder().encode(session).write(to: Storage.sessionFile, options: .atomic)
+    }
+
+    private func discardSession() {
+        session = nil
+        try? FileManager.default.removeItem(at: Storage.sessionFile)
+    }
+}

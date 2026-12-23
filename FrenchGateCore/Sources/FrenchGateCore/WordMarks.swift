@@ -1,0 +1,62 @@
+import Foundation
+
+/// What the user says about a word, kept apart from what practice shows.
+public struct WordMark: Codable, Hashable, Sendable {
+    static let firstCheck: TimeInterval = 14 * 86_400, laterChecks: TimeInterval = 60 * 86_400
+
+    /// `false` means the user said they don't know it.
+    public let isKnown: Bool
+    public let date: Date
+    /// When a known word may come back as a check question.
+    public private(set) var checkDue: Date
+
+    public init(isKnown: Bool, date: Date, checkDue: Date? = nil) {
+        self.isKnown = isKnown
+        self.date = date
+        self.checkDue = checkDue ?? date + Self.firstCheck
+    }
+
+    /// The mark after the word was asked in a session. A miss removes a "known" mark.
+    public static func updated(_ old: WordMark?, correct: Bool, at now: Date) -> WordMark? {
+        guard var mark = old, mark.isKnown else { return old }
+        guard correct else { return nil }
+        mark.checkDue = now + laterChecks
+        return mark
+    }
+}
+
+/// Offers words to sort into known and not known.
+public enum WordSorter {
+    /// How many answers at a level decide whether it is too easy, and how many of them count as most or few.
+    static let window = 8, most = 6, few = 2
+
+    /// The level to show now: the user's own, then harder while they know most words, and back down if they know few.
+    public static func level(from start: Level, marks: [String: WordMark]) -> Level {
+        let answers = marks.compactMap { id, mark in Catalog.wordToKnow(id)?.level.map { (level: $0, id: id, mark: mark) } }
+            .sorted { ($0.mark.date, $0.id) < ($1.mark.date, $1.id) }
+        let top = Catalog.levels.last!
+        var level = min(start, top), recent: [Bool] = []
+        for answer in answers where answer.level == level {
+            recent = (recent + [answer.mark.isKnown]).suffix(window)
+            guard recent.count == window else { continue }
+            let known = recent.filter { $0 }.count
+            if known >= most, level < top {
+                level = Level(rawValue: level.rawValue + 1)!
+                recent = []
+            } else if known <= few, level > start {
+                level = Level(rawValue: level.rawValue - 1)!
+                recent = []
+            }
+        }
+        return level
+    }
+
+    /// A word not yet sorted or practised. When a level runs out, harder words come first, then easier ones.
+    public static func next(
+        level: Level, marks: [String: WordMark], records: [String: ReviewRecord], using generator: inout some RandomNumberGenerator
+    ) -> Entry? {
+        let left = Dictionary(grouping: Catalog.wordsToKnow.filter { marks[$0.id] == nil && records[$0.id] == nil }) { $0.level ?? .a1 }
+        let order = left.keys.filter { $0 >= level }.sorted() + left.keys.filter { $0 < level }.sorted(by: >)
+        return order.first.flatMap { left[$0]?.randomElement(using: &generator) }
+    }
+}
