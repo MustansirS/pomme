@@ -174,6 +174,11 @@ struct SessionView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .onAppear { fieldFocused = true }
+        // The screen finishes opening before it speaks.
+        .task {
+            try? await Task.sleep(for: .seconds(0.4))
+            if !Task.isCancelled, answered == nil { readQuestion() }
+        }
         .onDisappear { Speaker.shared.stop() }
     }
 
@@ -249,7 +254,8 @@ struct SessionView: View {
             tables: reference == .off ? [] : VerbCatalog.tables(for: exercise),
             showsWholeTense: reference == .allPersons && !VerbCatalog.tables(for: exercise).isEmpty)
         self.answered = answered
-        if model.readsAnswersAloud { Speaker.shared.say(exercise.answerToSay(after: isOwnAnswer ? nil : verdict), wasAsked: false) }
+        // A French question has been read already.
+        if model.readsAloud, exercise.questionToSay == nil { Speaker.shared.say(exercise.answerToSay(after: isOwnAnswer ? nil : verdict), wasAsked: false) }
     }
 
     private func overrule() {
@@ -266,7 +272,12 @@ struct SessionView: View {
             answered = nil
             typed = ""
             fieldFocused = true
+            readQuestion()
         }
+    }
+
+    private func readQuestion() {
+        if model.readsAloud, let text = model.session?.current?.questionToSay { Speaker.shared.say(text, wasAsked: false) }
     }
 }
 

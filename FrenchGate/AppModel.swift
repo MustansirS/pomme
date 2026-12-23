@@ -64,8 +64,8 @@ final class AppModel {
     }
 
     private(set) var timeUpNoticeOn: Bool
-    /// Off unless the user turns it on; the speaker button is always there.
-    var readsAnswersAloud: Bool { didSet { defaults.set(readsAnswersAloud, forKey: Key.readAloud) } }
+    /// On unless the user turns it off; the speaker button is always there.
+    var readsAloud: Bool { didSet { defaults.set(readsAloud, forKey: Key.readAloud) } }
     /// When the Shortcuts automation last asked whether the apps are unlocked.
     private(set) var lastGateCheck: Date?
 
@@ -88,7 +88,7 @@ final class AppModel {
         self.gate = gate
         blockingOn = GateCheck.isBlockingOn(defaults)
         timeUpNoticeOn = defaults.bool(forKey: Key.timeUpNotice)
-        readsAnswersAloud = defaults.bool(forKey: Key.readAloud)
+        readsAloud = defaults.object(forKey: Key.readAloud) == nil || defaults.bool(forKey: Key.readAloud)
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
         Theme.look = .saved(as: defaults.string(forKey: Key.theme))
         session = savedSession()

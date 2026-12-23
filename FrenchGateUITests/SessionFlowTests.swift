@@ -9,7 +9,8 @@ final class SessionFlowTests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = name.contains("Readable")
-        app.launchArguments = ["-testRun", UUID().uuidString, "-stillPictures", "YES"]
+        // Silent, or the Mac would be talking all through the tests.
+        app.launchArguments = ["-testRun", UUID().uuidString, "-readAnswersAloud", "NO", "-stillPictures", "YES"]
     }
 
     /// `waitForExistence` always takes a second, even for something already on screen.
@@ -219,7 +220,7 @@ final class SessionFlowTests: XCTestCase {
 
     /// Runs with the moving pictures on.
     func testPracticeSessionDoesNotUnlock() {
-        app.launchArguments = Array(app.launchArguments.prefix(2))
+        app.launchArguments = Array(app.launchArguments.prefix(4))
         app.launch()
         expectStatus("locked")
         app.descendants(matching: .any)["skills"].firstMatch.tap()
@@ -343,13 +344,15 @@ final class SessionFlowTests: XCTestCase {
     }
 
     func testSpeakerButtonAndReadingAloud() {
-        app.launchArguments += ["-blockingOn", "NO"]
+        app.launchArguments = Array(app.launchArguments.prefix(2)) + ["-stillPictures", "YES", "-blockingOn", "NO"]
         app.launch()
         XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
         app.buttons["Settings"].tap()
-        let toggle = app.switches["Read answers aloud"].firstMatch
+        let toggle = app.switches["Read French aloud"].firstMatch
         XCTAssertTrue(appears(toggle))
-        XCTAssertEqual(toggle.value as? String, "0", "off until asked for")
+        XCTAssertEqual(toggle.value as? String, "1", "on from the start")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "0")
         toggle.switches.firstMatch.tap()
         XCTAssertEqual(toggle.value as? String, "1")
         screenshot("96-voice-setting")
