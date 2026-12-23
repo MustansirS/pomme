@@ -72,21 +72,25 @@ final class ConjugationTests: XCTestCase {
         }
     }
 
-    func testPresentReference() {
-        func forms(_ id: String, _ reference: VerbOptions.PresentReference) -> [String] {
-            let exercise = Exercise(id: id, instruction: "", prompt: "", answer: "", accepted: [], answerLanguage: .french)
-            return VerbCatalog.presentForms(for: exercise, reference).map { $0.isAsked ? "*\($0.text)" : $0.text }
+    func testTablesOfEveryTense() {
+        func tables(_ id: String) -> [VerbCatalog.TenseTable] {
+            VerbCatalog.tables(for: Exercise(id: id, instruction: "", prompt: "", answer: "", accepted: [], answerLanguage: .french))
         }
-        XCTAssertEqual(forms("verb/finir/imperfect/elle", .allPersons),
-                       ["je finis", "tu finis", "*elle finit", "nous finissons", "vous finissez", "ils finissent"])
-        XCTAssertEqual(forms("verb/se laver/perfect/je", .samePerson), ["*je me lave"])
-        XCTAssertEqual(forms("verb/parler/imperative/nous", .samePerson), ["*nous parlons"])
-        XCTAssertEqual(forms("verb/falloir/future/il", .allPersons), ["*il faut"])
-        XCTAssertEqual(forms("verb/parler/present/je", .allPersons).count, 6)
-        XCTAssertEqual(forms("verb/parler/present/je", .samePerson), [], "it would only repeat the answer")
-        XCTAssertEqual(forms("verb/finir/imperfect/elle", .off), [])
-        XCTAssertEqual(forms("verb/finir/meaning", .allPersons), [])
-        XCTAssertEqual(forms("word/la maison", .allPersons), [])
+        func forms(_ id: String, _ tense: Tense) -> [String] {
+            tables(id).first { $0.tense == tense }?.forms.map { $0.isAsked ? "*\($0.text)" : $0.text } ?? []
+        }
+        let finir = "verb/finir/imperfect/elle"
+        XCTAssertEqual(tables(finir).map(\.tense), Tense.allCases)
+        XCTAssertEqual(tables(finir).filter(\.isAsked).map(\.tense), [.imperfect])
+        XCTAssertEqual(forms(finir, .present), ["je finis", "tu finis", "*elle finit", "nous finissons", "vous finissez", "ils finissent"])
+        XCTAssertEqual(forms(finir, .imperfect), ["je finissais", "tu finissais", "*elle finissait", "nous finissions", "vous finissiez", "ils finissaient"])
+        XCTAssertEqual(forms(finir, .imperative), ["finis", "finissons", "finissez"], "no one gives orders to 'elle'")
+        XCTAssertEqual(forms("verb/finir/imperative/tu", .imperative).first, "*finis")
+        XCTAssertEqual(forms("verb/partir/perfect/elles", .perfect).last, "*elles sont parties")
+        XCTAssertEqual(forms("verb/falloir/future/il", .present), ["*il faut"])
+        XCTAssertEqual(tables("verb/pouvoir/present/je").count, Tense.allCases.count - 1, "pouvoir has no impératif")
+        XCTAssertEqual(tables("verb/finir/meaning"), [])
+        XCTAssertEqual(tables("word/la maison"), [])
     }
 
     func testMissingForms() {

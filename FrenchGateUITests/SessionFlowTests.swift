@@ -45,13 +45,13 @@ final class SessionFlowTests: XCTestCase {
     }.flatMap { [$0.exercise(toFrench: true), $0.exercise(toFrench: false)] }
 
     @discardableResult
-    private func answerCurrentWord(wrongly: Bool = false, withButton: Bool = false) -> Exercise {
+    private func answerCurrentWord(wrongly: Bool = false, withButton: Bool = false, _ change: (String) -> String = { $0 }) -> Exercise {
         XCTAssertTrue(appears(app.staticTexts["prompt"]))
         let prompt = app.staticTexts["prompt"].label, instruction = app.staticTexts["instruction"].label
         let exercise = exercises.first { $0.prompt == prompt && $0.instruction == instruction }!
         let field = app.descendants(matching: .any)["answer"].firstMatch
         field.tap()
-        let answer = wrongly ? "zut" : exercise.accepted[0]
+        let answer = wrongly ? "zut" : change(exercise.accepted[0])
         if withButton {
             field.typeText(answer)
             // Simulated typing hides the on-screen keyboard, then it returns and moves the button.
@@ -147,6 +147,57 @@ final class SessionFlowTests: XCTestCase {
         finishSession()
         XCTAssertTrue(app.staticTexts["5 of 5"].exists)
         XCTAssertFalse(app.buttons["Open Instagram"].exists)
+
+        // The answer is remembered, and can be taken back in Settings.
+        app.buttons["Done"].tap()
+        goBack()
+        app.swipeDown()
+        app.swipeDown()
+        app.buttons["Settings"].tap()
+        let added = app.descendants(matching: .any)["own-answers"].firstMatch
+        XCTAssertTrue(appears(added))
+        added.tap()
+        XCTAssertTrue(appears(app.buttons["Remove zut"]))
+        screenshot("71-own-answers")
+        app.buttons["Remove zut"].tap()
+        XCTAssertTrue(app.buttons["Remove zut"].waitForNonExistence(timeout: 5))
+        goBack()
+        XCTAssertFalse(added.exists)
+    }
+
+    func testFeedbackOnSentences() {
+        app.launchArguments += ["-blockingOn", "NO", "-level", "2"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        open("sentences")
+        start("Into French")
+        let feedback = app.descendants(matching: .any)["feedback"].firstMatch, others = app.descendants(matching: .any)["alternatives"].firstMatch
+
+        // A doubled letter in a long word is a slip, not a mistake.
+        var sawAlternatives = false
+        answerCurrentWord { answer in
+            guard let word = answer.split(whereSeparator: { !$0.isLetter }).max(by: { $0.count < $1.count }) else { return answer }
+            return answer.replacing(word, with: word.prefix(2) + word.dropFirst(), maxReplacements: 1)
+        }
+        XCTAssertTrue(feedback.label.contains("Almost perfect"), feedback.label)
+        sawAlternatives = others.exists
+        screenshot("72-almost")
+        app.buttons["Continue"].tap()
+
+        // One word too many is a mistake, and the nearest right answer is shown.
+        let exercise = answerCurrentWord { "zut " + $0 }
+        XCTAssertTrue(feedback.label.contains("Not quite"), feedback.label)
+        XCTAssertTrue(feedback.label.contains(exercise.accepted[0]), feedback.label)
+        sawAlternatives = sawAlternatives || others.exists
+        screenshot("73-marked")
+        for _ in 0..<4 where !sawAlternatives {
+            app.buttons["Continue"].tap()
+            guard appears(app.staticTexts["prompt"], within: 3) else { break }
+            answerCurrentWord()
+            sawAlternatives = others.exists
+        }
+        XCTAssertTrue(sawAlternatives, "none of the sentences showed another way to say it")
+        screenshot("74-alternatives")
     }
 
     func testBlockingSwitchInSettings() {
@@ -214,6 +265,16 @@ final class SessionFlowTests: XCTestCase {
             answerCurrentWord(wrongly: number == 1)
             XCTAssertTrue(app.descendants(matching: .any)["present-reference"].firstMatch.exists, "after a miss and after a hit")
             if number < 3 { screenshot("9-conjugation-\(number)") }
+            if number == 2 {
+                let conditional = app.descendants(matching: .any)["every-\(Tense.conditional.rawValue)"].firstMatch
+                // The buttons at the bottom cover whatever scrolls behind them.
+                for _ in 0..<6 where conditional.frame.maxY > app.buttons["Continue"].frame.minY { app.swipeUp(velocity: .slow) }
+                let short = conditional.label
+                conditional.tap()
+                Thread.sleep(forTimeInterval: 0.5)
+                XCTAssertGreaterThan(conditional.label.count, short.count, "all persons are listed")
+                screenshot("9-every-tense")
+            }
             app.buttons["Continue"].tap()
         }
         app.buttons["Leave"].tap()
@@ -224,10 +285,16 @@ final class SessionFlowTests: XCTestCase {
         for _ in 0..<8 where !(choice.exists && choice.isHittable) { app.swipeUp(velocity: .slow) }
         choice.tap()
         app.buttons["Off"].tap()
+        let strictness = app.descendants(matching: .any)["strictness"].firstMatch
+        scroll(to: strictness)
+        strictness.tap()
+        screenshot("81-strictness")
+        app.buttons["Strict"].tap()
         app.buttons["Save"].tap()
         start("Imparfait")
         answerCurrentWord()
         XCTAssertFalse(app.descendants(matching: .any)["present-reference"].firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["every-tense"].firstMatch.exists)
         app.buttons["Continue"].tap()
         app.buttons["Leave"].tap()
 

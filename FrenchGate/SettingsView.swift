@@ -35,6 +35,13 @@ struct SettingsView: View {
                     .accessibilityIdentifier("themes")
             }
             .listRowBackground(Theme.panel)
+            if !model.ownAnswers.isEmpty {
+                SwiftUI.Section {
+                    NavigationLink { OwnAnswersView() } label: { LabeledContent("Answers you added", value: "\(model.ownAnswers.count)") }
+                        .accessibilityIdentifier("own-answers")
+                }
+                .listRowBackground(Theme.panel)
+            }
             SwiftUI.Section {
                 Toggle("Read answers aloud", isOn: $model.readsAnswersAloud)
             } header: {
@@ -56,5 +63,44 @@ struct SettingsView: View {
         }
         .themedForm()
         .navigationTitle("Settings")
+    }
+}
+
+/// Every answer added with "I was right", so a mistake can be taken back.
+struct OwnAnswersView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 10) {
+                Text("Answers you added").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
+                Text(model.ownAnswers.isEmpty
+                    ? "Answers you add with “I was right” are listed here."
+                    : "You said these were right, so they are accepted from now on. Remove any you are no longer sure about.")
+                    .font(Theme.caption).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 8)
+                ForEach(model.ownAnswers) { answer in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(answer.text).font(Theme.heading).foregroundStyle(Theme.text)
+                            Text(answer.question).font(Theme.caption).foregroundStyle(Theme.muted)
+                        }
+                        .accessibilityElement(children: .combine)
+                        Spacer(minLength: 8)
+                        Button("Remove") { withAnimation(Motion.isStill ? nil : .default) { model.removeOwnAnswer(answer) } }
+                            .font(Theme.body)
+                            .foregroundStyle(Theme.action)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .accessibilityLabel("Remove \(answer.text)")
+                    }
+                    .panel()
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background { ThemeBackground() }
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -13,12 +13,28 @@ public struct CheckingRules: Codable, Hashable, Sendable {
         self.allowTypos = allowTypos
         self.requireArticle = requireArticle
     }
+
+    /// How forgiving the checking is. No setting refuses correct French.
+    public enum Strictness: String, CaseIterable, Identifiable, Sendable {
+        case relaxed, normal, strict
+        public var id: Self { self }
+        public var name: String { rawValue.capitalized }
+    }
+
+    public var strictness: Strictness {
+        get { strictAccents ? .strict : allowTypos ? .relaxed : .normal }
+        set { (strictAccents, allowTypos) = (newValue == .strict, newValue == .relaxed) }
+    }
 }
 
 public enum Verdict: Equatable, Sendable {
     /// Something forgiven, which the screen should still point out.
     public enum Slip: Equatable, Sendable { case accent, typo, article }
-    public enum Mistake: Equatable, Sendable { case accent, article, different }
+    public enum Mistake: Equatable, Sendable {
+        case accent, article, different
+        /// Fine when speaking, but not in writing: "J'aime pas".
+        case spoken
+    }
 
     /// `spelling` is the correct form of the answer that was matched.
     case correct(spelling: String, slips: [Slip])
@@ -38,6 +54,7 @@ public struct AnswerChecker: Sendable {
         self.rules = rules
     }
 
+    /// - Parameter isExact: the exact form is the point of the question, so slips are not forgiven.
     /// - Parameter otherAnswers: answers of every *other* word in the user's lists, in the
     ///   same language. A typo that lands on one of these is never forgiven.
     public func check(
@@ -45,19 +62,33 @@ public struct AnswerChecker: Sendable {
         accepted: [String],
         language: Language,
         isSentence: Bool = false,
+        isExact: Bool = false,
         otherAnswers: [String] = []
     ) -> Verdict {
         let input = Phrase(typed, language: language, isSentence: isSentence)
         var best: (rank: Int, verdict: Verdict)?
         for answer in accepted {
-            let candidate = grade(input, against: answer, language: language, isSentence: isSentence, others: otherAnswers)
+            let candidate = grade(input, against: answer, language: language, isSentence: isSentence, isExact: isExact, others: otherAnswers)
             if best == nil || candidate.rank < best!.rank { best = candidate }
+            if best?.rank == 0 { break }
         }
+        if isSentence, case .wrong(_, .different) = best?.verdict { return .wrong(answer: closest(to: typed, among: accepted, language: language), mistake: .different) }
         return best?.verdict ?? .wrong(answer: "", mistake: .different)
     }
 
+    /// The accepted answer that needs the fewest changes, or the first if nothing is close.
+    private func closest(to typed: String, among accepted: [String], language: Language) -> String {
+        let words = Phrase.words(of: typed, language: language)
+        let ranked = accepted.map { answer in
+            let wanted = Phrase.words(of: answer, language: language)
+            return (answer, AnswerDiff.distance(words, wanted), wanted.count)
+        }
+        guard let best = ranked.min(by: { $0.1 < $1.1 }), best.1 < Double(max(best.2, words.count)) * 0.8 else { return accepted.first ?? "" }
+        return best.0
+    }
+
     private func grade(
-        _ input: Phrase, against answer: String, language: Language, isSentence: Bool, others: [String]
+        _ input: Phrase, against answer: String, language: Language, isSentence: Bool, isExact: Bool, others: [String]
     ) -> (rank: Int, verdict: Verdict) {
         let expected = Phrase(answer, language: language, isSentence: isSentence)
         let different = (rank: 12, verdict: Verdict.wrong(answer: answer, mistake: .different))
@@ -71,6 +102,9 @@ public struct AnswerChecker: Sendable {
             if Self.matches(input.body, expected.body, forgivingAccents: true) {
                 if strictAccents { return (11, .wrong(answer: answer, mistake: .accent)) }
                 slips.append(.accent)
+            } else if isSentence, !isExact, rules.strictness != .strict {
+                guard let slip = slip(in: input, expected, language: language) else { return different }
+                slips.append(slip)
             } else if Self.fold(input.body) == Self.fold(expected.body), strictAccents || !rules.allowTypos {
                 // Right letters, but an accent that is wrong or does not belong.
                 return (11, .wrong(answer: answer, mistake: .accent))
@@ -106,6 +140,33 @@ public struct AnswerChecker: Sendable {
 
         let landings = [Self.fold(input.body), Self.fold(typed)]
         return !others.contains { landings.contains(Self.fold(Phrase($0, language: language).body)) }
+    }
+
+    /// What to forgive in a sentence: wrong accents, a missing space, or a mistyped word (two when relaxed).
+    private func slip(in input: Phrase, _ expected: Phrase, language: Language) -> Verdict.Slip? {
+        let typed = Self.fold(input.body), wanted = Self.fold(expected.body)
+        if typed == wanted { return .accent }
+        if typed.filter(\.isLetter) == wanted.filter(\.isLetter) { return .typo }
+        guard input.words.count == expected.words.count else { return nil }
+        let differing = zip(input.words, expected.words).filter { Self.fold($0) != Self.fold($1) }
+        guard differing.count <= (rules.strictness == .relaxed ? 2 : 1) else { return nil }
+        let known = language == .french ? KnownWords.french : KnownWords.english
+        let areTypos = differing.allSatisfy { typed, wanted in
+            guard wanted.count >= 4, !known.contains(typed) else { return false }
+            let a = Self.fold(typed), b = Self.fold(wanted)
+            // "chiens" for "chien" is grammar, not a slip of the finger.
+            let endings = language == .french ? ["e", "s", "x", "es"] : ["s", "d", "ed", "es"]
+            guard !endings.contains(where: { a + $0 == b || b + $0 == a }) else { return false }
+            return Self.isOneEditApart(Array(a), Array(b), forgivingAccents: false) || Self.isSwap(Array(a), Array(b))
+        }
+        return areTypos ? .typo : nil
+    }
+
+    /// Two neighbouring letters the wrong way round.
+    private static func isSwap(_ a: [Character], _ b: [Character]) -> Bool {
+        guard a.count == b.count else { return false }
+        let off = a.indices.filter { a[$0] != b[$0] }
+        return off.count == 2 && off[1] == off[0] + 1 && a[off[0]] == b[off[1]] && a[off[1]] == b[off[0]]
     }
 
     // MARK: Letter comparison
@@ -162,6 +223,20 @@ struct Phrase {
         }
     }
 
+    /// The words of a sentence as they are compared, so "don't" is "do" and "not".
+    static func words(of text: String, language: Language) -> [String] {
+        loosen(tidy(text), language: language).split { $0 == " " || $0 == "'" }.map(String.init)
+    }
+
+    private static let numbers: [Language: [String: String]] = {
+        let values = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 30, 40, 50, 60, 70, 80, 90].map(String.init)
+        func table(_ names: String) -> [String: String] { Dictionary(uniqueKeysWithValues: zip(values, names.split(separator: ",").map(String.init))) }
+        return [
+            .french: table("deux,trois,quatre,cinq,six,sept,huit,neuf,dix,onze,douze,treize,quatorze,quinze,seize,dix sept,dix huit,dix neuf,vingt,trente,quarante,cinquante,soixante,soixante dix,quatre vingts,quatre vingt dix"),
+            .english: table("two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety"),
+        ]
+    }()
+
     /// In a sentence, inner punctuation, hyphens and English contractions make no difference.
     private static func loosen(_ tidy: String, language: Language) -> String {
         var result = tidy.replacingOccurrences(of: "[-,;:!?.\"«»]", with: " ", options: .regularExpression)
@@ -178,7 +253,7 @@ struct Phrase {
             result = result.replacingOccurrences(
                 of: #"\b(i|you|he|she|it|we|they)'d\b"#, with: "$1 would", options: .regularExpression)
         }
-        return result.split(separator: " ").joined(separator: " ")
+        return result.split(separator: " ").map { numbers[language]?[String($0)] ?? String($0) }.joined(separator: " ")
     }
 
     static func tidy(_ text: String) -> String {

@@ -45,16 +45,25 @@ public struct Session: Codable, Sendable {
 
     /// Checks an answer to the current exercise and moves on.
     /// - Parameter vocabulary: every word the user could meet, so a typo that spells a different one is refused.
-    public mutating func submit(_ answer: String, vocabulary: [Entry] = [], now: Date) -> Verdict? {
+    /// - Parameter ownAnswers: what the user has said is right for this exercise before.
+    public mutating func submit(_ answer: String, vocabulary: [Entry] = [], ownAnswers: [String] = [], now: Date) -> Verdict? {
         guard let exercise = queue.first else { return nil }
         var rules = type.checking
         if exercise.precision != .normal { rules.allowTypos = false }
         if exercise.precision == .accents { rules.strictAccents = true }
+        let isRelaxed = rules.strictness == .relaxed
         let others = rules.allowTypos
             ? vocabulary.filter { $0.id != exercise.id }.flatMap { $0.answers(in: exercise.answerLanguage) } : []
-        let verdict = AnswerChecker(rules: rules).check(
-            answer, accepted: exercise.accepted, language: exercise.answerLanguage,
-            isSentence: exercise.isSentence, otherAnswers: others)
+        let checker = AnswerChecker(rules: rules), variants = exercise.variants
+        func check(_ accepted: [String]) -> Verdict {
+            checker.check(answer, accepted: accepted, language: exercise.answerLanguage, isSentence: exercise.isSentence,
+                          isExact: exercise.precision != .normal, otherAnswers: others)
+        }
+        var verdict = check(variants.filter { isRelaxed || $0.style != .spoken }.map(\.text) + ownAnswers)
+        if !isRelaxed, case let .wrong(closest, .different) = verdict, variants.contains(where: { $0.style == .spoken }),
+           check(variants.filter { $0.style == .spoken }.map(\.text)).isCorrect {
+            verdict = .wrong(answer: closest, mistake: .spoken)
+        }
 
         queue.removeFirst()
         answeredIDs.insert(exercise.id)
