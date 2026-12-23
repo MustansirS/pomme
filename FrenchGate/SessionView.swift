@@ -43,7 +43,7 @@ struct SessionView: View {
                         .frame(maxWidth: .infinity, minHeight: 130)
                         .padding(.horizontal, 30)
                         .padding(.vertical, 24)
-                        .overlay { VineFrame(corner: 72) }
+                        .overlay { CornerFrame(corner: 72) }
                         .overlay(alignment: .top) {
                             // The host watches over the edge while you think.
                             if answered == nil {
@@ -52,7 +52,7 @@ struct SessionView: View {
                                         .frame(width: 66, height: 66)
                                         .frame(height: 40, alignment: .top)
                                         .clipped()
-                                    Capsule().fill(Theme.vine).frame(width: 104, height: 2)
+                                    Capsule().fill(Theme.line).frame(width: 104, height: 2)
                                 }
                                 .offset(y: -36)
                                 .transition(.opacity)
@@ -61,7 +61,7 @@ struct SessionView: View {
                         TextField("Your answer", text: $typed,
                                   prompt: Text("Your answer").foregroundStyle(Theme.muted), axis: .vertical)
                             .lineLimit(1...4)
-                            .font(.system(.title3, design: .serif))
+                            .font(.system(.title3, design: Theme.look.body))
                             .foregroundStyle(Theme.text)
                             .tint(Theme.action)
                             .textInputAutocapitalization(.never)
@@ -117,7 +117,7 @@ struct SessionView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
             }
-            .background { NightBackground() }
+            .background { ThemeBackground() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     // After the last answer there is nothing left to leave.
@@ -139,14 +139,14 @@ struct SessionView: View {
     }
 
     private var fieldEdge: Color {
-        guard let answered else { return fieldFocused ? Theme.action : Theme.vine.opacity(0.55) }
+        guard let answered else { return fieldFocused ? Theme.action : Theme.line.opacity(0.55) }
         return answered.verdict.isCorrect ? Theme.good : Theme.bad
     }
 
     @ViewBuilder private var progress: some View {
         let total = model.session?.total ?? model.summary?.total ?? 1
         let done = model.session?.done ?? total
-        DragonProgress(done: Double(done), total: Double(total))
+        MascotProgress(done: Double(done), total: Double(total))
             .animation(reduceMotion || Motion.isStill ? nil : .easeInOut(duration: 0.9), value: done)
             .frame(width: 190, height: 44)
             .accessibilityElement()

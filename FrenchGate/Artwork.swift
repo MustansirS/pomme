@@ -1,15 +1,21 @@
 import SwiftUI
 
+struct CastleColors {
+    var backStone, frontStone, gateStone, disc, hill: [Color]
+    var discMarks, light: Color
+}
+
 /// The castle. `openness` 0 is a lowered gate, 1 a raised one; it can be animated.
 struct CastleView: View, Animatable {
     var openness: Double
+    let colors: CastleColors
 
     nonisolated var animatableData: Double {
         get { openness }
         set { openness = newValue }
     }
 
-    init(openness: Double) { self.openness = openness }
+    init(openness: Double, colors: CastleColors) { (self.openness, self.colors) = (openness, colors) }
 
     // The scene is drawn 150 units tall, centred on x = 0, with the ground at y = 132.
     private struct Tower { var x, width, top, roof: Double }
@@ -23,6 +29,7 @@ struct CastleView: View, Animatable {
     ]
 
     var body: some View {
+        let _ = Theme.look
         Canvas { context, size in
             let scale = size.height / 150
             context.translateBy(x: size.width / 2, y: 0)
@@ -30,13 +37,13 @@ struct CastleView: View, Animatable {
             let halfWidth = size.width / scale / 2
             drawSky(context, halfWidth: halfWidth)
             drawStone(context, Self.backTowers.map(Self.outline), top: 0,
-                      colors: [Color(red: 0.36, green: 0.36, blue: 0.62), Color(red: 0.52, green: 0.58, blue: 0.80)], seed: 3)
+                      colors: self.colors.backStone, seed: 3)
             drawWindows(context, Self.backTowers)
             drawStone(context, Self.frontTowers.map(Self.outline) + [Self.wall(-52, 52, top: 98)], top: 56,
-                      colors: [Color(red: 0.27, green: 0.27, blue: 0.52), Color(red: 0.42, green: 0.50, blue: 0.70)], seed: 7)
+                      colors: self.colors.frontStone, seed: 7)
             drawWindows(context, Self.frontTowers)
             drawStone(context, [Self.wall(-22, 22, top: 82)], top: 78,
-                      colors: [Color(red: 0.45, green: 0.43, blue: 0.70), Color(red: 0.60, green: 0.68, blue: 0.84)], seed: 11)
+                      colors: self.colors.gateStone, seed: 11)
             drawHill(context, halfWidth: halfWidth)
             drawGate(context)
         }
@@ -69,24 +76,26 @@ struct CastleView: View, Animatable {
         let moon = Path(ellipseIn: CGRect(x: -47, y: 7, width: 94, height: 94))
         var halo = context
         halo.addFilter(.blur(radius: 9))
-        halo.fill(moon, with: .color(Theme.action.opacity(0.45)))
+        halo.fill(moon, with: .color(colors.light.opacity(0.45)))
         context.fill(moon, with: .linearGradient(
-            Gradient(colors: [Color(red: 1.0, green: 0.90, blue: 0.86), Color(red: 0.93, green: 0.68, blue: 0.70)]),
+            Gradient(colors: colors.disc),
             startPoint: CGPoint(x: 0, y: 7), endPoint: CGPoint(x: 0, y: 101)))
         var strokes = context
         strokes.clip(to: moon)
         strokes.addFilter(.blur(radius: 1.6))
         for (x, y, w) in [(-30.0, 30.0, 20.0), (8, 20, 26), (18, 58, 24), (-38, 62, 18), (-12, 46, 14)] {
             strokes.fill(Path(ellipseIn: CGRect(x: x, y: y, width: w, height: w * 0.32)),
-                         with: .color(Color(red: 0.86, green: 0.55, blue: 0.62).opacity(0.28)))
+                         with: .color(colors.discMarks.opacity(0.28)))
         }
         // Streaks of cloud on either side.
         var clouds = context
         clouds.addFilter(.blur(radius: 2.5))
         for (x, y, w) in [(-0.95, 84.0, 0.62), (0.42, 74, 0.6), (-0.8, 104, 0.5), (0.5, 100, 0.55)] {
             clouds.fill(Path(ellipseIn: CGRect(x: x * halfWidth, y: y, width: w * halfWidth, height: 7)),
-                        with: .color(Theme.lilac.opacity(0.32)))
+                        with: .color(Theme.look.isDark ? Theme.accent.opacity(0.32) : .white.opacity(0.85)))
         }
+        // No stars by day.
+        guard Theme.look.isDark else { return }
         var random = Seeded(state: 21)
         for _ in 0..<26 {
             let x = random.next(-halfWidth, halfWidth), y = random.next(4, 80), r = random.next(0.3, 0.8)
@@ -106,7 +115,7 @@ struct CastleView: View, Animatable {
         shapes.forEach { all.addPath($0) }
         var paint = context
         paint.clip(to: all)
-        let hues = [Theme.lilac, Theme.vine, Theme.night, Color(red: 0.62, green: 0.80, blue: 0.90)]
+        let hues = [Theme.accent, Theme.line, Theme.ink, Color(red: 0.62, green: 0.80, blue: 0.90)]
         var random = Seeded(state: seed)
         for _ in 0..<230 {
             let x = random.next(-66, 66), y = random.next(top, 126), length = random.next(5, 20)
@@ -121,7 +130,7 @@ struct CastleView: View, Animatable {
     private func drawWindows(_ context: GraphicsContext, _ towers: [Tower]) {
         for t in towers {
             for y in [t.top + 6, t.top + 17] {
-                context.fill(Self.arch(center: t.x, width: 2.8, top: y, bottom: y + 5.5), with: .color(Theme.action))
+                context.fill(Self.arch(center: t.x, width: 2.8, top: y, bottom: y + 5.5), with: .color(colors.light))
             }
         }
     }
@@ -136,7 +145,7 @@ struct CastleView: View, Animatable {
             p.closeSubpath()
         }
         context.fill(hill, with: .linearGradient(
-            Gradient(colors: [Color(red: 0.33, green: 0.44, blue: 0.46), Color(red: 0.20, green: 0.22, blue: 0.42)]),
+            Gradient(colors: colors.hill),
             startPoint: CGPoint(x: 0, y: 128), endPoint: CGPoint(x: 0, y: 150)))
         // Light spills down the path once the gate is up.
         let road = Path { p in
@@ -146,13 +155,13 @@ struct CastleView: View, Animatable {
             p.addQuadCurve(to: CGPoint(x: 9, y: 129), control: CGPoint(x: 14, y: 140))
             p.closeSubpath()
         }
-        context.fill(road, with: .color(Theme.lilac.opacity(0.35)))
-        context.fill(road, with: .color(Theme.action.opacity(0.75 * openness)))
+        context.fill(road, with: .color(Theme.accent.opacity(0.35)))
+        context.fill(road, with: .color(colors.light.opacity(0.75 * openness)))
     }
 
     private func drawGate(_ context: GraphicsContext) {
         let doorway = Self.arch(center: 0, width: 22, top: 98, bottom: 131)
-        context.fill(doorway, with: .color(Theme.night))
+        context.fill(doorway, with: .color(Theme.ink))
         var light = context
         light.opacity = min(max(openness, 0), 1)
         light.fill(doorway, with: .linearGradient(
@@ -170,7 +179,7 @@ struct CastleView: View, Animatable {
             bars.move(to: CGPoint(x: -12, y: y))
             bars.addLine(to: CGPoint(x: 12, y: y))
         }
-        inside.stroke(bars, with: .color(Theme.vine), lineWidth: 1.3)
+        inside.stroke(bars, with: .color(Theme.line), lineWidth: 1.3)
         context.stroke(doorway, with: .color(Theme.text.opacity(0.85)), lineWidth: 1.4)
     }
 
@@ -188,7 +197,7 @@ struct CastleView: View, Animatable {
 }
 
 /// The same "random" brush strokes every time.
-private struct Seeded {
+struct Seeded {
     var state: UInt64
     mutating func next(_ low: Double, _ high: Double) -> Double {
         state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
@@ -233,10 +242,11 @@ struct VineCorner: Shape {
     }
 }
 
-/// Vines in all four corners.
-struct VineFrame: View {
+/// An ornament in all four corners, in the theme's style.
+struct CornerFrame: View {
     var corner: CGFloat = 84
-    var color = Theme.vine
+    var color = Theme.line
+    var style = Theme.look.frame
 
     var body: some View {
         VStack {
@@ -248,21 +258,59 @@ struct VineFrame: View {
         .allowsHitTesting(false)
     }
 
+    private var ornament: AnyShape {
+        switch style {
+        case .vines: AnyShape(VineCorner())
+        case .circuits: AnyShape(CircuitCorner())
+        }
+    }
+
     private func vine(_ x: CGFloat, _ y: CGFloat) -> some View {
-        VineCorner()
+        ornament
             .stroke(color, style: StrokeStyle(lineWidth: corner / 48, lineCap: .round, lineJoin: .round))
             .frame(width: corner, height: corner)
             .scaleEffect(x: x, y: y)
     }
 }
 
-/// A plate with scooped corners, like the edge of an old map.
-struct ScoopedCorners: InsettableShape {
+/// Printed circuit tracks for one corner, drawn for the top left.
+struct CircuitCorner: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 100
+        return Path { p in
+            for swap in [false, true] {
+                func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: rect.minX + (swap ? y : x) * s, y: rect.minY + (swap ? x : y) * s) }
+                for track in [[(16.0, 4.0), (98, 4)], [(20, 20), (32, 13), (70, 13), (78, 21)], [(30, 30), (48, 24), (56, 24)]] {
+                    p.move(to: point(track[0].0, track[0].1))
+                    for spot in track.dropFirst() { p.addLine(to: point(spot.0, spot.1)) }
+                    // Every track but the edge ends in a solder point.
+                    guard let end = track.last, end.0 < 90 else { continue }
+                    p.addEllipse(in: CGRect(x: point(end.0, end.1).x - 3.4 * s, y: point(end.0, end.1).y - 3.4 * s, width: 6.8 * s, height: 6.8 * s))
+                }
+            }
+            p.move(to: CGPoint(x: rect.minX + 4 * s, y: rect.minY + 16 * s))
+            p.addLine(to: CGPoint(x: rect.minX + 16 * s, y: rect.minY + 4 * s))
+        }
+    }
+}
+
+/// A plate whose corners follow the theme: scooped like an old map, cut, or round.
+struct PlateCorners: InsettableShape {
     var size: CGFloat = 10
     var inset: CGFloat = 0
+    var style = Theme.look.corners
 
     func path(in rect: CGRect) -> Path {
         let r = rect.insetBy(dx: inset, dy: inset), c = min(size, r.width / 2, r.height / 2)
+        switch style {
+        case .round: return Path(roundedRect: r, cornerRadius: c * 1.2, style: .continuous)
+        case .cut: return Path { p in
+            p.addLines([CGPoint(x: r.minX + c, y: r.minY), CGPoint(x: r.maxX, y: r.minY), CGPoint(x: r.maxX, y: r.maxY - c),
+                        CGPoint(x: r.maxX - c, y: r.maxY), CGPoint(x: r.minX, y: r.maxY), CGPoint(x: r.minX, y: r.minY + c)])
+            p.closeSubpath()
+        }
+        case .scooped: break
+        }
         return Path { p in
             p.move(to: CGPoint(x: r.minX + c, y: r.minY))
             p.addLine(to: CGPoint(x: r.maxX - c, y: r.minY))
@@ -277,7 +325,7 @@ struct ScoopedCorners: InsettableShape {
         }
     }
 
-    func inset(by amount: CGFloat) -> ScoopedCorners { ScoopedCorners(size: size, inset: inset + amount) }
+    func inset(by amount: CGFloat) -> PlateCorners { PlateCorners(size: size, inset: inset + amount, style: style) }
 }
 
 struct Shield: Shape {
@@ -295,12 +343,32 @@ struct Shield: Shape {
     }
 }
 
-/// The app icon. Exported to Assets.xcassets as a picture.
+/// The current theme's home scene, standing still.
+struct SceneView: View {
+    var openness: Double
+
+    var body: some View {
+        switch ThemePack.current.scene {
+        case let .castle(colors): CastleView(openness: openness, colors: colors)
+        case .city: CityView(openness: openness)
+        }
+    }
+}
+
+/// The current theme's app icon. Exported to Assets.xcassets as a picture.
 struct AppIconArt: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Theme.night, Theme.dusk], startPoint: .top, endPoint: .bottom)
-            CastleView(openness: 1).padding(.top, 70)
+            LinearGradient(colors: [Theme.background, Theme.backgroundEnd], startPoint: .top, endPoint: .bottom)
+            SceneView(openness: 1).padding(.top, 70)
+            if case .city = ThemePack.current.scene {
+                Canvas { context, size in
+                    context.scaleBy(x: size.width / 100, y: size.height / 100)
+                    Theme.look.mascot.drawSitting(context, wake: 1)
+                }
+                .frame(width: 560, height: 560)
+                .offset(x: -40, y: 215)
+            }
         }
         .frame(width: 1024, height: 1024)
     }

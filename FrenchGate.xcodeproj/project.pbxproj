@@ -55,10 +55,22 @@
 		F6A7E0000000000000000036 /* Exceptions for "FrenchGate" folder in "FrenchGateWidget" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				ChatBot.swift,
 				Dragon.swift,
+				Looks.swift,
 				Theme.swift,
 			);
 			target = F6A7E0000000000000000038 /* FrenchGateWidget */;
+		};
+		F6A7E0000000000000000060 /* Exceptions for "FrenchGate" folder in "FrenchGateUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				ChatBot.swift,
+				Dragon.swift,
+				Looks.swift,
+				Theme.swift,
+			);
+			target = F6A7E0000000000000000028 /* FrenchGateUITests */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -67,6 +79,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				F6A7E0000000000000000036 /* Exceptions for "FrenchGate" folder in "FrenchGateWidget" target */,
+				F6A7E0000000000000000060 /* Exceptions for "FrenchGate" folder in "FrenchGateUITests" target */,
 			);
 			path = FrenchGate;
 			sourceTree = "<group>";
@@ -317,6 +330,7 @@
 		F6A7E0000000000000000011 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Cyberpunk AppIcon-Parchment";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Support/SharedWords.entitlements;
@@ -343,6 +357,7 @@
 		F6A7E0000000000000000012 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Cyberpunk AppIcon-Parchment";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Support/SharedWords.entitlements;

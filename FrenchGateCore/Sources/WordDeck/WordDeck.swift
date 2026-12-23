@@ -103,6 +103,10 @@ public struct WordDeckStore: Sendable {
     public var currentDeck: WordDeck? { deck.map { $0.without(known.keys) } }
 
     public func markKnown(_ id: String, at now: Date) throws { try write(known.merging([id: now]) { first, _ in first }, "known.json") }
+    /// The theme chosen in the app, so that the widget can match it.
+    public var themeName: String? { read("theme.json") }
+    public func save(themeName: String) throws { try write(themeName, "theme.json") }
+
     public func clearKnown() { try? FileManager.default.removeItem(at: folder.appending(path: "known.json")) }
 
     public func save(_ deck: WordDeck) throws { try write(deck, "deck.json") }

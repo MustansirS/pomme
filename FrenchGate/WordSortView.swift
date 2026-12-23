@@ -31,7 +31,7 @@ struct WordSortView: View {
             if let word {
                 card(word)
             } else {
-                SittingDragon(wake: 1, flame: 1).frame(height: 170)
+                SittingMascot(wake: 1, flame: 1).frame(height: 170)
                 Text("You've sorted every word there is.").font(Theme.body).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
@@ -55,7 +55,7 @@ struct WordSortView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 16)
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("Undo", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty || isLeaving)
@@ -70,12 +70,12 @@ struct WordSortView: View {
         return WordFace(word: word)
             .frame(maxWidth: .infinity, minHeight: 230)
             .padding(.horizontal, 30)
-            .background(Theme.panel, in: ScoopedCorners())
-            .overlay { VineFrame(corner: 72) }
+            .background(Theme.panel, in: PlateCorners())
+            .overlay { CornerFrame(corner: 72) }
             .overlay(alignment: offset.width > 0 ? .topLeading : .topTrailing) {
                 Text(offset.width > 0 ? "I know it" : "I don't")
                     .font(Theme.heading)
-                    .foregroundStyle(Theme.night)
+                    .foregroundStyle(Theme.onAction)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(offset.width > 0 ? Theme.good : Theme.bad, in: Capsule())
                     .padding(14)
@@ -199,7 +199,7 @@ struct KnownWordsView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -215,13 +215,13 @@ struct WordSheet: View {
             WordFace(word: word)
                 .frame(maxWidth: .infinity, minHeight: 200)
                 .padding(.horizontal, 30)
-                .overlay { VineFrame(corner: 72) }
+                .overlay { CornerFrame(corner: 72) }
             Button("I know this") { choose(isKnown: true) }.buttonStyle(GateButtonStyle())
             Button("Keep showing me") { choose(isKnown: false) }.buttonStyle(GateButtonStyle(kind: .outlined))
         }
         .padding(24)
         .frame(maxHeight: .infinity)
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }

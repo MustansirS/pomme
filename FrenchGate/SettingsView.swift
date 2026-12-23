@@ -31,6 +31,11 @@ struct SettingsView: View {
                 .listRowBackground(Theme.panel)
             }
             SwiftUI.Section {
+                NavigationLink { ThemesView() } label: { LabeledContent("Theme", value: Theme.look.name) }
+                    .accessibilityIdentifier("themes")
+            }
+            .listRowBackground(Theme.panel)
+            SwiftUI.Section {
                 Toggle("Read answers aloud", isOn: $model.readsAnswersAloud)
             } header: {
                 Text("Pronunciation")

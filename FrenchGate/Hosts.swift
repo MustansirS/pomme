@@ -2,34 +2,13 @@ import FrenchGateCore
 import SwiftUI
 
 extension FrenchGateCore.Section {
-    /// Who runs this section.
-    var host: CastMember {
-        switch self {
-        case .vocabulary: .wizard
-        case .verbs: .knight
-        case .nouns: .queen
-        case .prepositions: .ghost
-        case .adverbs: .werewolf
-        case .cognates: .vampire
-        case .grammar: .witch
-        case .sentences: .bard
-        case .mixed: .dragon
-        }
-    }
+    /// Who runs this section in the current theme.
+    var host: CastMember { ThemePack.current.host(of: self).character }
 
     /// The host's greeting, with its translation.
     var greeting: (french: String, english: String) {
-        switch self {
-        case .vocabulary: ("Chaque mot est un sort.", "Every word is a spell.")
-        case .verbs: ("En avant !", "Forward!")
-        case .nouns: ("Le ou la ? Choisis bien.", "Le or la? Choose well.")
-        case .prepositions: ("Je passe à travers les murs.", "I pass through walls.")
-        case .adverbs: ("Je cours vite, surtout la nuit.", "I run fast, especially at night.")
-        case .cognates: ("Méfie-toi des faux amis.", "Beware of false friends.")
-        case .grammar: ("Une bonne phrase, c'est une recette.", "A good sentence is a recipe.")
-        case .sentences: ("Écoute bien mon histoire.", "Listen well to my story.")
-        case .mixed: ("Un peu de tout, s'il te plaît !", "A bit of everything, please!")
-        }
+        let host = ThemePack.current.host(of: self)
+        return (host.french, host.english)
     }
 }
 
@@ -64,8 +43,8 @@ private struct MovingHost: View, Animatable {
             figure.translateBy(x: (size.width - side) / 2, y: size.height - side)
             figure.scaleBy(x: side / 100, y: side / 100)
             // Cheering hops, the ghost floats, and everyone else just breathes.
-            let hop = mood == .happy && host != .dragon ? -5 * abs(sin(time * 5)) : 0
-            let float = host == .ghost ? 2.5 * sin(time * 1.8) - 2 : 0
+            let hop = mood == .happy && host != .mascot ? -5 * abs(sin(time * 5)) : 0
+            let float = host == .ghost || host == .drone ? 2.5 * sin(time * 1.8) - 2 : 0
             figure.translateBy(x: 0, y: hop + float)
             let wave = lift * (0.85 + 0.15 * sin(time * 10))
             CharacterArt.draw(host, figure, mood: mood, lift: wave, sway: sin(time * 1.6),
@@ -79,6 +58,7 @@ struct HostPortrait: View {
     let host: CastMember
 
     var body: some View {
+        let _ = Theme.look
         Canvas { context, size in
             context.scaleBy(x: size.width / 100, y: size.height / 100)
             CharacterArt.draw(host, context)

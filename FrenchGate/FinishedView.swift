@@ -15,13 +15,13 @@ struct FinishedView: View {
             VStack(spacing: 16) {
                 VStack(spacing: 8) {
                     if summary.unlockedMinutes != nil {
-                        LivingCastle(openness: gateIsUp ? 1 : 0).frame(height: 190)
+                        LivingScene(openness: gateIsUp ? 1 : 0).frame(height: 190)
                             .overlay(alignment: .bottomTrailing) { cheeringHost.frame(width: 96, height: 96) }
                     } else {
                         // Practice wakes the dragon instead of raising the gate.
                         HStack(alignment: .bottom, spacing: 0) {
                             if summary.section != .mixed { cheeringHost.frame(width: 130, height: 130) }
-                            SittingDragon(wake: gateIsUp ? 1 : 0, flame: flame).frame(height: 170)
+                            SittingMascot(wake: gateIsUp ? 1 : 0, flame: flame).frame(height: 170)
                         }
                         .frame(height: 170, alignment: .bottom)
                     }
@@ -79,9 +79,9 @@ struct FinishedView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .background(Theme.night.opacity(0.9))
+            .background(Theme.background.opacity(0.9))
         }
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .onAppear {
             withAnimation(reduceMotion || Motion.isStill ? nil : .easeInOut(duration: 1.4).delay(0.3)) { gateIsUp = true }
             withAnimation(reduceMotion || Motion.isStill ? nil : .easeOut(duration: 0.5).delay(1.6)) { flame = 1 }

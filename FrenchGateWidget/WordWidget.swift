@@ -84,7 +84,7 @@ struct WordEntry: TimelineEntry {
     let date: Date
     /// `nil` until the app has been opened once.
     var card: WordDeck.Card?
-    /// The dragon naps through every other word, so each change is easy to see.
+    /// The mascot naps through every other word, so each change is easy to see.
     var isAwake = true
 }
 
@@ -103,6 +103,7 @@ struct WordProvider: TimelineProvider {
     }
 
     private func entries(_ count: Int, _ family: WidgetFamily) -> [WordEntry] {
+        Theme.look = .saved(as: WordDeckStore.shared?.themeName)
         let now = Date()
         guard let store = WordDeckStore.shared, let deck = store.currentDeck else { return [WordEntry(date: now)] }
         let first = family == .accessoryRectangular
@@ -158,8 +159,8 @@ struct WordView: View {
         Button(intent: KnowWordIntent(id: card.id)) {
             Label("I know this", systemImage: "checkmark")
                 .labelStyle(KnowLabelStyle(showsTitle: family == .systemMedium))
-                .font(.system(size: 13, weight: .bold, design: .serif))
-                .foregroundStyle(Theme.night)
+                .font(.system(size: 13, weight: .bold, design: Theme.look.body))
+                .foregroundStyle(Theme.onAction)
                 .frame(minWidth: 30, minHeight: 30)
                 .padding(.horizontal, family == .systemMedium ? 10 : 0)
                 .background(Theme.action, in: Capsule())
@@ -184,19 +185,19 @@ struct WordView: View {
                 }
                 // Very long words need the whole width.
                 if part == .meaning || (part == .all && card.french.count <= 18) {
-                    WidgetDragon(isAwake: entry.isAwake, palette: .tint).frame(width: part == .all ? 54 : 64)
+                    WidgetMascot(isAwake: entry.isAwake, isTinted: true).frame(width: part == .all ? 54 : 64)
                 }
             }
         case .systemMedium:
             HStack(spacing: 8) {
                 content(card).frame(maxWidth: .infinity)
-                WidgetDragon(isAwake: entry.isAwake, palette: .night).frame(width: 128)
+                WidgetMascot(isAwake: entry.isAwake).frame(width: 128)
             }
         default:
             VStack(spacing: 0) {
                 content(card)
                 Spacer(minLength: 2)
-                WidgetDragon(isAwake: entry.isAwake, palette: .night).frame(height: 74)
+                WidgetMascot(isAwake: entry.isAwake).frame(height: 74)
             }
         }
     }
@@ -212,7 +213,7 @@ struct WordView: View {
 
     private func french(_ card: WordDeck.Card, sizes: [CGFloat]) -> some View {
         FittingText(card.french, sizes: sizes) {
-            isSmall ? .system(size: $0, weight: .bold, design: .serif) : Theme.word($0)
+            isSmall ? .system(size: $0, weight: .bold, design: Theme.look.body) : Theme.word($0)
         }
         .foregroundStyle(isSmall ? .white : Theme.text)
         .widgetAccentable()
@@ -220,7 +221,7 @@ struct WordView: View {
 
     private func english(_ card: WordDeck.Card, sizes: [CGFloat]) -> some View {
         FittingText(card.english, sizes: sizes) {
-            .system(size: $0, weight: isSmall ? .semibold : .regular, design: .serif)
+            .system(size: $0, weight: isSmall ? .semibold : .regular, design: Theme.look.body)
         }
         .foregroundStyle(isSmall ? .white : Theme.action)
     }
@@ -268,22 +269,23 @@ private struct FittingText: View {
     }
 }
 
-private struct WidgetDragon: View {
+private struct WidgetMascot: View {
     let isAwake: Bool
-    let palette: DragonArt.Palette
+    var isTinted = false
 
     var body: some View {
+        let mascot = isTinted ? Theme.look.mascot.tinted : Theme.look.mascot
         Canvas { context, size in
             let side = min(size.width, size.height)
             context.translateBy(x: (size.width - side) / 2, y: size.height - side)
             context.scaleBy(x: side / 100, y: side / 100)
             if !isAwake {
-                for (x, y, size) in [(24.0, 60.0, 17.0), (35, 45, 21), (49, 28, 26)] {
+                for (x, y, size) in mascot.snores {
                     context.draw(Text("z").font(.system(size: size, weight: .bold, design: .serif)).italic()
-                        .foregroundStyle(palette.outline == nil ? palette.belly.opacity(0.8) : Theme.dusk), at: CGPoint(x: x, y: y))
+                        .foregroundStyle(isTinted ? .white.opacity(0.8) : Theme.look.isDark ? Theme.backgroundEnd : Theme.ink), at: CGPoint(x: x, y: y))
                 }
             }
-            DragonArt.drawSitting(context, palette: palette, wake: isAwake ? 1 : 0, flame: isAwake ? 0.9 : 0)
+            mascot.drawSitting(context, wake: isAwake ? 1 : 0, show: isAwake ? 0.9 : 0)
         }
         // A new drawing fades in over the old one after a tap.
         .id(isAwake)
@@ -298,15 +300,16 @@ private struct NightSky: View {
     var body: some View {
         Canvas { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
-                Gradient(colors: [Theme.night, Theme.dusk]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                Gradient(colors: [Theme.background, Theme.backgroundEnd]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             let r = size.height * (moon.y > 0.6 ? 0.29 : 0.36), middle = CGPoint(x: size.width * moon.x, y: size.height * moon.y)
             let disc = Path(ellipseIn: CGRect(x: middle.x - r, y: middle.y - r, width: 2 * r, height: 2 * r))
             var halo = context
             halo.addFilter(.blur(radius: 12))
             halo.fill(disc, with: .color(Theme.action.opacity(0.35)))
             context.fill(disc, with: .linearGradient(
-                Gradient(colors: [Color(red: 1.0, green: 0.90, blue: 0.86), Color(red: 0.80, green: 0.55, blue: 0.62)]),
+                Gradient(colors: Theme.look.disc),
                 startPoint: CGPoint(x: 0, y: middle.y - r), endPoint: CGPoint(x: 0, y: middle.y + r)))
+            guard Theme.look.isDark else { return }
             for (x, y, s) in [(0.06, 0.12, 1.2), (0.20, 0.80, 0.9), (0.93, 0.10, 1.3), (0.36, 0.06, 0.8), (0.07, 0.55, 0.9), (0.94, 0.62, 0.9), (0.5, 0.92, 0.8)] {
                 context.fill(Path(ellipseIn: CGRect(x: x * size.width, y: y * size.height, width: 2 * s, height: 2 * s)),
                              with: .color(Theme.text.opacity(0.75)))

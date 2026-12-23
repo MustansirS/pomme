@@ -1,17 +1,12 @@
 import SwiftUI
 
-/// The castle's dragon, drawn in a 100 × 100 square. Used by the app and the widget.
+/// The dragon, drawn in a 100 × 100 square. Used by the app and the widget.
 /// Bodies are ribbons: a curve from tail to neck with a thickness at each point.
 enum DragonArt {
-    struct Palette {
+    struct Palette: Sendable {
         var body, belly, wing, bone, eye, flame, flameCore: Color
         var outline: Color?
 
-        static let night = Palette(
-            body: Color(red: 0.47, green: 0.42, blue: 0.80), belly: Color(red: 0.73, green: 0.72, blue: 0.96),
-            wing: Color(red: 0.86, green: 0.50, blue: 0.62), bone: Color(red: 0.62, green: 0.57, blue: 0.92),
-            eye: Color(red: 1.0, green: 0.86, blue: 0.55), flame: Color(red: 1.0, green: 0.56, blue: 0.42),
-            flameCore: Color(red: 1.0, green: 0.90, blue: 0.68), outline: Theme.night)
         /// One colour at different strengths, for the Lock Screen's single tint.
         static let tint = Palette(
             body: Color(white: 0.68), belly: .white, wing: Color(white: 0.45), bone: .white, eye: .clear,
@@ -174,7 +169,7 @@ enum DragonArt {
             c.blendMode = .destinationOut
             c.fill(eye, with: .color(.white))
         } else {
-            c.fill(eye, with: .color(isAwake ? palette.eye : Theme.night))
+            c.fill(eye, with: .color(isAwake ? palette.eye : Theme.ink))
         }
     }
 

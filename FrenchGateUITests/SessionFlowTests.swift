@@ -1,4 +1,5 @@
 import FrenchGateCore
+import SwiftUI
 import XCTest
 
 /// Each test starts with its own empty storage, as if the app had just been installed.
@@ -7,7 +8,7 @@ final class SessionFlowTests: XCTestCase {
     private let app = XCUIApplication()
 
     override func setUp() async throws {
-        continueAfterFailure = false
+        continueAfterFailure = name.contains("Readable")
         app.launchArguments = ["-testRun", UUID().uuidString, "-stillPictures", "YES"]
     }
 
@@ -37,7 +38,7 @@ final class SessionFlowTests: XCTestCase {
 
     private func goBack() { app.navigationBars.buttons.firstMatch.tap() }
 
-    private lazy var exercises: [Exercise] = Section.withContent.flatMap { section in
+    private lazy var exercises: [Exercise] = FrenchGateCore.Section.withContent.flatMap { section in
         Catalog.entries(for: SessionType(section: section) {
             $0.verbs = VerbOptions(practice: Set(VerbOptions.Practice.allCases), tenses: Set(Tense.allCases))
         }, level: .c1)
@@ -391,5 +392,78 @@ final class SessionFlowTests: XCTestCase {
         let row = app.buttons["sort"]
         scroll(to: row)
         XCTAssertTrue(row.label.contains("1 marked as known"), row.label)
+    }
+
+    func testSwitchingThemes() {
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        app.buttons["Settings"].tap()
+        let themes = app.descendants(matching: .any)["themes"].firstMatch
+        XCTAssertTrue(appears(themes))
+        themes.tap()
+        XCTAssertTrue(appears(app.buttons["theme-medieval"]))
+        XCTAssertTrue(app.buttons["theme-medieval"].isSelected)
+        // Ends on Cyberpunk, so that the restart has something to remember.
+        for id in ["medieval", "parchment", "cyberpunk"] {
+            app.buttons["theme-\(id)"].tap()
+            XCTAssertTrue(app.buttons["theme-\(id)"].isSelected)
+            // The tap's own highlight fades first.
+            Thread.sleep(forTimeInterval: 0.6)
+            screenshot("theme-\(id)-1")
+            app.swipeUp()
+            screenshot("theme-\(id)-2")
+            app.swipeDown()
+            app.swipeDown()
+            goBack()
+            XCTAssertTrue(appears(themes))
+            screenshot("theme-\(id)-3")
+            goBack()
+            XCTAssertTrue(appears(status))
+            screenshot("theme-\(id)-4")
+            open("verbs")
+            screenshot("theme-\(id)-5")
+            start("Conjugations")
+            app.buttons["I don't know"].tap()
+            XCTAssertTrue(appears(app.buttons["Continue"]))
+            screenshot("theme-\(id)-6")
+            app.buttons["Continue"].tap()
+            app.buttons["Leave"].tap()
+            goBack()
+            app.swipeDown()
+            app.swipeDown()
+            app.buttons["Settings"].tap()
+            themes.tap()
+            XCTAssertTrue(appears(app.buttons["theme-\(id)"]))
+        }
+        app.terminate()
+        app.launch()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(appears(themes))
+        themes.tap()
+        XCTAssertTrue(appears(app.buttons["theme-cyberpunk"]))
+        XCTAssertTrue(app.buttons["theme-cyberpunk"].isSelected)
+    }
+
+    /// Every theme must be readable: 4.5 to 1 is the accepted minimum for text.
+    func testThemesAreReadable() {
+        func brightness(_ color: Color) -> Double {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+            UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: nil)
+            let linear = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        for id in ThemeID.allCases {
+            let look = Look.named(id)
+            XCTAssertNotNil(UIFont(name: look.display, size: 20), "\(id): no font called \(look.display)")
+            var pairs: [(String, Color, Color)] = []
+            for (name, color) in [("text", look.text), ("muted", look.muted), ("action", look.action), ("good", look.good), ("bad", look.bad), ("accent", look.accent)] {
+                for (place, back) in [("background", look.background), ("backgroundEnd", look.backgroundEnd), ("panel", look.panel)] { pairs.append(("\(name) on \(place)", color, back)) }
+            }
+            for (name, color) in [("action", look.action), ("good", look.good), ("bad", look.bad), ("accent", look.accent)] { pairs.append(("onAction on \(name)", look.onAction, color)) }
+            for (name, a, b) in pairs {
+                let (x, y) = (brightness(a), brightness(b)), ratio = (max(x, y) + 0.05) / (min(x, y) + 0.05)
+                XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(id): \(name)")
+            }
+        }
     }
 }

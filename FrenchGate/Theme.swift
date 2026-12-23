@@ -1,31 +1,85 @@
+import Observation
 import SwiftUI
 
-/// Every colour and font in the app. Change the look here; the drawings are in Artwork.swift.
-enum Theme {
-    static let night = Color(red: 0.030, green: 0.045, blue: 0.125)
-    static let dusk = Color(red: 0.125, green: 0.150, blue: 0.330)
-    static let panel = Color(red: 0.065, green: 0.085, blue: 0.200)
-    static let vine = Color(red: 0.56, green: 0.64, blue: 0.60)
-    static let text = Color(red: 0.96, green: 0.94, blue: 0.90)
-    static let muted = Color(red: 0.72, green: 0.72, blue: 0.85)
+/// The themes to choose from. To add one: a case here, a `Look` in Looks.swift and a `ThemePack` in ThemePacks.swift.
+/// The compiler points out whatever is missing.
+enum ThemeID: String, CaseIterable, Identifiable, Sendable {
+    case medieval, cyberpunk, parchment
+    var id: Self { self }
+}
 
-    /// Things to press: moonlight.
-    static let action = Color(red: 0.98, green: 0.82, blue: 0.77)
-    /// Unlocked, correct, progress: sage.
-    static let good = Color(red: 0.62, green: 0.86, blue: 0.72)
-    /// Locked, wrong: pomegranate.
-    static let bad = Color(red: 0.95, green: 0.43, blue: 0.52)
-    static let lilac = Color(red: 0.66, green: 0.62, blue: 0.93)
+/// The part of a theme that the app and the widget share: colours, lettering and shapes.
+struct Look: Sendable {
+    enum Corners: Sendable { case scooped, cut, round }
+    enum Frame: Sendable { case vines, circuits }
+
+    let id: ThemeID
+    let name, summary: String
+    let isDark: Bool
+
+    /// Screens fade from one to the other, downwards.
+    let background, backgroundEnd: Color
+    let panel, line, text, muted: Color
+    /// Things to press.
+    let action: Color
+    /// Unlocked, correct, progress.
+    let good: Color
+    /// Locked, wrong.
+    let bad: Color
+    let accent: Color
+    /// Writing on top of `action`, `accent`, `good` or `bad`.
+    let onAction: Color
+    /// Outlines in the drawings.
+    let ink: Color
+
+    /// The font for headings, by its PostScript name, and the style of everything else.
+    let display: String
+    let body: Font.Design
+    let corners: Corners
+    let frame: Frame
+
+    let mascot: Mascot
+    /// The moon or sun behind the widget's mascot, from top to bottom.
+    let disc: [Color]
+}
+
+/// Remembers the look in use. Views that read it are redrawn when it changes.
+@Observable
+private final class CurrentLook: @unchecked Sendable {
+    // Only ever changed on the main thread, by the user or as a widget starts.
+    static let shared = CurrentLook()
+    var look = Look.medieval
+}
+
+/// The current theme's colours and fonts.
+enum Theme {
+    static var look: Look {
+        get { CurrentLook.shared.look }
+        set { CurrentLook.shared.look = newValue }
+    }
+
+    static var background: Color { look.background }
+    static var backgroundEnd: Color { look.backgroundEnd }
+    static var panel: Color { look.panel }
+    static var line: Color { look.line }
+    static var text: Color { look.text }
+    static var muted: Color { look.muted }
+    static var action: Color { look.action }
+    static var good: Color { look.good }
+    static var bad: Color { look.bad }
+    static var accent: Color { look.accent }
+    static var onAction: Color { look.onAction }
+    static var ink: Color { look.ink }
 
     private static func display(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom("BodoniSvtyTwoITCTT-Bold", size: size, relativeTo: style)
+        .custom(look.display, size: size, relativeTo: style)
     }
-    static let hero = display(40, .largeTitle)
-    static let title = display(28, .title2)
-    static let heading = display(20, .headline)
-    static let readout = display(38, .largeTitle)
+    static var hero: Font { display(40, .largeTitle) }
+    static var title: Font { display(28, .title2) }
+    static var heading: Font { display(20, .headline) }
+    static var readout: Font { display(38, .largeTitle) }
     /// Exact sizes for the widget, which has no room to grow.
-    static func word(_ size: CGFloat) -> Font { .custom("BodoniSvtyTwoITCTT-Bold", fixedSize: size) }
-    static let body = Font.system(.body, design: .serif)
-    static let caption = Font.system(.footnote, design: .serif)
+    static func word(_ size: CGFloat) -> Font { .custom(look.display, fixedSize: size) }
+    static var body: Font { .system(.body, design: look.body) }
+    static var caption: Font { .system(.footnote, design: look.body) }
 }
