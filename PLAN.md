@@ -152,7 +152,7 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 
 ### Step 6e: words you already know
 - [x] 602 new general words: 100 at A2, 201 at B1, 201 at B2, 100 at C1. They are in Vocabulary practice too
-- [x] **Sort words** on Home: swipe right if you know a word, left if you don't. It starts at your level. Once you know at least 6 of the last 8 words, it moves up a level; at 2 or fewer it comes back down, but never below your own level
+- [x] **Sort words** on Home: swipe right if you know a word, left if you don't. It starts at your level, and every second word comes from the easier levels, basic verbs included. Once you know at least 6 of the last 8 words, it moves up a level; at 2 or fewer it comes back down, but never below your own level
 - [x] Tapping the Lock Screen widget opens its word, with "I know this" and "Keep showing me". The Home Screen widget has a tick button
 - [x] Known words leave the widget and your sessions, and are counted separately from "Learned". Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
 - [x] "Words you know" lists them all, and any can be undone
@@ -182,6 +182,11 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] In Cognates and faux amis, a good host brings cognates and an evil one brings false friends: a fairy and Dracula (Medieval, Parchment), Perseus and Medusa (Greek Myths). In Cyberpunk, the android's human or machine side lights up
 - [x] Sessions with both kinds, Mixed ones included, show the host only after the answer, so it gives nothing away
 - [x] New starter session: Cognates only. It is added once to apps already in use
+- [ ] Check it on the iPhone
+
+### Step 6j: verb groups
+- [x] The session editor has **Verb groups** near the top: group 1 (-er), group 2 (-ir), group 3 (irregular, and regular -re) and reflexive. Reflexive verbs follow the chosen groups, unless nothing else is chosen
+- [x] Verb questions show the group on a small tag, with the verb's ending in the same colour. When the French infinitive is the answer, the tag waits until it is in
 - [ ] Check it on the iPhone
 
 ### Step 6g: better sentence answers

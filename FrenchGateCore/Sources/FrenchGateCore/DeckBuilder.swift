@@ -22,7 +22,7 @@ public enum DeckBuilder {
         let shaky = words.filter { !isDone($0.id) && records[$0.id] != nil }.shuffled(using: &generator)
             .sorted { records[$0.id]!.step < records[$1.id]!.step }
             .filter { $0.level ?? .a1 <= level || marks[$0.id] != nil }
-        let unknown = words.filter { marks[$0.id]?.isKnown == false && records[$0.id] == nil }.shuffled(using: &generator)
+        let unknown = Catalog.wordsToSort.filter { marks[$0.id]?.isKnown == false && records[$0.id] == nil }.shuffled(using: &generator)
         let unseen = words.filter { $0.level ?? .a1 <= level && marks[$0.id] == nil && records[$0.id] == nil }.shuffled(using: &generator)
             .sorted { $0.level ?? .a1 > $1.level ?? .a1 }
         let fresh = unknown + unseen

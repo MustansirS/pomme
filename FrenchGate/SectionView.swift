@@ -113,12 +113,24 @@ private struct SessionRow: View {
         .panel(edge: resumes ? Theme.action : Theme.line.opacity(0.55))
     }
 
+    /// Named only when some verbs are left out.
+    private var groups: String? {
+        let kinds = type.verbs.kinds
+        guard !Set(Verb.Kind.allCases).subtracting(kinds).subtracting([.reflexive]).isEmpty else { return nil }
+        if kinds == [.reflexive] { return "reflexive" }
+        let numbers = Set(kinds.compactMap(\.group)).sorted().map(String.init)
+        return numbers.isEmpty ? nil : (numbers.count == 1 ? "group " : "groups ") + numbers.joined(separator: " and ")
+    }
+
     private var details: String {
         var parts: [String] = []
         if type.section == .verbs, type.verbs.practice.contains(.conjugations) {
             let tenses = type.verbs.activeTenses(at: model.level)
             parts.append(tenses.count == 1 ? tenses[0].name : "\(tenses.count) tenses")
-        } else if let topics = type.topics, type.section != .verbs {
+        }
+        if type.section == .verbs {
+            if let groups { parts.append(groups) }
+        } else if let topics = type.topics {
             parts.append(topics.count == 1 ? topics.first! : "\(topics.count) topics")
         }
         if model.blockingOn { parts.append(type.unlocksApps ? "unlocks \(type.unlockMinutes) min" : "practice only") }

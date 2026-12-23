@@ -48,7 +48,7 @@ struct SessionView: View {
                                 .accessibilityIdentifier("instruction")
                                 .font(Theme.body)
                                 .foregroundStyle(Theme.muted)
-                            Text(exercise.prompt)
+                            Text(prompt(of: exercise))
                                 .font(exercise.prompt.count > 22 ? Theme.title : Theme.hero)
                                 .foregroundStyle(Theme.text)
                                 .minimumScaleFactor(0.6)
@@ -57,6 +57,10 @@ struct SessionView: View {
                             if let detail = exercise.detail {
                                 Text(detail).font(Theme.body).foregroundStyle(Theme.muted)
                                     .accessibilityIdentifier("detail")
+                            }
+                            if let verb = shownVerb(of: exercise) {
+                                Tag(text: "group \(verb.group)" + (verb.baseKind == .irregular ? ", irregular" : ""), color: color(of: verb))
+                                    .accessibilityIdentifier("verb-group")
                             }
                             if answered == nil, let text = exercise.questionToSay { SpeakerButton(text: text) }
                         }
@@ -186,6 +190,23 @@ struct SessionView: View {
         return type.cognateKind(of: exercise) != nil && !type.tellsCognateKind
     }
 
+    /// The verb whose group to point out. An infinitive that is still to be found stays secret.
+    private func shownVerb(of exercise: Exercise) -> Verb? {
+        guard let verb = VerbCatalog.verb(ofExercise: exercise.id) else { return nil }
+        return answered != nil || exercise.prompt.contains(verb.infinitive) ? verb : nil
+    }
+
+    private func color(of verb: Verb) -> Color { [Theme.good, Theme.action, Theme.accent][verb.group - 1] }
+
+    /// The question, with a verb's ending in the colour of its group.
+    private func prompt(of exercise: Exercise) -> AttributedString {
+        var text = AttributedString(exercise.prompt)
+        if let verb = shownVerb(of: exercise), exercise.prompt.hasSuffix(verb.infinitive), let ending = text.range(of: verb.ending, options: .backwards) {
+            text[ending].foregroundColor = color(of: verb)
+        }
+        return text
+    }
+
     private var fieldEdge: Color {
         guard let answered else { return fieldFocused ? Theme.action : Theme.line.opacity(0.55) }
         return answered.verdict.isCorrect ? Theme.good : Theme.bad
@@ -277,7 +298,7 @@ private struct AlternativesPanel: View {
                     let slang = Slang.ranges(in: other.text)
                     Text(isSentence ? marked(other.text, slang) : AttributedString(other.text)).foregroundStyle(Theme.text)
                     if isSentence, !slang.isEmpty {
-                        SlangTag().padding(.top, 2)
+                        Tag(text: "slang", color: Theme.accent).padding(.top, 2)
                     } else if let label = other.label {
                         Text(label).font(Theme.caption).foregroundStyle(Theme.muted)
                     }
@@ -302,14 +323,17 @@ private struct AlternativesPanel: View {
     }
 }
 
-private struct SlangTag: View {
+private struct Tag: View {
+    let text: String
+    let color: Color
+
     var body: some View {
-        Text("slang")
+        Text(text)
             .font(Theme.caption)
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 1)
-            .overlay { Capsule().stroke(Theme.accent, lineWidth: 1) }
+            .overlay { Capsule().stroke(color, lineWidth: 1) }
     }
 }
 
@@ -444,7 +468,7 @@ private struct FeedbackView: View {
             }
             if !slang.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    SlangTag()
+                    Tag(text: "slang", color: Theme.accent)
                     Text(slang.map { "“\($0)”" }.joined(separator: ", ")).foregroundStyle(Theme.accent)
                 }
             }

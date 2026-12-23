@@ -51,11 +51,14 @@ public enum WordSorter {
         return level
     }
 
-    /// A word not yet sorted or practised. When a level runs out, harder words come first, then easier ones.
+    /// A word not yet sorted or practised. Every second one comes from the easier levels, while they last.
+    /// When a level runs out, harder words come first, then easier ones.
     public static func next(
         level: Level, marks: [String: WordMark], records: [String: ReviewRecord], using generator: inout some RandomNumberGenerator
     ) -> Entry? {
-        let left = Dictionary(grouping: Catalog.wordsToKnow.filter { marks[$0.id] == nil && records[$0.id] == nil }) { $0.level ?? .a1 }
+        let left = Dictionary(grouping: Catalog.wordsToSort.filter { marks[$0.id] == nil && records[$0.id] == nil }) { $0.level ?? .a1 }
+        let easier = left.filter { $0.key < level }.values.joined()
+        if !marks.count.isMultiple(of: 2), let word = Array(easier).randomElement(using: &generator) { return word }
         let order = left.keys.filter { $0 >= level }.sorted() + left.keys.filter { $0 < level }.sorted(by: >)
         return order.first.flatMap { left[$0]?.randomElement(using: &generator) }
     }

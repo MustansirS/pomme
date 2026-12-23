@@ -134,6 +134,23 @@ private struct VerbControls: View {
         SwiftUI.Section("What to practise") {
             ForEach(VerbOptions.Practice.allCases) { Toggle($0.name, isOn: $verbs.practice.includes($0)) }
         }
+        SwiftUI.Section {
+            ForEach([Verb.Kind.er, .ir, .irregular, .re, .reflexive]) { kind in
+                Toggle(isOn: $verbs.kinds.includes(kind)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(kind.groupName)
+                        Text(kind.examples).font(Theme.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+                .accessibilityIdentifier("kind-\(kind.rawValue)")
+            }
+        } header: {
+            Text("Verb groups")
+        } footer: {
+            let count = VerbCatalog.verbCount(verbs, level: level)
+            Text("\(count) \(count == 1 ? "verb" : "verbs") at level \(level.name). Reflexive verbs come from the groups you choose, or from all of them if you choose nothing else.")
+                .foregroundStyle(Theme.muted)
+        }
         if verbs.practice.contains(.conjugations) {
             SwiftUI.Section {
                 Toggle("Match my level (\(level.name))", isOn: Binding(
@@ -176,9 +193,6 @@ private struct VerbControls: View {
                 case .off: EmptyView()
                 }
             }
-        }
-        SwiftUI.Section("Verb types") {
-            ForEach(Verb.Kind.allCases) { Toggle($0.name, isOn: $verbs.kinds.includes($0)) }
         }
     }
 }

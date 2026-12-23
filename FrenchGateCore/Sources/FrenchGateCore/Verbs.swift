@@ -240,6 +240,17 @@ public enum VerbCatalog {
 
     private static let byInfinitive = Dictionary(uniqueKeysWithValues: verbs.map { ($0.infinitive, $0) })
 
+    /// The verb a question is about, or `nil` for anything but a verb question.
+    public static func verb(ofExercise id: String) -> Verb? {
+        let parts = id.split(separator: "/")
+        return parts.count >= 3 && parts[0] == "verb" ? byInfinitive[String(parts[1])] : nil
+    }
+
+    /// How many verbs these options draw on.
+    public static func verbCount(_ options: VerbOptions, level: Level) -> Int {
+        verbs.count { $0.level <= level && $0.belongs(to: options.kinds) }
+    }
+
     /// Read from the id, because there are far too many conjugations to list them all.
     static func skills(forExercise id: String) -> [String] {
         let parts = id.split(separator: "/").map(String.init)
@@ -290,7 +301,7 @@ public enum VerbCatalog {
     static func entries(_ options: VerbOptions, level: Level) -> [Entry] {
         let tenses = options.activeTenses(at: level)
         let practice = options.practice
-        return verbs.filter { $0.level <= level && options.kinds.contains($0.kind) }.flatMap { verb -> [Entry] in
+        return verbs.filter { $0.level <= level && $0.belongs(to: options.kinds) }.flatMap { verb -> [Entry] in
             var result: [Entry] = []
             if practice.contains(.infinitives) { result.append(infinitive(verb)) }
             if practice.contains(.pastParticiples) {

@@ -22,7 +22,7 @@ struct WordSortView: View {
         VStack(spacing: 16) {
             VStack(spacing: 4) {
                 Text("Do you know it?").font(Theme.title).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
-                Text(levelChange ?? "Level \(model.sortLevel.name) words")
+                Text(levelChange ?? word?.level.map { "Level \($0.name)" } ?? "")
                     .font(Theme.caption).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("sort-level")
@@ -119,7 +119,7 @@ struct WordSortView: View {
             history.append(Sorted(word: sorted, isKnown: isKnown))
             let after = model.sortLevel
             if after != before {
-                levelChange = after > before ? "You know most of these, so here are \(after.name) words" : "Back to \(after.name) words"
+                levelChange = after > before ? "You know most of these, so here come \(after.name) words too" : "Back to \(after.name) words"
             } else if history.count.isMultiple(of: 4) {
                 levelChange = nil
             }
@@ -174,7 +174,7 @@ struct KnownWordsView: View {
                 Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                 Text(words.isEmpty
                     ? "Words you mark as known are listed here."
-                    : "These stay out of the widget and your sessions. Now and then one comes back as a check, and if you miss it, it returns to normal practice.")
+                    : "These stay out of the widget and your sessions. Now and then one comes back as a check, and if you miss it, it returns to normal practice. Verbs you know are still conjugated.")
                     .font(Theme.caption).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 8)
