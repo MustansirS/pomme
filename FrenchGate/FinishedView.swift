@@ -104,6 +104,6 @@ struct FinishedView: View {
 
     /// Proud of at least half right, and sympathetic otherwise.
     private var cheeringHost: some View {
-        HostView(host: summary.section.host, mood: gateIsUp ? (summary.correct * 2 >= summary.total ? .happy : .sad) : .calm)
+        SectionHostView(section: summary.section, mood: gateIsUp ? (summary.correct * 2 >= summary.total ? .happy : .sad) : .calm)
     }
 }

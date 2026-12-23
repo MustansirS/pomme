@@ -66,3 +66,30 @@ struct HostPortrait: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Whoever runs a section, in a square: one host, or the good and the evil one side by side.
+struct SectionHostView: View {
+    let section: FrenchGateCore.Section
+    var mood = CastMember.Mood.calm
+    /// In lists nobody moves.
+    var isPortrait = false
+
+    var body: some View {
+        let hosts = section == .cognates ? ThemePack.current.cognateHosts : [section.host]
+        GeometryReader { space in
+            let side = min(space.size.width, space.size.height), one = hosts.count == 1 ? side : side * 0.68
+            ZStack {
+                ForEach(Array(hosts.enumerated()), id: \.element) { index, host in
+                    Group {
+                        if isPortrait { HostPortrait(host: host) } else { HostView(host: host, mood: mood) }
+                    }
+                    .frame(width: one, height: one)
+                    // The evil one lurks a step behind.
+                    .offset(x: hosts.count == 1 ? 0 : (side - one) * (index == 0 ? -0.6 : 0.6), y: hosts.count == 1 ? 0 : side * (index == 0 ? 0.13 : -0.13))
+                    .zIndex(Double(-index))
+                }
+            }
+            .frame(width: space.size.width, height: space.size.height)
+        }
+    }
+}

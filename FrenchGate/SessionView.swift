@@ -4,6 +4,8 @@ import SwiftUI
 struct SessionView: View {
     private struct Answered {
         let exercise: Exercise
+        /// Kept here because the session is gone after its last answer.
+        let host: CastMember
         let typed: String
         var verdict: Verdict
         /// The user added this wording themselves, now or earlier.
@@ -65,7 +67,7 @@ struct SessionView: View {
                         .overlay { CornerFrame(corner: 72) }
                         .overlay(alignment: .top) {
                             // The host watches over the edge while you think.
-                            if answered == nil {
+                            if answered == nil, !hidesHost(of: exercise) {
                                 VStack(spacing: 0) {
                                     HostView(host: host(of: exercise))
                                         .frame(width: 66, height: 66)
@@ -110,7 +112,7 @@ struct SessionView: View {
                         FeedbackView(verdict: answered.verdict, exercise: answered.exercise, pieces: answered.comparison?.answer, isOwnAnswer: answered.isOwnAnswer,
                                      slang: answered.exercise.slang(in: answered.matched))
                             .overlay(alignment: .leading) {
-                                if answered.verdict.isCorrect { StarBurst(host: host(of: answered.exercise)).frame(width: 190, height: 130).offset(x: -65) }
+                                if answered.verdict.isCorrect { StarBurst(host: answered.host).frame(width: 190, height: 130).offset(x: -65) }
                             }
                         if model.returnedToPractice {
                             Text("You had marked this word as known. It's back in your practice now.")
@@ -120,7 +122,7 @@ struct SessionView: View {
                         let others = alternatives(answered)
                         if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
                         if answered.showsWholeTense { TensePanel(tables: answered.tables.filter { $0.isAsked || $0.tense == .present }) }
-                        HostView(host: host(of: answered.exercise), mood: answered.verdict.isCorrect ? .happy : .sad)
+                        HostView(host: answered.host, mood: answered.verdict.isCorrect ? .happy : .sad)
                             .frame(width: 130, height: 130)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         if !answered.tables.isEmpty { EveryTensePanel(person: answered.exercise.id.components(separatedBy: "/").last ?? "", tables: answered.tables) }
@@ -173,9 +175,15 @@ struct SessionView: View {
 
     /// In a mixed session, each question brings the host of its own section.
     private func host(of exercise: Exercise) -> CastMember {
-        // After the last answer the session is over, and its summary takes its place.
-        let section = model.session?.type.section ?? model.summary?.section ?? .mixed
+        if let kind = model.session?.type.cognateKind(of: exercise) { return ThemePack.current.host(of: kind) }
+        let section = model.session?.type.section ?? .mixed
         return (section == .mixed ? Catalog.section(ofExercise: exercise.id) ?? .mixed : section).host
+    }
+
+    /// The good and the evil host would give the answer away, so they wait until it is in.
+    private func hidesHost(of exercise: Exercise) -> Bool {
+        guard let type = model.session?.type else { return false }
+        return type.cognateKind(of: exercise) != nil && !type.tellsCognateKind
     }
 
     private var fieldEdge: Color {
@@ -210,12 +218,13 @@ struct SessionView: View {
     private func submit(_ text: String) {
         // The session is gone once its last answer is in, so its options are read first.
         guard answered == nil, let session = model.session, let exercise = session.current,
+              case let host = host(of: exercise),
               let verdict = model.submit(text) else { return }
         let reference = session.type.verbs.presentReference
         var isOwnAnswer = false
         if case let .correct(spelling, _) = verdict { isOwnAnswer = model.ownAnswers(to: exercise).contains(spelling) }
         let answered = Answered(
-            exercise: exercise, typed: text, verdict: verdict, isOwnAnswer: isOwnAnswer,
+            exercise: exercise, host: host, typed: text, verdict: verdict, isOwnAnswer: isOwnAnswer,
             tables: reference == .off ? [] : VerbCatalog.tables(for: exercise),
             showsWholeTense: reference == .allPersons && !VerbCatalog.tables(for: exercise).isEmpty)
         self.answered = answered

@@ -59,6 +59,13 @@ public enum Catalog {
     private static let sectionByID = Dictionary(
         Section.withContent.flatMap(builtIn).map { ($0.id, $0.section) }, uniquingKeysWith: { first, _ in first })
 
+    /// Only for words taught in Cognates and faux amis, even if another section has them too.
+    public static func cognateKind(ofExercise id: String) -> CognateKind? { cognateKinds[id] }
+
+    private static let cognateKinds = Dictionary(
+        CognateContent.entries.map { ($0.id, $0.topic == CognateContent.falseFriendTopic ? CognateKind.falseFriend : .cognate) },
+        uniquingKeysWith: { first, _ in first })
+
     /// The words that the widget and the word sort show, each once.
     public static let wordsToKnow: [Entry] = {
         var ids = Set<String>()

@@ -25,6 +25,17 @@ struct ThemePack {
     /// Any section left out borrows its host from the storybook.
     var hosts: [FrenchGateCore.Section: Host] = [:]
 
+    /// Who brings cognates, and who brings false friends.
+    var goodAndEvil: (good: CastMember, evil: CastMember) = (.fairy, .vampire)
+
+    func host(of kind: CognateKind) -> CastMember { kind == .cognate ? goodAndEvil.good : goodAndEvil.evil }
+
+    /// The two share Cognates and faux amis, unless they are two sides of its one host.
+    var cognateHosts: [CastMember] {
+        let host = host(of: .cognates as FrenchGateCore.Section).character
+        return host == goodAndEvil.evil ? [goodAndEvil.good, goodAndEvil.evil] : [host]
+    }
+
     func host(of section: FrenchGateCore.Section) -> Host { hosts[section] ?? Self.storybookHost(of: section) }
 
     static var current: ThemePack { named(Theme.look.id) }
@@ -45,7 +56,7 @@ struct ThemePack {
         case .nouns: Host(.queen, "Le ou la ? Choisis bien.", "Le or la? Choose well.")
         case .prepositions: Host(.ghost, "Je passe à travers les murs.", "I pass through walls.")
         case .adverbs: Host(.werewolf, "Je cours vite, surtout la nuit.", "I run fast, especially at night.")
-        case .cognates: Host(.vampire, "Méfie-toi des faux amis.", "Beware of false friends.")
+        case .cognates: Host(.vampire, "Ami ou faux ami ? Méfie-toi.", "Friend or false friend? Beware.")
         case .grammar: Host(.witch, "Une bonne phrase, c'est une recette.", "A good sentence is a recipe.")
         case .sentences: Host(.bard, "Écoute bien mon histoire.", "Listen well to my story.")
         case .mixed: Host(.mascot, "Un peu de tout, s'il te plaît !", "A bit of everything, please!")
@@ -68,7 +79,7 @@ struct ThemePack {
         .grammar: Host(.engineer, "Une phrase, c'est du code.", "A sentence is code."),
         .sentences: Host(.dj, "Monte le son !", "Turn up the volume!"),
         .mixed: Host(.mascot, "Je suis un chat-bot. Miaou !", "I'm a chatbot (\u{201C}chat\u{201D} means cat). Meow!"),
-    ])
+    ], goodAndEvil: (.androidHuman, .androidMachine))
 
     private static let olympus = ThemePack(scene: .temple, guardian: .ares, castColors: .storybook, icon: "AppIcon-Olympus", hosts: [
         .vocabulary: Host(.socrates, "Je sais que je ne sais rien.", "I know that I know nothing."),
@@ -76,11 +87,11 @@ struct ThemePack {
         .nouns: Host(.aphrodite, "Le ou la ? Écoute ton cœur.", "Le or la? Listen to your heart."),
         .prepositions: Host(.poseidon, "Sur la mer, sous la mer, partout !", "On the sea, under the sea, everywhere!"),
         .adverbs: Host(.hermes, "Je vole vite, très vite !", "I fly fast, very fast!"),
-        .cognates: Host(.cyclops, "Ouvre l'œil !", "Keep your eye open!"),
+        .cognates: Host(.medusa, "Héros ou monstre ? Ouvre l'œil !", "Hero or monster? Keep your eyes open!"),
         .grammar: Host(.hephaestus, "Une bonne phrase, ça se forge.", "A good sentence has to be forged."),
         .sentences: Host(.apollo, "Chaque phrase est une chanson.", "Every sentence is a song."),
         .mixed: Host(.mascot, "Un peu de tout, au galop !", "A bit of everything, at a gallop!"),
-    ])
+    ], goodAndEvil: (.perseus, .medusa))
 }
 
 private func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color { Color(red: red, green: green, blue: blue) }
