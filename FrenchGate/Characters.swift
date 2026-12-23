@@ -1,20 +1,36 @@
 import SwiftUI
 
-/// The people of the castle, each drawn in a 100 × 100 square. `Dragon.swift` has the dragon.
+/// Everyone who can host a section, in any theme, each drawn in a 100 × 100 square. `Dragon.swift` and `ChatBot.swift` have the mascots.
 enum CastMember: CaseIterable {
-    case wizard, knight, queen, ghost, werewolf, vampire, witch, bard, dragon
+    case wizard, knight, queen, ghost, werewolf, vampire, witch, bard
+    case hacker, robot, idol, drone, biker, android, engineer, dj
+    /// The theme's own creature.
+    case mascot
 
     enum Mood { case calm, happy, sad }
 }
 
+/// The colours the cast is painted with.
+struct CastColors {
+    var skin, blush, gold, steel, darkSteel, wood, plum, indigo, rose, wine, white, coal, sage, fur: Color
+}
+
 enum CharacterArt {
-    private static let skin = Color(red: 0.98, green: 0.82, blue: 0.74), blush = Color(red: 0.95, green: 0.52, blue: 0.56)
-    private static let gold = Color(red: 0.97, green: 0.80, blue: 0.48), steel = Color(red: 0.70, green: 0.76, blue: 0.88)
-    private static let darkSteel = Color(red: 0.48, green: 0.54, blue: 0.70), wood = Color(red: 0.58, green: 0.40, blue: 0.36)
-    private static let plum = Color(red: 0.42, green: 0.30, blue: 0.62), indigo = Color(red: 0.33, green: 0.36, blue: 0.72)
-    private static let rose = Color(red: 0.82, green: 0.38, blue: 0.50), wine = Color(red: 0.62, green: 0.16, blue: 0.30)
-    private static let white = Color(red: 0.96, green: 0.95, blue: 0.98), coal = Color(red: 0.15, green: 0.14, blue: 0.27)
-    private static let sage = Color(red: 0.56, green: 0.78, blue: 0.62), fur = Color(red: 0.52, green: 0.48, blue: 0.62)
+    private static var colors: CastColors { ThemePack.current.castColors }
+    private static var skin: Color { colors.skin }
+    private static var blush: Color { colors.blush }
+    private static var gold: Color { colors.gold }
+    private static var steel: Color { colors.steel }
+    private static var darkSteel: Color { colors.darkSteel }
+    private static var wood: Color { colors.wood }
+    private static var plum: Color { colors.plum }
+    private static var indigo: Color { colors.indigo }
+    private static var rose: Color { colors.rose }
+    private static var wine: Color { colors.wine }
+    private static var white: Color { colors.white }
+    private static var coal: Color { colors.coal }
+    private static var sage: Color { colors.sage }
+    private static var fur: Color { colors.fur }
 
     /// `lift` 0 to 1 raises the arms, `sway` -1 to 1 rocks whatever hangs or floats, and `blink` closes the eyes.
     static func draw(_ character: CastMember, _ context: GraphicsContext, mood: CastMember.Mood = .calm,
@@ -29,8 +45,16 @@ enum CharacterArt {
         case .vampire: vampire(pen)
         case .witch: witch(pen)
         case .bard: bard(pen)
-        case .dragon:
-            DragonArt.drawSitting(context, palette: .night, wake: mood == .sad ? 0 : 1, flame: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)
+        case .robot: robot(pen)
+        case .hacker: hacker(pen)
+        case .idol: idol(pen)
+        case .drone: drone(pen)
+        case .biker: biker(pen)
+        case .android: android(pen)
+        case .engineer: engineer(pen)
+        case .dj: dj(pen)
+        case .mascot:
+            Theme.look.mascot.drawSitting(context, wake: mood == .sad ? 0 : 1, show: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)
         }
     }
 
@@ -119,7 +143,7 @@ enum CharacterArt {
 
     private static func ghost(_ p: Pen) {
         let s = 2.5 * p.sway, sheet = Color(red: 0.88, green: 0.90, blue: 1.0)
-        p.glow(50, 52, 34, Theme.lilac)
+        p.glow(50, 52, 34, Theme.accent)
         for (side, x) in [(-1.0, 27.0), (1, 73)] {
             let y = 62 - 26 * p.lift
             p.fill(limb(x - side * 6, 56, x + side * 8, y, 6), sheet)
@@ -189,6 +213,170 @@ enum CharacterArt {
         p.fill(circle(43 + 2 * p.sway, 85 - 6 * p.lift, 3.8), skin)
     }
 
+    private static func robot(_ p: Pen) {
+        // An antenna whose light swings.
+        p.line([(50, 24), (50 + 3 * p.sway, 10)], darkSteel, 2.6)
+        p.glow(50 + 3 * p.sway, 9, 7, gold)
+        p.fill(circle(50 + 3 * p.sway, 9, 3.6), gold)
+        p.arm(.right, sleeve: darkSteel, hand: steel)
+        p.fill("M34 68 L66 68 L70 97 L30 97 Z", steel)
+        p.fill("M41 74 L59 74 L59 88 L41 88 Z", indigo)
+        p.line([(44, 81), (47.5, 81), (49.5, 77), (52, 85), (54, 81), (56.5, 81)], sage, 1.6, outlined: false)
+        p.arm(.left, sleeve: darkSteel, hand: steel)
+        for x in [27.0, 73] { p.fill(circle(x, 44, 5), darkSteel) }
+        p.fill("M36 22 L64 22 L71 29 L71 60 L64 67 L36 67 L29 60 L29 29 Z", steel)
+        // The face is a screen.
+        p.fill("M37 31 L63 31 L66 34 L66 56 L63 59 L37 59 L34 56 L34 34 Z", coal)
+        p.led(y: 41.5, spread: 8)
+    }
+
+    private static func hacker(_ p: Pen) {
+        p.arm(.right, sleeve: plum, hand: skin) { hand in
+            // A small screen floats above one hand.
+            p.glow(hand.x, hand.y - 18, 12, sage)
+            p.fill("M\(hand.x - 10) \(hand.y - 26) h20 v14 h-20 Z", coal)
+            for (row, width) in [(0.0, 11.0), (1, 7), (2, 13)] {
+                p.line([(hand.x - 7, hand.y - 22.5 + 3.4 * row), (hand.x - 7 + width, hand.y - 22.5 + 3.4 * row)], sage, 1.3, outlined: false)
+            }
+        }
+        p.fill("M36 66 C29 78 28 90 28 97 L72 97 C72 90 71 78 64 66 Z", plum)
+        p.line([(50, 72), (50, 97)], rose, 1.8, outlined: false)
+        p.arm(.left, sleeve: plum, hand: skin)
+        // The hood goes round the head, with a bright lining.
+        p.fill("M50 12 C28 12 22 32 24 50 C25 62 34 70 50 72 C66 70 75 62 76 50 C78 32 72 12 50 12 Z", plum)
+        p.fill("M50 20 C35 20 30 32 31 46 C32 58 40 66 50 66 C60 66 68 58 69 46 C70 32 65 20 50 20 Z", rose, outlined: false)
+        p.fill("M50 23 C38 23 33 33 34 46 C35 57 42 64 50 64 C58 64 65 57 66 46 C67 33 62 23 50 23 Z", skin, outlined: false)
+        p.fill("M34 38 C36 26 44 23 50 23 C58 23 64 27 66 38 C60 32 54 34 48 30 C46 35 40 36 34 38 Z", coal, outlined: false)
+        p.face(y: 45, spread: 7.5)
+        // Glasses pushed up a little, tinted by the screen.
+        for x in [42.5, 57.5] { p.c.stroke(circle(x, 45, 6), with: .color(sage), lineWidth: 1.6) }
+        p.line([(48.5, 45), (51.5, 45)], sage, 1.6, outlined: false)
+        // Drawstrings.
+        for side in [-1.0, 1] { p.line([(50 + side * 7, 70), (50 + side * (8 + p.sway * side), 82)], white, 1.6, outlined: false) }
+    }
+
+    private static func idol(_ p: Pen) {
+        // Twin tails of bright hair, tied with lights.
+        for s in [-1.0, 1] {
+            let end = 50 + s * (39 + 2 * p.sway * s)
+            p.fill("M\(50 + s * 16) 28 C\(50 + s * 44) 26 \(50 + s * 46) 62 \(end) 88 C\(50 + s * 30) 80 \(50 + s * 26) 54 \(50 + s * 14) 42 Z", rose)
+        }
+        p.arm(.right, sleeve: white, hand: skin) { hand in
+            p.line([(hand.x, hand.y + 4), (hand.x, hand.y - 11)], coal, 3.6)
+            p.fill(circle(hand.x, hand.y - 14, 4.4), steel)
+        }
+        p.robe(indigo, trim: sage)
+        p.arm(.left, sleeve: white, hand: skin)
+        p.head(skin)
+        p.fill("M30 46 C27 24 40 18 50 18 C60 18 73 24 70 46 C68 37 65 33 61 31 C57 34 53 33 50 29 C47 33 43 34 39 31 C35 33 32 37 30 46 Z", rose)
+        for x in [31.0, 69] { p.fill(circle(x, 28, 4), sage) }
+        p.face(y: 45)
+        p.fill(star(61, 25, 4.4), gold)
+    }
+
+    private static func drone(_ p: Pen) {
+        // Two rotors, blurred as they spin.
+        for s in [-1.0, 1] {
+            let x = 50 + s * 34, tilt = 3 * p.lift
+            p.line([(50 + s * 20, 46), (x, 34 - tilt)], darkSteel, 4)
+            p.c.fill(Path(ellipseIn: CGRect(x: x - 17, y: 24.5 - tilt, width: 34, height: 6)), with: .color(sage.opacity(0.35)))
+            p.line([(x - 13 * p.sway, 27.5 - tilt), (x + 13 * p.sway, 27.5 - tilt)], white, 1.8, outlined: false)
+            p.fill("M\(x - 4) \(29 - tilt) h8 v7 h-8 Z", steel)
+        }
+        // It carries a map pin in its claws.
+        for s in [-1.0, 1] { p.line([(50 + s * 10, 66), (50 + s * 13, 76), (50 + s * 6, 81)], darkSteel, 2.6) }
+        p.fill("M50 97 C44 90 42 87 42 83 C42 78 46 75 50 75 C54 75 58 78 58 83 C58 87 56 90 50 97 Z", rose)
+        p.dot(50, 83, 2.8, white)
+        p.fill("M24 48 C24 32 36 26 50 26 C64 26 76 32 76 48 C76 62 64 69 50 69 C36 69 24 62 24 48 Z", steel)
+        p.fill("M31 47 C31 37 40 34 50 34 C60 34 69 37 69 47 C69 57 60 61 50 61 C40 61 31 57 31 47 Z", coal)
+        p.led(y: 45, spread: 9)
+        p.dot(50, 30, 1.8, p.mood == .sad ? rose : gold)
+    }
+
+    private static func biker(_ p: Pen) {
+        // A scarf streams behind.
+        p.fill("M40 66 C28 60 20 \(70 + 4 * p.sway) 6 \(62 + 5 * p.sway) C10 72 8 74 4 \(78 + 4 * p.sway) C20 80 30 78 42 74 Z", gold)
+        p.arm(.right, sleeve: coal, hand: rose)
+        p.fill("M36 66 C29 78 29 90 30 97 L70 97 C71 90 71 78 64 66 Z", coal)
+        p.line([(50, 70), (50, 97)], steel, 1.6, outlined: false)
+        p.line([(35, 82), (43, 79)], rose, 2.2, outlined: false)
+        p.line([(65, 82), (57, 79)], rose, 2.2, outlined: false)
+        p.arm(.left, sleeve: coal, hand: rose)
+        p.fill("M38 64 C44 70 56 70 62 64 L63 70 C56 76 44 76 37 70 Z", gold)
+        p.fill("M27 43 C26 22 38 13 50 13 C62 13 74 22 73 43 C73 58 65 67 50 67 C35 67 27 58 27 43 Z", indigo)
+        // A lightning stripe over the top.
+        p.fill("M46 13 L54 13 L52 20 L56 20 L48 31 L50 23 L45 23 Z", gold, outlined: false)
+        p.fill("M32 37 C40 32 60 32 68 37 L67 54 C60 60 40 60 33 54 Z", skin)
+        p.face(y: 44, spread: 8, small: true)
+        // The visor, pushed up and shining.
+        p.fill("M29 36 C33 25 67 25 71 36 C62 30 38 30 29 36 Z", sage)
+    }
+
+    private static func android(_ p: Pen) {
+        p.arm(.right, sleeve: coal, hand: steel)
+        p.fill("M36 66 C31 78 31 92 32 97 L68 97 C69 92 69 78 64 66 Z", coal)
+        p.fill("M43 67 L57 67 L52 90 L48 90 Z", white)
+        p.fill("M48.4 70 L51.6 70 L53 86 L50 90 L47 86 Z", rose)
+        p.arm(.left, sleeve: coal, hand: skin)
+        p.head(skin)
+        // Half of the face is only a mask, and it is off.
+        p.fill("M50 24 C61 24 69 28 69 42 C69 56 61 65 50 65 L53 58 L49 51 L53 44 L49 36 Z", darkSteel)
+        p.fill("M31 42 C28 22 40 16 50 16 L51 30 C42 30 36 34 31 42 Z", plum)
+        p.line([(56, 30), (63, 34)], steel, 1.4, outlined: false)
+        p.line([(58, 57), (64, 53)], steel, 1.4, outlined: false)
+        for (x, y) in [(56.0, 30.0), (64, 53)] { p.dot(x, y, 1.5, steel) }
+        p.face(y: 44, mouth: false)
+        p.fill(circle(58, 44, 5), coal, outlined: false)
+        if p.mood == .happy || p.blink { p.line([(55, 45), (58, p.mood == .happy ? 42 : 45), (61, 45)], rose, 1.8, outlined: false) }
+        else { p.glow(58, 44, 4.5, rose); p.dot(58, 44, 2.7, rose) }
+        p.mouth(y: 55, width: 5)
+    }
+
+    private static func engineer(_ p: Pen) {
+        p.fill(circle(50, 15, 9), sage)
+        p.arm(.right, sleeve: white, hand: skin) { hand in
+            // Code that hangs in the air.
+            p.glow(hand.x, hand.y - 18, 11, sage)
+            for s in [-1.0, 1] {
+                p.line([(hand.x + s * 4, hand.y - 25), (hand.x + s * 9, hand.y - 18), (hand.x + s * 4, hand.y - 11)], sage, 2.4, outlined: false)
+            }
+            p.dot(hand.x, hand.y - 18 + p.sway, 1.7, gold)
+        }
+        p.robe(white, trim: steel)
+        p.fill("M43 65 L57 65 L50 78 Z", indigo)
+        p.arm(.left, sleeve: white, hand: skin)
+        p.head(skin)
+        p.fill("M31 45 C28 24 42 19 50 19 C58 19 72 24 69 45 C66 37 62 34 50 34 C38 34 34 37 31 45 Z", sage)
+        // Goggles, pushed up.
+        p.line([(31, 29), (69, 29)], coal, 3)
+        for x in [42.0, 58] { p.fill(circle(x, 28, 6.4), steel); p.dot(x, 28, 4, gold); p.dot(x + 1.4, 26.6, 1.1, white) }
+        p.face(y: 46)
+    }
+
+    private static func dj(_ p: Pen) {
+        p.arm(.right, sleeve: rose, hand: skin)
+        p.fill("M36 66 C29 78 29 90 30 97 L70 97 C71 90 71 78 64 66 Z", rose)
+        p.head(skin)
+        // Spiked hair, and headphones that glow.
+        p.fill("M32 40 L28 24 L37 27 L38 13 L47 21 L53 8 L58 20 L68 13 L66 26 L74 25 L68 40 C64 33 58 31 50 31 C42 31 36 33 32 40 Z", gold)
+        p.c.stroke(path("M28 44 C26 14 74 14 72 44"), with: .color(Theme.ink), style: StrokeStyle(lineWidth: 6.4, lineCap: .round))
+        p.c.stroke(path("M28 44 C26 14 74 14 72 44"), with: .color(indigo), style: StrokeStyle(lineWidth: 3.8, lineCap: .round))
+        for x in [27.0, 73] { p.fill("M\(x - 5) 39 h10 v15 h-10 Z", indigo); p.dot(x, 46.5, 2.8, sage) }
+        p.face(y: 45)
+        // The decks, with one hand on a record.
+        p.fill("M16 80 L84 80 L88 97 L12 97 Z", coal)
+        for (x, turn) in [(31.0, 1.0), (69, -1)] {
+            p.fill(Path(ellipseIn: CGRect(x: x - 12, y: 80, width: 24, height: 13)), darkSteel)
+            p.dot(x, 86.5, 2.4, turn > 0 ? sage : gold)
+            p.line([(x + 4 * turn * p.sway, 84.5), (x + 9 * turn * p.sway, 83)], white, 1, outlined: false)
+        }
+        for (i, x) in [44.0, 48, 52, 56].enumerated() {
+            p.line([(x, 93), (x, 90 - 4 * abs(p.sway + Double(i % 2) * 0.6 - 0.3))], sage, 2, outlined: false)
+        }
+        p.fill(limb(37, 71, 27 + 2 * p.sway, 82 - 14 * p.lift, 4.6), rose)
+        p.fill(circle(26 + 2 * p.sway, 83 - 15 * p.lift, 4.2), skin)
+    }
+
     // MARK: Shared parts
 
     fileprivate enum Side: Double { case left = -1, right = 1 }
@@ -197,7 +385,7 @@ enum CharacterArt {
         let c: GraphicsContext, mood: CastMember.Mood, lift: Double, sway: Double, blink: Bool
 
         func fill(_ path: Path, _ color: Color, outlined: Bool = true) {
-            if outlined { c.stroke(path, with: .color(Theme.night), style: StrokeStyle(lineWidth: 2.6, lineJoin: .round)) }
+            if outlined { c.stroke(path, with: .color(Theme.ink), style: StrokeStyle(lineWidth: 2.6, lineJoin: .round)) }
             c.fill(path, with: .color(color))
         }
 
@@ -208,7 +396,7 @@ enum CharacterArt {
         func line(_ points: [(Double, Double)], _ color: Color, _ width: Double, outlined: Bool = true) {
             let path = Path { $0.addLines(points.map { CGPoint(x: $0.0, y: $0.1) }) }
             let style = { StrokeStyle(lineWidth: $0, lineCap: .round, lineJoin: .round) }
-            if outlined { c.stroke(path, with: .color(Theme.night), style: style(width + 2.6)) }
+            if outlined { c.stroke(path, with: .color(Theme.ink), style: style(width + 2.6)) }
             c.stroke(path, with: .color(color), style: style(width))
         }
 
@@ -244,13 +432,26 @@ enum CharacterArt {
         }
 
         func face(y: Double, spread: Double = 8, small: Bool = false, mouth shown: Bool = true, lashes: Bool = false,
-                  iris: Color = coal, fangs: Bool = false) {
+                  iris: Color? = nil, fangs: Bool = false) {
             for s in [-1.0, 1] {
                 c.fill(circle(50 + s * (spread + 5), y + 6.5, small ? 2.2 : 3), with: .color(blush.opacity(0.45)))
                 if lashes, !closed { line([(50 + s * (spread + 2), y - 3), (50 + s * (spread + 5), y - 5)], coal, 1.3, outlined: false) }
             }
-            eyes(y: y, spread: spread, color: iris)
+            eyes(y: y, spread: spread, color: iris ?? coal)
             if shown { mouth(y: y + (small ? 8 : 10), width: small ? 4.5 : 6, fangs: fangs) }
+        }
+
+        /// A face made of lights, on a screen.
+        func led(y: Double, spread: Double) {
+            let glow = mood == .sad ? rose : sage
+            for x in [50 - spread, 50 + spread] {
+                switch mood {
+                case .happy: line([(x - 4, y + 2.5), (x, y - 1.5), (x + 4, y + 2.5)], glow, 2.6, outlined: false)
+                default: line(blink ? [(x - 3, y + 0.5), (x + 3, y + 0.5)] : [(x, y - 2.5), (x, y + 2.5)], glow, blink ? 2 : 4.6, outlined: false)
+                }
+            }
+            let bend = mood == .sad ? -3.0 : mood == .happy ? 4 : 1.5
+            line([(44, y + 10), (47, y + 10 + bend), (53, y + 10 + bend), (56, y + 10)], glow, 1.8, outlined: false)
         }
 
         private var closed: Bool { blink || mood == .happy }

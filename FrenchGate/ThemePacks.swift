@@ -1,0 +1,99 @@
+import FrenchGateCore
+import SwiftUI
+
+/// The part of a theme that only the app needs: its home scene, its cast and what they say.
+struct ThemePack {
+    enum Scene {
+        case castle(CastleColors), city
+    }
+
+    struct Host {
+        let character: CastMember
+        let french, english: String
+
+        init(_ character: CastMember, _ french: String, _ english: String) {
+            (self.character, self.french, self.english) = (character, french, english)
+        }
+    }
+
+    let scene: Scene
+    /// Stands at the gate while the apps are locked.
+    let guardian: CastMember
+    let castColors: CastColors
+    /// In Assets.xcassets; `nil` is the main icon.
+    var icon: String?
+    /// Any section left out borrows its host from the storybook.
+    var hosts: [FrenchGateCore.Section: Host] = [:]
+
+    func host(of section: FrenchGateCore.Section) -> Host { hosts[section] ?? Self.storybookHost(of: section) }
+
+    static var current: ThemePack { named(Theme.look.id) }
+
+    static func named(_ id: ThemeID) -> ThemePack {
+        switch id {
+        case .medieval: medieval
+        case .cyberpunk: cyberpunk
+        case .parchment: parchment
+        }
+    }
+
+    private static func storybookHost(of section: FrenchGateCore.Section) -> Host {
+        switch section {
+        case .vocabulary: Host(.wizard, "Chaque mot est un sort.", "Every word is a spell.")
+        case .verbs: Host(.knight, "En avant !", "Forward!")
+        case .nouns: Host(.queen, "Le ou la ? Choisis bien.", "Le or la? Choose well.")
+        case .prepositions: Host(.ghost, "Je passe à travers les murs.", "I pass through walls.")
+        case .adverbs: Host(.werewolf, "Je cours vite, surtout la nuit.", "I run fast, especially at night.")
+        case .cognates: Host(.vampire, "Méfie-toi des faux amis.", "Beware of false friends.")
+        case .grammar: Host(.witch, "Une bonne phrase, c'est une recette.", "A good sentence is a recipe.")
+        case .sentences: Host(.bard, "Écoute bien mon histoire.", "Listen well to my story.")
+        case .mixed: Host(.mascot, "Un peu de tout, s'il te plaît !", "A bit of everything, please!")
+        }
+    }
+
+    // MARK: The themes
+
+    private static let medieval = ThemePack(scene: .castle(.moonlit), guardian: .knight, castColors: .storybook)
+
+    private static let parchment = ThemePack(scene: .castle(.sunlit), guardian: .knight, castColors: .storybook, icon: "AppIcon-Parchment")
+
+    private static let cyberpunk = ThemePack(scene: .city, guardian: .robot, castColors: .neon, icon: "AppIcon-Cyberpunk", hosts: [
+        .vocabulary: Host(.hacker, "Un mot de passe de plus.", "One more password."),
+        .verbs: Host(.robot, "Systèmes en marche !", "Systems running!"),
+        .nouns: Host(.idol, "Le ou la ? Le public attend.", "Le or la? The audience is waiting."),
+        .prepositions: Host(.drone, "Dessus, dessous, partout !", "Above, below, everywhere!"),
+        .adverbs: Host(.biker, "Je roule vite, surtout la nuit.", "I ride fast, especially at night."),
+        .cognates: Host(.android, "J'ai l'air humain. Méfie-toi.", "I look human. Beware."),
+        .grammar: Host(.engineer, "Une phrase, c'est du code.", "A sentence is code."),
+        .sentences: Host(.dj, "Monte le son !", "Turn up the volume!"),
+        .mixed: Host(.mascot, "Je suis un chat-bot. Miaou !", "I'm a chatbot (\u{201C}chat\u{201D} means cat). Meow!"),
+    ])
+}
+
+private func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color { Color(red: red, green: green, blue: blue) }
+
+extension CastleColors {
+    static let moonlit = CastleColors(
+        backStone: [rgb(0.36, 0.36, 0.62), rgb(0.52, 0.58, 0.80)], frontStone: [rgb(0.27, 0.27, 0.52), rgb(0.42, 0.50, 0.70)],
+        gateStone: [rgb(0.45, 0.43, 0.70), rgb(0.60, 0.68, 0.84)], disc: [rgb(1.0, 0.90, 0.86), rgb(0.93, 0.68, 0.70)],
+        hill: [rgb(0.33, 0.44, 0.46), rgb(0.20, 0.22, 0.42)], discMarks: rgb(0.86, 0.55, 0.62), light: rgb(0.98, 0.82, 0.77))
+
+    static let sunlit = CastleColors(
+        backStone: [rgb(0.80, 0.62, 0.50), rgb(0.90, 0.78, 0.62)], frontStone: [rgb(0.66, 0.42, 0.36), rgb(0.84, 0.68, 0.52)],
+        gateStone: [rgb(0.78, 0.58, 0.44), rgb(0.92, 0.80, 0.62)], disc: [rgb(1.0, 0.93, 0.66), rgb(0.98, 0.76, 0.46)],
+        hill: [rgb(0.55, 0.66, 0.38), rgb(0.40, 0.52, 0.30)], discMarks: rgb(0.98, 0.70, 0.40), light: rgb(1.0, 0.88, 0.52))
+}
+
+extension CastColors {
+    static let storybook = CastColors(
+        skin: rgb(0.98, 0.82, 0.74), blush: rgb(0.95, 0.52, 0.56), gold: rgb(0.97, 0.80, 0.48), steel: rgb(0.70, 0.76, 0.88),
+        darkSteel: rgb(0.48, 0.54, 0.70), wood: rgb(0.58, 0.40, 0.36), plum: rgb(0.42, 0.30, 0.62), indigo: rgb(0.33, 0.36, 0.72),
+        rose: rgb(0.82, 0.38, 0.50), wine: rgb(0.62, 0.16, 0.30), white: rgb(0.96, 0.95, 0.98), coal: rgb(0.15, 0.14, 0.27),
+        sage: rgb(0.56, 0.78, 0.62), fur: rgb(0.52, 0.48, 0.62))
+
+    static let neon = CastColors(
+        skin: rgb(0.95, 0.76, 0.76), blush: rgb(1.0, 0.36, 0.62), gold: rgb(1.0, 0.90, 0.25), steel: rgb(0.62, 0.74, 0.90),
+        darkSteel: rgb(0.30, 0.42, 0.66), wood: rgb(0.36, 0.30, 0.56), plum: rgb(0.40, 0.16, 0.66), indigo: rgb(0.12, 0.30, 0.62),
+        rose: rgb(1.0, 0.24, 0.64), wine: rgb(0.70, 0.06, 0.40), white: rgb(0.92, 0.98, 1.0), coal: rgb(0.09, 0.06, 0.18),
+        sage: rgb(0.20, 0.96, 0.84), fur: rgb(0.34, 0.36, 0.66))
+}

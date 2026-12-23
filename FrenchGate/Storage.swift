@@ -82,6 +82,7 @@ final class StudyDay {
 enum Storage {
     /// Each app test names its own empty storage with `-testRun`, so none has to reinstall the app.
     private static let testRun = UserDefaults.standard.string(forKey: "testRun")
+    static var isTest: Bool { testRun != nil }
     static let folder = testRun.map { URL.temporaryDirectory.appending(path: "FrenchGate-\($0)") }
         ?? URL.applicationSupportDirectory.appending(path: "FrenchGate")
     nonisolated(unsafe) static let defaults = testRun.flatMap { UserDefaults(suiteName: "test-\($0)") } ?? .standard

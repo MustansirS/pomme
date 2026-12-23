@@ -2,6 +2,7 @@ import Foundation
 import FrenchGateCore
 import Observation
 import SwiftData
+import UIKit
 import WidgetKit
 import WordDeck
 
@@ -25,7 +26,7 @@ final class AppModel {
     }
 
     private enum Key {
-        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", level = "level", unlockType = "unlockSessionType"
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", theme = "theme", level = "level", unlockType = "unlockSessionType"
     }
 
     private let context: ModelContext
@@ -86,6 +87,7 @@ final class AppModel {
         timeUpNoticeOn = defaults.bool(forKey: Key.timeUpNotice)
         readsAnswersAloud = defaults.bool(forKey: Key.readAloud)
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
+        Theme.look = .saved(as: defaults.string(forKey: Key.theme))
         session = savedSession()
         Self.current = self
         refresh()
@@ -103,6 +105,7 @@ final class AppModel {
         // Words marked as known are counted on their own.
         progress = LearningProgress(records: records.filter { marks[$0.key]?.isKnown != true }.values, now: now)
         updateWidget(records: records, now: now)
+        shareTheme()
         skills = SkillReport(answers: recentAnswers())
         let days = (try? context.fetch(FetchDescriptor<StudyDay>())) ?? []
         streak = Streak.length(days: Set(days.map(\.key)), now: now)
@@ -117,6 +120,28 @@ final class AppModel {
         // The widget is an extra, so a failure here is not worth interrupting the user for.
         try? store.save(deck)
         try? store.save(WordTurn(since: now))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    // MARK: Theme
+
+    func useTheme(_ id: ThemeID) {
+        Theme.look = .named(id)
+        defaults.set(id.rawValue, forKey: Key.theme)
+        shareTheme()
+    }
+
+    /// Called when the user leaves the Theme screen, because iOS shows a message at every change of icon.
+    func matchIconToTheme() {
+        let icon = ThemePack.current.icon, app = UIApplication.shared
+        guard !Storage.isTest, app.supportsAlternateIcons, app.alternateIconName != icon else { return }
+        app.setAlternateIconName(icon)
+    }
+
+    private func shareTheme() {
+        let name = Theme.look.id.rawValue
+        guard let store = WordDeckStore.shared, store.themeName != name else { return }
+        try? store.save(themeName: name)
         WidgetCenter.shared.reloadAllTimelines()
     }
 

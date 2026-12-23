@@ -18,12 +18,12 @@ struct SetupView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                HostView(host: .knight).frame(width: 110, height: 110)
+                HostView(host: ThemePack.current.guardian).frame(width: 110, height: 110)
                 Text("Set up blocking").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                 status
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .top, spacing: 14) {
-                        Text("\(index + 1)").font(Theme.title).foregroundStyle(Theme.lilac).frame(width: 26)
+                        Text("\(index + 1)").font(Theme.title).foregroundStyle(Theme.accent).frame(width: 26)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(step.title).font(Theme.heading).foregroundStyle(Theme.text)
                             Text(step.details).font(Theme.body).foregroundStyle(Theme.muted)
@@ -44,9 +44,9 @@ struct SetupView: View {
                 .buttonStyle(GateButtonStyle())
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .background(Theme.night.opacity(0.9))
+                .background(Theme.background.opacity(0.9))
         }
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
     }
 

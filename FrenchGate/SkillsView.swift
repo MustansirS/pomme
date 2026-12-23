@@ -11,7 +11,7 @@ struct SkillsView: View {
             VStack(spacing: 12) {
                 Text("Your skills").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                 if skills.skills(.weak).isEmpty {
-                    SittingDragon(wake: 0).frame(height: 150).padding(.top, -40)
+                    SittingMascot(wake: 0).frame(height: 150).padding(.top, -40)
                     Text("No weak spots found yet. A skill is judged after five answers.")
                         .font(Theme.body)
                         .foregroundStyle(Theme.muted)
@@ -21,14 +21,14 @@ struct SkillsView: View {
                         .buttonStyle(GateButtonStyle())
                 }
                 group("Needs work", skills.skills(.weak), Theme.bad)
-                group("Getting there", skills.skills(.learning), Theme.lilac)
+                group("Getting there", skills.skills(.learning), Theme.accent)
                 group("Strong", skills.skills(.strong).reversed(), Theme.good)
                 group("Too early to tell", skills.skills(.unknown), Theme.muted)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -54,7 +54,7 @@ private struct SkillRow: View {
             }
             if score.standing != .unknown {
                 GeometryReader { space in
-                    Capsule().fill(Theme.vine.opacity(0.25))
+                    Capsule().fill(Theme.line.opacity(0.25))
                         .overlay(alignment: .leading) { Capsule().fill(color).frame(width: space.size.width * score.score) }
                 }
                 .frame(height: 6)

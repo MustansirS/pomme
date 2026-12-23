@@ -56,7 +56,7 @@ struct RootView: View {
         }
         .tint(Theme.action)
         .transaction { if Motion.isStill { $0.animation = nil; $0.disablesAnimations = true } }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Theme.look.isDark ? .dark : .light)
         .onOpenURL { model.openWord(from: $0) }
         .sheet(item: $model.openedWord) { WordSheet(word: $0) }
         .alert("Something went wrong", isPresented: Binding(

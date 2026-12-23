@@ -24,7 +24,7 @@ struct HomeView: View {
                         .accessibilityIdentifier("setup")
                     }
                 } else {
-                    LivingCastle(openness: 1).frame(height: 170)
+                    LivingScene(openness: 1).frame(height: 170)
                 }
                 SectionLabel("Your level").padding(.top, 4)
                 LevelPicker()
@@ -49,7 +49,7 @@ struct HomeView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .toolbar {
             NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gearshape.fill") }
         }
@@ -67,9 +67,9 @@ private struct LevelPicker: View {
                     Text(level.name)
                         .font(Theme.heading)
                         .frame(maxWidth: .infinity, minHeight: 46)
-                        .foregroundStyle(isChosen ? Theme.night : Theme.text)
-                        .background(isChosen ? Theme.lilac : Theme.panel, in: ScoopedCorners(size: 7))
-                        .overlay { ScoopedCorners(size: 7).strokeBorder(Theme.vine.opacity(isChosen ? 0 : 0.55), lineWidth: 1.5) }
+                        .foregroundStyle(isChosen ? Theme.onAction : Theme.text)
+                        .background(isChosen ? Theme.accent : Theme.panel, in: PlateCorners(size: 7))
+                        .overlay { PlateCorners(size: 7).strokeBorder(Theme.line.opacity(isChosen ? 0 : 0.55), lineWidth: 1.5) }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -149,7 +149,7 @@ private struct LockStatus: View {
     var body: some View {
         let unlocked = timeLeft > 0
         VStack(spacing: 14) {
-            LivingCastle(openness: unlocked ? 1 : 0)
+            LivingScene(openness: unlocked ? 1 : 0)
                 .frame(height: 170)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 1.2), value: unlocked)
             VStack(spacing: 2) {
@@ -184,7 +184,7 @@ private struct ProgressPanel: View {
     let progress: LearningProgress
 
     var body: some View {
-        let parts = [(progress.toRetry, "To retry", Theme.bad), (progress.onTheWay, "On the way", Theme.lilac), (progress.learned, "Learned", Theme.good)]
+        let parts = [(progress.toRetry, "To retry", Theme.bad), (progress.onTheWay, "On the way", Theme.accent), (progress.learned, "Learned", Theme.good)]
         VStack(alignment: .leading, spacing: 12) {
             GeometryReader { space in
                 let shown = parts.filter { $0.0 > 0 }

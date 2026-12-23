@@ -49,7 +49,7 @@ struct SectionView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)
-                .overlay { VineFrame(corner: 56) }
+                .overlay { CornerFrame(corner: 56) }
 
                 ForEach(model.types(in: section)) { type in
                     SessionRow(type: type) { editing = type }
@@ -64,7 +64,7 @@ struct SectionView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background { NightBackground() }
+        .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { SessionEditor(type: $0) }
     }
@@ -84,11 +84,11 @@ private struct SessionRow: View {
                     Text(type.wordCount, format: .number)
                         .font(Theme.heading)
                         .minimumScaleFactor(0.6)
-                        .foregroundStyle(type.unlocksApps ? Theme.night : Theme.lilac)
+                        .foregroundStyle(type.unlocksApps ? Theme.onAction : Theme.accent)
                         .padding(.bottom, 6)
                         .frame(width: 40, height: 48)
-                        .background { Shield().fill(type.unlocksApps ? Theme.lilac : .clear) }
-                        .overlay { Shield().stroke(Theme.lilac, lineWidth: 1.5) }
+                        .background { Shield().fill(type.unlocksApps ? Theme.accent : .clear) }
+                        .overlay { Shield().stroke(Theme.accent, lineWidth: 1.5) }
                         .accessibilityLabel("\(type.wordCount) questions")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(type.name).font(Theme.heading).foregroundStyle(Theme.text)
@@ -110,7 +110,7 @@ private struct SessionRow: View {
             .accessibilityLabel("Edit \(type.name)")
         }
         .buttonStyle(.plain)
-        .panel(edge: resumes ? Theme.action : Theme.vine.opacity(0.55))
+        .panel(edge: resumes ? Theme.action : Theme.line.opacity(0.55))
     }
 
     private var details: String {

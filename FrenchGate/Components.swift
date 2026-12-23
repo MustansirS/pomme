@@ -1,8 +1,9 @@
 import SwiftUI
 
-struct NightBackground: View {
+/// Behind every screen.
+struct ThemeBackground: View {
     var body: some View {
-        LinearGradient(colors: [Theme.night, Theme.dusk], startPoint: .center, endPoint: .bottom)
+        LinearGradient(colors: [Theme.background, Theme.backgroundEnd], startPoint: .center, endPoint: .bottom)
             .ignoresSafeArea()
             .accessibilityHidden(true)
     }
@@ -19,11 +20,11 @@ struct GateButtonStyle: ButtonStyle {
             .font(Theme.heading)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, 12)
-            .foregroundStyle(filled ? Theme.night : (isEnabled ? Theme.action : Theme.muted))
-            .background(filled ? Theme.action : Theme.panel, in: ScoopedCorners())
+            .foregroundStyle(filled ? Theme.onAction : (isEnabled ? Theme.action : Theme.muted))
+            .background(filled ? Theme.action : Theme.panel, in: PlateCorners())
             .overlay {
-                ScoopedCorners(inset: 4)
-                    .strokeBorder(filled ? Theme.night.opacity(0.35) : Theme.vine.opacity(0.6), lineWidth: 1)
+                PlateCorners(inset: 4)
+                    .strokeBorder(filled ? Theme.onAction.opacity(0.35) : Theme.line.opacity(0.6), lineWidth: 1)
             }
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.7 : 1)
@@ -32,11 +33,11 @@ struct GateButtonStyle: ButtonStyle {
 
 extension View {
     /// A dark plate with a fine double border.
-    func panel(edge: Color = Theme.vine.opacity(0.55)) -> some View {
+    func panel(edge: Color = Theme.line.opacity(0.55)) -> some View {
         padding(16)
-            .background(Theme.panel, in: ScoopedCorners())
-            .overlay { ScoopedCorners().strokeBorder(edge, lineWidth: 1.5) }
-            .overlay { ScoopedCorners(inset: 4).strokeBorder(edge.opacity(0.4), lineWidth: 0.75) }
+            .background(Theme.panel, in: PlateCorners())
+            .overlay { PlateCorners().strokeBorder(edge, lineWidth: 1.5) }
+            .overlay { PlateCorners(inset: 4).strokeBorder(edge.opacity(0.4), lineWidth: 0.75) }
     }
 }
 
@@ -46,7 +47,7 @@ extension View {
             .foregroundStyle(Theme.text)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
-            .background { NightBackground() }
+            .background { ThemeBackground() }
             .navigationBarTitleDisplayMode(.inline)
     }
 }

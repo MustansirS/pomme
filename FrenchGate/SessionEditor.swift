@@ -72,7 +72,7 @@ struct SessionEditor: View {
             }
         }
         .tint(Theme.action)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Theme.look.isDark ? .dark : .light)
     }
 
     private var mixedSections: some View {

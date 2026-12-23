@@ -150,6 +150,16 @@ Verb answers are checked more strictly than vocabulary: `parle` is never accepte
 - [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose
 - [ ] Check all of this on the iPhone
 
+### Step 6f: themes
+- [x] Settings has a **Theme** screen: tap one to use it, with a preview of its scene, characters, moods, buttons and text
+- [x] **Medieval** (as before), **Cyberpunk** (neon city with a cast of its own: hacker, robot, pop star, drone, biker, android, engineer, DJ) and **Parchment** (light: the castle by day)
+- [x] The widgets follow the theme. The Lock Screen allows no colour, so only the lettering changes there
+- [x] A test checks that text is readable in every theme
+- [x] Each theme has a mascot. Cyberpunk swaps the dragon for a chat-bot: a robot cat ("chat" is French for cat) on a hoverboard, which projects a hologram fish instead of breathing fire
+- [x] An app icon for each theme. It changes when you leave the Theme screen, because iOS shows a message each time
+
+How to add a theme: a name in `Theme.swift`, its colours, lettering and shapes in `Looks.swift`, and its scene, cast and greetings in `ThemePacks.swift`. Anything left out of the cast is borrowed from the storybook. The build fails until a theme has all its required parts.
+
 ### Step 7: your iPhone
 - [x] Installed on the iPhone (free account: press ▶ in Xcode again every 7 days)
 - [ ] Set up the automation and test the full loop on the phone
