@@ -262,6 +262,7 @@ struct CornerFrame: View {
         switch style {
         case .vines: AnyShape(VineCorner())
         case .circuits: AnyShape(CircuitCorner())
+        case .meander: AnyShape(MeanderCorner())
         }
     }
 
@@ -294,7 +295,28 @@ struct CircuitCorner: Shape {
     }
 }
 
-/// A plate whose corners follow the theme: scooped like an old map, cut, or round.
+/// A Greek key for one corner, drawn for the top left.
+struct MeanderCorner: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 100
+        return Path { p in
+            for swap in [false, true] {
+                func line(_ spots: [(Double, Double)]) {
+                    p.addLines(spots.map { x, y in CGPoint(x: rect.minX + (swap ? y : x) * s, y: rect.minY + (swap ? x : y) * s) })
+                }
+                line([(4, 4), (98, 4)])
+                // Two turns of the key along each arm, starting from a square in the corner.
+                for x in [36.0, 64] { line([(x, 13), (x + 20, 13), (x + 20, 31), (x + 7, 31), (x + 7, 22), (x + 13, 22)]) }
+                line([(36, 13), (36, 31)])
+                line([(64, 13), (64, 31), (56, 31)])
+                line([(84, 13), (98, 13)])
+            }
+            p.addRect(CGRect(x: rect.minX + 13 * s, y: rect.minY + 13 * s, width: 15 * s, height: 15 * s))
+        }
+    }
+}
+
+/// A plate whose corners follow the theme: scooped like an old map, cut, round, or notched like a stone tablet.
 struct PlateCorners: InsettableShape {
     var size: CGFloat = 10
     var inset: CGFloat = 0
@@ -307,6 +329,13 @@ struct PlateCorners: InsettableShape {
         case .cut: return Path { p in
             p.addLines([CGPoint(x: r.minX + c, y: r.minY), CGPoint(x: r.maxX, y: r.minY), CGPoint(x: r.maxX, y: r.maxY - c),
                         CGPoint(x: r.maxX - c, y: r.maxY), CGPoint(x: r.minX, y: r.maxY), CGPoint(x: r.minX, y: r.minY + c)])
+            p.closeSubpath()
+        }
+        case .notched: return Path { p in
+            let n = c * 0.7
+            p.addLines([CGPoint(x: r.minX + n, y: r.minY), CGPoint(x: r.maxX - n, y: r.minY), CGPoint(x: r.maxX - n, y: r.minY + n), CGPoint(x: r.maxX, y: r.minY + n),
+                        CGPoint(x: r.maxX, y: r.maxY - n), CGPoint(x: r.maxX - n, y: r.maxY - n), CGPoint(x: r.maxX - n, y: r.maxY), CGPoint(x: r.minX + n, y: r.maxY),
+                        CGPoint(x: r.minX + n, y: r.maxY - n), CGPoint(x: r.minX, y: r.maxY - n), CGPoint(x: r.minX, y: r.minY + n), CGPoint(x: r.minX + n, y: r.minY + n)])
             p.closeSubpath()
         }
         case .scooped: break
@@ -351,11 +380,12 @@ struct SceneView: View {
         switch ThemePack.current.scene {
         case let .castle(colors): CastleView(openness: openness, colors: colors)
         case .city: CityView(openness: openness)
+        case .temple: TempleView(openness: openness)
         }
     }
 }
 
-/// The current theme's app icon. Exported to Assets.xcassets as a picture.
+/// The current theme's app icon. Exported to Assets.xcassets as a picture, except for Greek Myths, which has its own of Zeus.
 struct AppIconArt: View {
     var body: some View {
         ZStack {

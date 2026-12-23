@@ -6,6 +6,7 @@ extension Look {
         case .medieval: medieval
         case .cyberpunk: cyberpunk
         case .parchment: parchment
+        case .olympus: olympus
         }
     }
 
@@ -46,4 +47,13 @@ extension Look {
         mascot: .dragon(.init(body: rgb(0.36, 0.56, 0.40), belly: rgb(0.80, 0.86, 0.60), wing: rgb(0.80, 0.42, 0.28), bone: rgb(0.62, 0.74, 0.46),
                       eye: rgb(1.0, 0.86, 0.45), flame: rgb(0.93, 0.42, 0.18), flameCore: rgb(1.0, 0.84, 0.42), outline: rgb(0.20, 0.13, 0.10))),
         disc: [rgb(1.0, 0.90, 0.62), rgb(0.96, 0.70, 0.42)])
+
+    static let olympus = Look(
+        id: .olympus, name: "Greek Myths", summary: "Gods and monsters by the Aegean", isDark: false,
+        background: rgb(0.800, 0.900, 0.955), backgroundEnd: rgb(0.960, 0.930, 0.860),
+        panel: rgb(0.985, 0.985, 0.970), line: rgb(0.70, 0.53, 0.26), text: rgb(0.08, 0.14, 0.26), muted: rgb(0.25, 0.33, 0.45),
+        action: rgb(0.04, 0.30, 0.56), good: rgb(0.20, 0.38, 0.14), bad: rgb(0.64, 0.17, 0.09), accent: rgb(0.48, 0.30, 0.03),
+        onAction: rgb(0.995, 0.990, 0.970), ink: rgb(0.08, 0.14, 0.26),
+        display: "Optima-Bold", body: .serif, corners: .notched, frame: .meander,
+        mascot: .pegasus, disc: [rgb(1.0, 0.94, 0.70), rgb(0.98, 0.78, 0.46)])
 }

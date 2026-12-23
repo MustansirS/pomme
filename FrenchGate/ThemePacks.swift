@@ -4,7 +4,7 @@ import SwiftUI
 /// The part of a theme that only the app needs: its home scene, its cast and what they say.
 struct ThemePack {
     enum Scene {
-        case castle(CastleColors), city
+        case castle(CastleColors), city, temple
     }
 
     struct Host {
@@ -34,6 +34,7 @@ struct ThemePack {
         case .medieval: medieval
         case .cyberpunk: cyberpunk
         case .parchment: parchment
+        case .olympus: olympus
         }
     }
 
@@ -67,6 +68,18 @@ struct ThemePack {
         .grammar: Host(.engineer, "Une phrase, c'est du code.", "A sentence is code."),
         .sentences: Host(.dj, "Monte le son !", "Turn up the volume!"),
         .mixed: Host(.mascot, "Je suis un chat-bot. Miaou !", "I'm a chatbot (\u{201C}chat\u{201D} means cat). Meow!"),
+    ])
+
+    private static let olympus = ThemePack(scene: .temple, guardian: .ares, castColors: .storybook, icon: "AppIcon-Olympus", hosts: [
+        .vocabulary: Host(.socrates, "Je sais que je ne sais rien.", "I know that I know nothing."),
+        .verbs: Host(.hercules, "Encore un travail ? Facile !", "Another labour? Easy!"),
+        .nouns: Host(.aphrodite, "Le ou la ? Écoute ton cœur.", "Le or la? Listen to your heart."),
+        .prepositions: Host(.poseidon, "Sur la mer, sous la mer, partout !", "On the sea, under the sea, everywhere!"),
+        .adverbs: Host(.hermes, "Je vole vite, très vite !", "I fly fast, very fast!"),
+        .cognates: Host(.cyclops, "Ouvre l'œil !", "Keep your eye open!"),
+        .grammar: Host(.hephaestus, "Une bonne phrase, ça se forge.", "A good sentence has to be forged."),
+        .sentences: Host(.apollo, "Chaque phrase est une chanson.", "Every sentence is a song."),
+        .mixed: Host(.mascot, "Un peu de tout, au galop !", "A bit of everything, at a gallop!"),
     ])
 }
 

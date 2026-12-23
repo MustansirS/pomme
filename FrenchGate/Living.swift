@@ -27,7 +27,7 @@ struct Moving: View {
     }
 }
 
-/// The theme's home scene with twinkling stars, its mascot, or some bats or drones, passing now and then, and a guard while the gate is down.
+/// The theme's home scene with twinkling stars, its mascot, or some bats, drones or gulls, passing now and then, and a guard while the gate is down.
 struct LivingScene: View {
     var openness: Double
 
@@ -43,9 +43,11 @@ struct LivingScene: View {
     }
 
     private static func guardGate(_ context: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let side = size.height * 0.27
+        // The temple's guard stands right before the dark doors, where he shows best.
+        var (side, left) = (size.height * 0.27, size.height * 0.10)
+        if case .temple = ThemePack.current.scene { (side, left) = (size.height * 0.38, size.height * -0.19) }
         var knight = context
-        knight.translateBy(x: size.width / 2 + size.height * 0.10, y: size.height * 0.955 - side)
+        knight.translateBy(x: size.width / 2 + left, y: size.height * 0.955 - side)
         knight.scaleBy(x: side / 100, y: side / 100)
         CharacterArt.draw(ThemePack.current.guardian, knight, sway: sin(time * 1.6), blink: time.truncatingRemainder(dividingBy: 3.7) > 3.55)
     }
@@ -67,6 +69,17 @@ struct LivingScene: View {
             for (i, spot) in [(0.0, 0.20), (0.09, 0.32), (-0.08, 0.36), (0.17, 0.16)].enumerated() {
                 let r = 6.0 + Double(i % 2) * 2, x = (part * 1.4 - 0.2 + spot.0) * size.width
                 let y = (spot.1 + 0.05 * sin(time * 2 + Double(i))) * size.height
+                if case .temple = ThemePack.current.scene {
+                    // Gulls, gliding more than they flap.
+                    let dip = 0.35 + 0.35 * sin(time * 5 + Double(i))
+                    let gull = Path { p in
+                        p.move(to: CGPoint(x: x - r, y: y - r * dip))
+                        p.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: x - r * 0.45, y: y - r * (0.3 + dip)))
+                        p.addQuadCurve(to: CGPoint(x: x + r, y: y - r * dip), control: CGPoint(x: x + r * 0.45, y: y - r * (0.3 + dip)))
+                    }
+                    context.stroke(gull, with: .color(Theme.ink.opacity(0.75)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    continue
+                }
                 if case .city = ThemePack.current.scene {
                     var drone = context
                     drone.translateBy(x: x - 1.6 * r, y: y - 1.6 * r)
@@ -180,8 +193,8 @@ struct StarBurst: View {
                     let box = CGRect(x: spot.x - r, y: spot.y - r, width: 2 * r, height: 2 * r)
                     // The variation selector keeps these signs from turning into emoji.
                     let sign: String? = switch host {
-                    case .bard, .dj: "\u{266A}"
-                    case .queen, .idol: "\u{2665}\u{FE0E}"
+                    case .bard, .dj, .apollo: "\u{266A}"
+                    case .queen, .idol, .aphrodite: "\u{2665}\u{FE0E}"
                     case .werewolf: "\u{263E}\u{FE0E}"
                     default: nil
                     }
