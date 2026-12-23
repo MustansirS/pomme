@@ -16,6 +16,7 @@ extension SessionType {
             SessionType(name: "All prepositions", section: .prepositions),
             SessionType(name: "All adverbs", section: .adverbs),
             SessionType(name: "Cognates and faux amis", section: .cognates) { $0.direction = .frenchToEnglish },
+            cognatesOnly,
             SessionType(name: "Faux amis only", section: .cognates) {
                 $0.direction = .frenchToEnglish
                 $0.topics = [CognateContent.falseFriendTopic]
@@ -27,6 +28,22 @@ extension SessionType {
             weakSpots,
         ]
     }
+
+    public static var cognatesOnly: SessionType {
+        SessionType(name: "Cognates only", section: .cognates) {
+            $0.direction = .frenchToEnglish
+            $0.topics = [CognateContent.cognateTopic]
+        }
+    }
+
+    /// Whether a word is a cognate or a false friend, if this session practises them.
+    public func cognateKind(of exercise: Exercise) -> CognateKind? {
+        guard section == .cognates || section == .mixed && mixedSections.contains(.cognates) else { return nil }
+        return Catalog.cognateKind(ofExercise: exercise.id)
+    }
+
+    /// Whether the user already knows which of the two is coming, because the session has only one of them.
+    public var tellsCognateKind: Bool { section == .cognates && topics?.count == 1 }
 
     /// Always the same session, so it can be started from the progress screen.
     public static var weakSpots: SessionType {

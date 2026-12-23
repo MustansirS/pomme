@@ -125,7 +125,7 @@ private struct SectionRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            HostPortrait(host: section.host)
+            SectionHostView(section: section, isPortrait: true)
                 .frame(width: 58, height: 58)
                 .padding(.vertical, -6)
             VStack(alignment: .leading, spacing: 2) {

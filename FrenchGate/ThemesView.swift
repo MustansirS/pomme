@@ -36,7 +36,7 @@ struct ThemesView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 14) {
                         ForEach(FrenchGateCore.Section.allCases) { section in
                             VStack(spacing: 2) {
-                                HostView(host: section.host, mood: mood).frame(height: 88)
+                                SectionHostView(section: section, mood: mood).frame(height: 88)
                                 Text(section == .cognates ? "Cognates" : section.title)
                                     .font(Theme.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
                             }

@@ -28,7 +28,7 @@ struct SectionView: View {
             VStack(spacing: 16) {
                 VStack(spacing: 10) {
                     HStack(spacing: 14) {
-                        HostView(host: section.host).frame(width: 112, height: 112)
+                        SectionHostView(section: section).frame(width: 112, height: 112)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(section.title)
                                 .font(Theme.hero)

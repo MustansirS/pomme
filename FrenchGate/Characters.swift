@@ -2,9 +2,11 @@ import SwiftUI
 
 /// Everyone who can host a section, in any theme, each drawn in a 100 × 100 square. `Dragon.swift` and `ChatBot.swift` have the mascots.
 enum CastMember: CaseIterable {
-    case wizard, knight, queen, ghost, werewolf, vampire, witch, bard
+    case wizard, knight, queen, ghost, werewolf, vampire, fairy, witch, bard
     case hacker, robot, idol, drone, biker, android, engineer, dj
-    case socrates, hercules, aphrodite, poseidon, hermes, cyclops, hephaestus, apollo, ares
+    /// The android with one side of its face lit up.
+    case androidHuman, androidMachine
+    case socrates, hercules, aphrodite, poseidon, hermes, perseus, medusa, hephaestus, apollo, ares
     /// The theme's own creature.
     case mascot
 
@@ -13,7 +15,7 @@ enum CastMember: CaseIterable {
     /// Its name in Myths.xcassets, for those who are pictures rather than drawings.
     var picture: String? {
         switch self {
-        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .cyclops, .hephaestus, .apollo, .ares: "\(self)"
+        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares: "\(self)"
         default: nil
         }
     }
@@ -53,6 +55,7 @@ enum CharacterArt {
         case .ghost: ghost(pen)
         case .werewolf: werewolf(pen)
         case .vampire: vampire(pen)
+        case .fairy: fairy(pen)
         case .witch: witch(pen)
         case .bard: bard(pen)
         case .robot: robot(pen)
@@ -61,9 +64,11 @@ enum CharacterArt {
         case .drone: drone(pen)
         case .biker: biker(pen)
         case .android: android(pen)
+        case .androidHuman: android(pen, lit: .left)
+        case .androidMachine: android(pen, lit: .right)
         case .engineer: engineer(pen)
         case .dj: dj(pen)
-        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .cyclops, .hephaestus, .apollo, .ares: break
+        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares: break
         case .mascot:
             Theme.look.mascot.drawSitting(context, wake: mood == .sad ? 0 : 1, show: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)
         }
@@ -212,6 +217,39 @@ enum CharacterArt {
         p.face(y: 45, iris: wine, fangs: true)
     }
 
+    private static func fairy(_ p: Pen) {
+        // Wings that flutter a little.
+        for s in [-1.0, 1] {
+            var wing = p.c
+            wing.translateBy(x: 50 + s * 8, y: 70)
+            wing.rotate(by: .degrees(s * (4 * p.sway + 8 * p.lift)))
+            for (box, tilt) in [(CGRect(x: -9, y: -42, width: 18, height: 42), 52.0), (CGRect(x: -7, y: -28, width: 14, height: 28), 100)] {
+                var part = wing
+                part.rotate(by: .degrees(s * tilt))
+                part.stroke(Path(ellipseIn: box), with: .color(Theme.ink), lineWidth: 2.6)
+                part.fill(Path(ellipseIn: box), with: .color(Color(red: 0.74, green: 0.90, blue: 0.96)))
+                part.fill(Path(ellipseIn: box.insetBy(dx: 4, dy: 8)), with: .color(white.opacity(0.7)))
+            }
+        }
+        // Long hair behind the shoulders.
+        p.fill("M31 36 C25 50 27 64 33 69 L67 69 C73 64 75 50 69 36 Z", gold)
+        p.arm(.right, sleeve: sage, hand: skin) { hand in
+            p.line([(hand.x, hand.y + 3), (hand.x + 3, hand.y - 19)], wood, 2)
+            p.glow(hand.x + 3, hand.y - 23, 8, gold)
+            p.fill(star(hand.x + 3, hand.y - 23, 7), gold)
+        }
+        p.robe(sage, trim: white)
+        p.arm(.left, sleeve: sage, hand: skin)
+        p.head(skin)
+        p.fill("M31 44 C28 24 42 19 50 19 C58 19 72 24 69 44 C66 36 60 32 54 30 C48 35 38 36 31 44 Z", gold)
+        p.face(y: 45, lashes: true)
+        // A wreath of flowers.
+        for (x, y) in [(35.0, 28.0), (42, 23.5), (50, 22), (58, 23.5), (65, 28)] {
+            p.fill(circle(x, y, 3), x == 42 || x == 58 ? rose : white)
+            p.dot(x, y, 1.1, gold)
+        }
+    }
+
     private static func bard(_ p: Pen) {
         let hair = Color(red: 0.90, green: 0.66, blue: 0.40), leaf = Color(red: 0.36, green: 0.58, blue: 0.54)
         p.fill("M31 36 C26 48 27 58 32 62 L68 62 C73 58 74 48 69 36 Z", hair)
@@ -334,7 +372,10 @@ enum CharacterArt {
         p.fill("M29 36 C33 25 67 25 71 36 C62 30 38 30 29 36 Z", sage)
     }
 
-    private static func android(_ p: Pen) {
+    /// Its left half, as you look at it, seems human. The right half is the machine. `lit` picks one out and dims the other.
+    private static func android(_ p: Pen, lit: Side? = nil) {
+        let light = lit == .left ? sage : rose
+        if let lit { p.glow(50 + lit.rawValue * 17, 44, 21, light) }
         p.arm(.right, sleeve: coal, hand: steel)
         p.fill("M36 66 C31 78 31 92 32 97 L68 97 C69 92 69 78 64 66 Z", coal)
         p.fill("M43 67 L57 67 L52 90 L48 90 Z", white)
@@ -352,6 +393,12 @@ enum CharacterArt {
         if p.mood == .happy || p.blink { p.line([(55, 45), (58, p.mood == .happy ? 42 : 45), (61, 45)], rose, 1.8, outlined: false) }
         else { p.glow(58, 44, 4.5, rose); p.dot(58, 44, 2.7, rose) }
         p.mouth(y: 55, width: 5)
+        guard let lit else { return }
+        let human = "M50 16 C40 16 28 22 31 42 C31 56 39 65 50 65 L53 58 L49 51 L53 44 L49 36 Z"
+        let machine = "M50 24 C61 24 69 28 69 42 C69 56 61 65 50 65 L53 58 L49 51 L53 44 L49 36 Z"
+        p.fill(lit == .left ? machine : human, coal.opacity(0.62), outlined: false)
+        let edge = lit == .left ? "M50 16 C40 16 28 22 31 42 C31 56 39 65 50 65" : "M50 24 C61 24 69 28 69 42 C69 56 61 65 50 65"
+        p.c.stroke(path(edge), with: .color(light), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
     }
 
     private static func engineer(_ p: Pen) {

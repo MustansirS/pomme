@@ -161,7 +161,13 @@ enum AdverbContent {
         """, section: .adverbs)
 }
 
+/// Whether a French word means what it looks like in English.
+public enum CognateKind: Sendable {
+    case cognate, falseFriend
+}
+
 enum CognateContent {
+    static let cognateTopic = "Cognates"
     static let falseFriendTopic = "Faux amis"
 
     static let entries = ContentParser.translations("""
