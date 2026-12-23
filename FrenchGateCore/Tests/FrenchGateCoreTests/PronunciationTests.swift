@@ -38,6 +38,6 @@ final class PronunciationTests: XCTestCase {
         let exercise = Entry(id: "sentence/x", section: .sentences, topic: "", level: .a1, content: .translation(
             french: ["Tu viens ?", "Vous venez ?"], english: ["Are you coming?"], isSentence: true)).exercise(toFrench: true)
         XCTAssertEqual(exercise.answerToSay(after: .correct(spelling: "Vous venez ?", slips: [])), "Vous venez ?")
-        XCTAssertEqual(exercise.answerToSay(after: .wrong(answer: "Vous venez ?", mistake: .different)), "Tu viens ?")
+        XCTAssertEqual(exercise.answerToSay(after: .wrong(answer: "Vous venez ?", mistake: .different)), "Vous venez ?", "the closest answer, as shown on screen")
     }
 }

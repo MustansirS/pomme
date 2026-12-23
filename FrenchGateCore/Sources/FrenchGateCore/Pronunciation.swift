@@ -15,7 +15,7 @@ extension Exercise {
             guard id.hasPrefix("word/") || id.hasPrefix("sentence/") else { return accepted[0] }
             switch verdict {
             case let .correct(spelling, _): return spelling
-            case let .wrong(answer, mistake) where mistake != .different: return answer
+            case let .wrong(answer, mistake) where mistake != .different || isSentence: return answer
             default: return accepted[0]
             }
         }

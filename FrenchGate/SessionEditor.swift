@@ -98,19 +98,21 @@ struct SessionEditor: View {
 
     private var answers: some View {
         FormSection {
+            Picker("Checking", selection: $type.checking.strictness) {
+                ForEach(CheckingRules.Strictness.allCases) { Text($0.name).tag($0) }
+            }
+            .accessibilityIdentifier("strictness")
             Picker("Translate", selection: $type.direction) {
                 Text("Into French").tag(SessionType.Direction.englishToFrench)
                 Text("Into English").tag(SessionType.Direction.frenchToEnglish)
                 Text("Both ways").tag(SessionType.Direction.mixed)
             }
-            Toggle("Accents must be right", isOn: $type.checking.strictAccents)
             Toggle("Articles must be right", isOn: $type.checking.requireArticle)
-            Toggle("Allow one wrong letter in long words", isOn: $type.checking.allowTypos)
             Toggle("Repeat misses until right", isOn: $type.repeatMissedWords)
         } header: {
             Text("Answers")
         } footer: {
-            Text("Verb and grammar forms must always be exact.").foregroundStyle(Theme.muted)
+            Text("\(type.checking.strictness.explanation) Verb and grammar forms must always be exact.").foregroundStyle(Theme.muted)
         }
     }
 
@@ -160,15 +162,33 @@ private struct VerbControls: View {
             }
         }
         if verbs.practice.contains(.conjugations) {
-            SwiftUI.Section("After each answer") {
-                Picker("Show the présent", selection: $verbs.presentReference) {
+            SwiftUI.Section {
+                Picker("Show conjugations", selection: $verbs.presentReference) {
                     ForEach(VerbOptions.PresentReference.allCases) { Text($0.name).tag($0) }
                 }
                 .accessibilityIdentifier("present-reference-choice")
+            } header: {
+                Text("After each answer")
+            } footer: {
+                switch verbs.presentReference {
+                case .allPersons: Text("The whole tense next to the présent, then every other tense.").foregroundStyle(Theme.muted)
+                case .samePerson: Text("Every tense, for the person you were asked about.").foregroundStyle(Theme.muted)
+                case .off: EmptyView()
+                }
             }
         }
         SwiftUI.Section("Verb types") {
             ForEach(Verb.Kind.allCases) { Toggle($0.name, isOn: $verbs.kinds.includes($0)) }
+        }
+    }
+}
+
+private extension CheckingRules.Strictness {
+    var explanation: String {
+        switch self {
+        case .relaxed: "Small typos and missing accents are forgiven, and so is casual French such as “J'aime pas”."
+        case .normal: "Missing accents are forgiven, and so is a small typo in a sentence. Both are pointed out."
+        case .strict: "Spelling and accents must be right. Any correct wording still counts."
         }
     }
 }

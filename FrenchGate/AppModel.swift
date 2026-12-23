@@ -20,6 +20,7 @@ final class AppModel {
 
     private struct Miss {
         let exercise: Exercise
+        let typed: String
         let wasFirstTry: Bool
         let earlierRecord: ReviewRecord?
         let answer: StoredAnswer?
@@ -44,6 +45,8 @@ final class AppModel {
     var openedWord: Entry?
     /// The word just missed was marked as known, and no longer is.
     private(set) var returnedToPractice = false
+    /// Answers the user has added with "I was right", newest first.
+    private(set) var ownAnswers: [StoredOwnAnswer] = []
     private(set) var streak = 0
     private(set) var skills = SkillReport()
     private(set) var sessionTypes: [SessionType] = []
@@ -101,6 +104,7 @@ final class AppModel {
         let chosen = defaults.string(forKey: Key.unlockType).flatMap(UUID.init)
         unlockTypeID = (unlockTypes.first { $0.id == chosen } ?? unlockTypes.first)?.id
         takeOverWidgetMarks()
+        ownAnswers = (try? context.fetch(FetchDescriptor<StoredOwnAnswer>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
         let records = records()
         // Words marked as known are counted on their own.
         progress = LearningProgress(records: records.filter { marks[$0.key]?.isKnown != true }.values, now: now)
@@ -296,7 +300,7 @@ final class AppModel {
     func submit(_ answer: String, now: Date = Date()) -> Verdict? {
         guard var current = session, let exercise = current.current else { return nil }
         let isFirstTry = !current.answeredIDs.contains(exercise.id)
-        guard let verdict = current.submit(answer, vocabulary: Catalog.words, now: now) else { return nil }
+        guard let verdict = current.submit(answer, vocabulary: Catalog.words, ownAnswers: ownAnswers(to: exercise), now: now) else { return nil }
         let earlier = storedReview(exercise.id)?.record
         returnedToPractice = false
         var stored: StoredAnswer?
@@ -309,7 +313,7 @@ final class AppModel {
             context.insert(answer)
             stored = answer
         }
-        lastMiss = verdict.isCorrect ? nil : Miss(exercise: exercise, wasFirstTry: isFirstTry, earlierRecord: earlier, answer: stored)
+        lastMiss = verdict.isCorrect ? nil : Miss(exercise: exercise, typed: answer, wasFirstTry: isFirstTry, earlierRecord: earlier, answer: stored)
         advance(to: current, now: now)
         return verdict
     }
@@ -324,8 +328,24 @@ final class AppModel {
             setRecord(ReviewRecord.updated(miss.earlierRecord, correct: true, at: now), for: miss.exercise.id)
         }
         miss.answer?.correct = true
+        let text = miss.typed.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        if !text.isEmpty, !ownAnswers(to: miss.exercise).contains(text) {
+            let answer = StoredOwnAnswer(exercise: miss.exercise, text: text, date: now)
+            context.insert(answer)
+            ownAnswers.insert(answer, at: 0)
+        }
         lastMiss = nil
         advance(to: current, now: now)
+    }
+
+    func ownAnswers(to exercise: Exercise) -> [String] {
+        ownAnswers.filter { $0.exerciseID == exercise.id && $0.language == exercise.answerLanguage.rawValue }.map(\.text)
+    }
+
+    func removeOwnAnswer(_ answer: StoredOwnAnswer) {
+        ownAnswers.removeAll { $0 === answer }
+        context.delete(answer)
+        save()
     }
 
     private func advance(to next: Session, now: Date) {

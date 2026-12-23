@@ -72,6 +72,25 @@ final class StoredMark {
     }
 }
 
+/// A translation the app did not know and the user said was right. It is accepted from then on.
+@Model
+final class StoredOwnAnswer {
+    var exerciseID: String
+    /// `Language` as text: a sentence can be translated both ways.
+    var language: String
+    var question: String
+    var text: String
+    var date: Date
+
+    init(exercise: Exercise, text: String, date: Date) {
+        exerciseID = exercise.id
+        language = exercise.answerLanguage.rawValue
+        question = exercise.prompt
+        self.text = text
+        self.date = date
+    }
+}
+
 /// A day on which at least one session was finished.
 @Model
 final class StudyDay {
@@ -92,7 +111,7 @@ enum Storage {
     static func makeContainer() throws -> ModelContainer {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try ModelContainer(
-            for: StoredReview.self, StoredAnswer.self, StoredSessionType.self, StudyDay.self, StoredMark.self,
+            for: StoredReview.self, StoredAnswer.self, StoredSessionType.self, StudyDay.self, StoredMark.self, StoredOwnAnswer.self,
             configurations: ModelConfiguration(url: folder.appending(path: "progress.store")))
     }
 

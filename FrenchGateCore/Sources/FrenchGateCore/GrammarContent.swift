@@ -208,6 +208,14 @@ enum SentenceContent {
         A1 | J'habite à Paris avec ma famille. / Je vis à Paris avec ma famille. | I live in Paris with my family. |  | Présent
         A1 | Il fait froid aujourd'hui. / Aujourd'hui il fait froid. | It is cold today. / Today it is cold. / The weather is cold today. |  | Présent
         A1 | Je ne comprends pas. | I do not understand. / I don't get it. |  | Negation, Présent
+        A1 | Tu aimes lire ? / Tu aimes la lecture ? / Tu aimes bien lire ? | Do you like to read? / Do you like reading? |  | Asking questions, Présent
+        A1 | Tu parles anglais ? / Tu sais parler anglais ? | Do you speak English? / Can you speak English? |  | Asking questions, Présent
+        A1 | Tu viens d'où ? / Tu es d'où ? | Where are you from? / Where do you come from? |  | Asking questions, Présent
+        A1 | Qu'est-ce que tu fais dans la vie ? / Tu fais quoi dans la vie ? / Tu travailles dans quoi ? / Quel est ton métier ? / C'est quoi, ton métier ? | What do you do for a living? / What is your job? / What do you do? |  | Asking questions, Présent
+        A1 | Qu'est-ce que tu aimes faire le week-end ? / Tu aimes faire quoi le week-end ? | What do you like to do on [weekends;the weekend]? / What do you like doing on [weekends;the weekend]? / What do you like doing at the weekend? |  | Asking questions, Présent
+        A2 | Tu as déjà mangé ? / Tu as mangé ? | Have you eaten [already;yet;]? / Have you already eaten? / Did you eat [already;]? |  | Asking questions, Passé composé
+        A2 | Qu'est-ce que tu as fait hier soir ? / Tu as fait quoi hier soir ? | What did you do last night? / What did you do yesterday evening? |  | Asking questions, Passé composé
+        A2 | Tu veux venir avec nous ? / Tu veux nous accompagner ? / Ça te dit de venir avec nous ? | Do you want to come with us? / Would you like to come with us? |  | Asking questions, Object pronouns, Présent
         A1 | Mon frère est plus grand que moi. | My brother is taller than me. / My brother is taller than I am. / My brother is bigger than me. |  | Comparisons, Présent
         A1 | Le chat dort sur la chaise. | The cat is sleeping on the chair. / The cat sleeps on the chair. |  | Présent
         A1 | Nous avons deux enfants. / On a deux enfants. | We have [two;2] children. / We have [two;2] kids. |  | Présent

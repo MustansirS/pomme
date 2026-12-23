@@ -4,9 +4,28 @@ import SwiftUI
 struct SessionView: View {
     private struct Answered {
         let exercise: Exercise
+        let typed: String
         var verdict: Verdict
-        let presentForms: [VerbCatalog.PresentForm]
-        var wasOverruled = false
+        /// The user added this wording themselves, now or earlier.
+        var isOwnAnswer: Bool
+        let tables: [VerbCatalog.TenseTable]
+        let showsWholeTense: Bool
+
+        /// The right answer nearest to what was typed.
+        var matched: String {
+            switch verdict {
+            case let .correct(spelling, _): spelling
+            case let .wrong(answer, _): answer
+            }
+        }
+
+        /// Word by word, when the answer is a sentence and enough of it is right for that to help.
+        var comparison: (typed: [AnswerDiff.Piece], answer: [AnswerDiff.Piece])? {
+            guard exercise.isSentence, !typed.isEmpty, !isOwnAnswer else { return nil }
+            if case .correct(_, []) = verdict { return nil }
+            let result = AnswerDiff.compare(typed: typed, with: matched, language: exercise.answerLanguage)
+            return result.answer.count { !$0.isDifferent } * 3 >= result.answer.count ? result : nil
+        }
     }
 
     @Environment(AppModel.self) private var model
@@ -62,7 +81,8 @@ struct SessionView: View {
                                   prompt: Text("Your answer").foregroundStyle(Theme.muted), axis: .vertical)
                             .lineLimit(1...4)
                             .font(.system(.title3, design: Theme.look.body))
-                            .foregroundStyle(Theme.text)
+                            // Once checked, the same text is drawn on top with the wrong words marked.
+                            .foregroundStyle(answered?.comparison == nil ? Theme.text : .clear)
                             .tint(Theme.action)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -76,10 +96,19 @@ struct SessionView: View {
                                 check(typed)
                             }
                             .accessibilityIdentifier("answer")
+                            .overlay(alignment: .topLeading) {
+                                if let pieces = answered?.comparison?.typed {
+                                    Text(pieces.marked(in: Theme.bad, strikesOut: true))
+                                        .font(.system(.title3, design: Theme.look.body))
+                                        .foregroundStyle(Theme.text)
+                                        .accessibilityHidden(true)
+                                }
+                            }
                             .panel(edge: fieldEdge)
                     }
                     if let answered {
-                        FeedbackView(verdict: answered.verdict, exercise: answered.exercise, wasOverruled: answered.wasOverruled)
+                        FeedbackView(verdict: answered.verdict, exercise: answered.exercise, pieces: answered.comparison?.answer, isOwnAnswer: answered.isOwnAnswer,
+                                     slang: answered.exercise.slang(in: answered.matched))
                             .overlay(alignment: .leading) {
                                 if answered.verdict.isCorrect { StarBurst(host: host(of: answered.exercise)).frame(width: 190, height: 130).offset(x: -65) }
                             }
@@ -88,10 +117,13 @@ struct SessionView: View {
                                 .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                                 .accessibilityIdentifier("returned")
                         }
-                        if !answered.presentForms.isEmpty { PresentPanel(forms: answered.presentForms) }
+                        let others = alternatives(answered)
+                        if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
+                        if answered.showsWholeTense { TensePanel(tables: answered.tables.filter { $0.isAsked || $0.tense == .present }) }
                         HostView(host: host(of: answered.exercise), mood: answered.verdict.isCorrect ? .happy : .sad)
                             .frame(width: 130, height: 130)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
+                        if !answered.tables.isEmpty { EveryTensePanel(person: answered.exercise.id.components(separatedBy: "/").last ?? "", tables: answered.tables) }
                     }
                 }
                 .padding(24)
@@ -116,6 +148,14 @@ struct SessionView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
+                // Whatever scrolls behind the buttons fades out.
+                .background {
+                    LinearGradient(stops: [.init(color: Theme.backgroundEnd.opacity(0), location: 0), .init(color: Theme.backgroundEnd.opacity(0.96), location: 0.25)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .opacity(answered == nil ? 0 : 1)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
             }
             .background { ThemeBackground() }
             .toolbar {
@@ -153,6 +193,12 @@ struct SessionView: View {
             .accessibilityLabel("\(done) of \(total) done")
     }
 
+    private func alternatives(_ answered: Answered) -> [Alternative] {
+        // A missed word already shows all its meanings.
+        guard answered.exercise.isSentence || answered.verdict.isCorrect else { return [] }
+        return answered.exercise.alternatives(to: answered.matched)
+    }
+
     private func check(_ text: String) {
         guard !text.trimmingCharacters(in: .whitespaces).isEmpty else {
             fieldFocused = true
@@ -165,15 +211,20 @@ struct SessionView: View {
         // The session is gone once its last answer is in, so its options are read first.
         guard answered == nil, let session = model.session, let exercise = session.current,
               let verdict = model.submit(text) else { return }
-        answered = Answered(
-            exercise: exercise, verdict: verdict,
-            presentForms: VerbCatalog.presentForms(for: exercise, session.type.verbs.presentReference))
-        if model.readsAnswersAloud { Speaker.shared.say(exercise.answerToSay(after: verdict), wasAsked: false) }
+        let reference = session.type.verbs.presentReference
+        var isOwnAnswer = false
+        if case let .correct(spelling, _) = verdict { isOwnAnswer = model.ownAnswers(to: exercise).contains(spelling) }
+        let answered = Answered(
+            exercise: exercise, typed: text, verdict: verdict, isOwnAnswer: isOwnAnswer,
+            tables: reference == .off ? [] : VerbCatalog.tables(for: exercise),
+            showsWholeTense: reference == .allPersons && !VerbCatalog.tables(for: exercise).isEmpty)
+        self.answered = answered
+        if model.readsAnswersAloud { Speaker.shared.say(exercise.answerToSay(after: isOwnAnswer ? nil : verdict), wasAsked: false) }
     }
 
     private func overrule() {
         model.overruleLastMiss()
-        answered?.wasOverruled = true
+        answered?.isOwnAnswer = true
         answered?.verdict = .correct(spelling: typed, slips: [])
     }
 
@@ -189,17 +240,81 @@ struct SessionView: View {
     }
 }
 
-/// The présent as a point of comparison, with the person just asked for picked out.
-private struct PresentPanel: View {
-    let forms: [VerbCatalog.PresentForm]
+private extension [AnswerDiff.Piece] {
+    /// The sentence with its differing words picked out.
+    func marked(in color: Color, strikesOut: Bool = false) -> AttributedString {
+        reduce(into: AttributedString()) { result, piece in
+            let word = piece.text.trimmingCharacters(in: .whitespaces)
+            var part = AttributedString(word)
+            if piece.isDifferent {
+                part.foregroundColor = color
+                if strikesOut { part.strikethroughStyle = .single } else { part.underlineStyle = .single }
+            }
+            result += part + AttributedString(String(piece.text.dropFirst(word.count)))
+        }
+    }
+}
+
+/// Other right answers, to learn from.
+private struct AlternativesPanel: View {
+    let alternatives: [Alternative]
+    let isSentence: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Présent").font(Theme.heading).foregroundStyle(Theme.muted)
-            // Singular on the left, plural on the right.
-            HStack(alignment: .top, spacing: 16) {
-                column(forms.prefix(3))
-                if forms.count > 3 { column(forms.dropFirst(3)) }
+            Text(isSentence ? "Other ways to say it" : "Also right").font(Theme.heading).foregroundStyle(Theme.muted)
+            ForEach(alternatives) { other in
+                VStack(alignment: .leading, spacing: 1) {
+                    let slang = Slang.ranges(in: other.text)
+                    Text(isSentence ? marked(other.text, slang) : AttributedString(other.text)).foregroundStyle(Theme.text)
+                    if isSentence, !slang.isEmpty {
+                        SlangTag().padding(.top, 2)
+                    } else if let label = other.label {
+                        Text(label).font(Theme.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+        }
+        .font(Theme.body)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("alternatives")
+    }
+
+    private func marked(_ text: String, _ slang: [Range<String.Index>]) -> AttributedString {
+        var result = AttributedString(text)
+        for range in slang {
+            guard let range = Range(range, in: result) else { continue }
+            result[range].foregroundColor = Theme.accent
+            result[range].underlineStyle = .single
+        }
+        return result
+    }
+}
+
+private struct SlangTag: View {
+    var body: some View {
+        Text("slang")
+            .font(Theme.caption)
+            .foregroundStyle(Theme.accent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 1)
+            .overlay { Capsule().stroke(Theme.accent, lineWidth: 1) }
+    }
+}
+
+/// The whole tense that was asked for, and the présent to compare it with.
+private struct TensePanel: View {
+    let tables: [VerbCatalog.TenseTable]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            ForEach(tables.sorted { $0.isAsked && !$1.isAsked }) { table in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(table.tense.name).font(Theme.heading).foregroundStyle(Theme.muted)
+                    TenseForms(table: table)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,8 +322,20 @@ private struct PresentPanel: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("present-reference")
     }
+}
 
-    private func column(_ forms: ArraySlice<VerbCatalog.PresentForm>) -> some View {
+private struct TenseForms: View {
+    let table: VerbCatalog.TenseTable
+
+    var body: some View {
+        // Singular on the left, plural on the right.
+        HStack(alignment: .top, spacing: 16) {
+            column(table.forms.prefix(3))
+            if table.forms.count > 3 { column(table.forms.dropFirst(3)) }
+        }
+    }
+
+    private func column(_ forms: ArraySlice<VerbCatalog.TenseTable.Form>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(forms) { form in
                 Text(form.text)
@@ -220,16 +347,72 @@ private struct PresentPanel: View {
     }
 }
 
+/// The same verb in every tense, for the person just asked about. A tap on a tense shows all its persons.
+private struct EveryTensePanel: View {
+    let person: String
+    let tables: [VerbCatalog.TenseTable]
+    @State private var opened: Set<Tense> = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("“\(person)” in every tense").font(Theme.heading).foregroundStyle(Theme.muted)
+            Text("Tap a tense to see everyone.").font(Theme.caption).foregroundStyle(Theme.muted).padding(.bottom, 4)
+            ForEach(tables) { table in
+                if table.id != tables.first?.id { Rectangle().fill(Theme.line.opacity(0.3)).frame(height: 1) }
+                row(table)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("every-tense")
+    }
+
+    private func row(_ table: VerbCatalog.TenseTable) -> some View {
+        let isOpen = opened.contains(table.tense)
+        return Button {
+            withAnimation(Motion.isStill ? nil : .easeOut(duration: 0.2)) {
+                if isOpen { opened.remove(table.tense) } else { opened.insert(table.tense) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(table.tense.name).font(Theme.caption).foregroundStyle(Theme.muted)
+                    Spacer(minLength: 0)
+                    if !isOpen {
+                        // The impératif has no "elle", so it shows what it has.
+                        Text(table.asked?.text ?? table.forms.map(\.text).joined(separator: ", "))
+                            .font(table.isAsked ? Theme.body.bold() : Theme.body)
+                            .foregroundStyle(table.isAsked ? Theme.action : Theme.text)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+                if isOpen { TenseForms(table: table) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("every-\(table.tense.rawValue)")
+    }
+}
+
 private struct FeedbackView: View {
     let verdict: Verdict
     let exercise: Exercise
-    let wasOverruled: Bool
+    /// The right answer with the words that differ from the user's marked.
+    let pieces: [AnswerDiff.Piece]?
+    let isOwnAnswer: Bool
+    /// Slang in the French sentence just practised.
+    let slang: [String]
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             explanation
-            // The user's own wording may not be good French, so an overruled answer is not read back.
-            SpeakerButton(text: exercise.answerToSay(after: wasOverruled ? nil : verdict))
+            // The user's own wording may not be good French, so it is not read back.
+            SpeakerButton(text: exercise.answerToSay(after: isOwnAnswer ? nil : verdict))
         }
         .panel(edge: (verdict.isCorrect ? Theme.good : Theme.bad).opacity(0.7))
     }
@@ -238,15 +421,23 @@ private struct FeedbackView: View {
         VStack(alignment: .leading, spacing: 6) {
             switch verdict {
             case let .correct(spelling, slips):
-                Label(wasOverruled ? "Counted as correct" : "Correct", systemImage: "checkmark.circle.fill").font(Theme.heading).foregroundStyle(Theme.good)
+                Label(isOwnAnswer ? "Counted as right" : slips.isEmpty ? "Correct" : "Almost perfect", systemImage: "checkmark.circle.fill")
+                    .font(Theme.heading).foregroundStyle(Theme.good)
+                if isOwnAnswer { Text("You added this answer, so it is accepted from now on.").foregroundStyle(Theme.muted) }
                 if !slips.isEmpty {
-                    Text("Spelled \(Text(spelling).bold())")
-                    Text(slips.map(\.explanation).joined(separator: " ")).foregroundStyle(Theme.muted)
+                    answer(spelling)
+                    Text(slips.map { $0.explanation(isSentence: exercise.isSentence) }.joined(separator: " ")).foregroundStyle(Theme.muted)
                 }
-            case let .wrong(answer, mistake):
+            case let .wrong(closest, mistake):
                 Label("Not quite", systemImage: "xmark.circle.fill").font(Theme.heading).foregroundStyle(Theme.bad)
-                Text(mistake == .different ? exercise.answer : answer).font(Theme.title)
-                if let explanation = mistake.explanation { Text(explanation).foregroundStyle(Theme.muted) }
+                answer(mistake == .different && !exercise.isSentence ? exercise.answer : closest)
+                if let explanation = mistake.explanation(isSentence: exercise.isSentence) { Text(explanation).foregroundStyle(Theme.muted) }
+            }
+            if !slang.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    SlangTag()
+                    Text(slang.map { "“\($0)”" }.joined(separator: ", ")).foregroundStyle(Theme.accent)
+                }
             }
             if let note = exercise.note { Text(note).foregroundStyle(Theme.muted) }
         }
@@ -256,23 +447,28 @@ private struct FeedbackView: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("feedback")
     }
+
+    private func answer(_ text: String) -> some View {
+        Text(pieces?.marked(in: Theme.good) ?? AttributedString(text)).font(Theme.title)
+    }
 }
 
 private extension Verdict.Slip {
-    var explanation: String {
+    func explanation(isSentence: Bool) -> String {
         switch self {
         case .accent: "Watch the accents."
-        case .typo: "One letter was off."
+        case .typo: isSentence ? "Check the spelling." : "One letter was off."
         case .article: "Check the article."
         }
     }
 }
 
 private extension Verdict.Mistake {
-    var explanation: String? {
+    func explanation(isSentence: Bool) -> String? {
         switch self {
         case .accent: "The accents matter here."
-        case .article: "Right word, but check the article."
+        case .article: isSentence ? "Check the article." : "Right word, but check the article."
+        case .spoken: "People say it your way, but written French keeps “ne”. The Relaxed setting accepts it."
         case .different: nil
         }
     }

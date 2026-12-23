@@ -34,7 +34,7 @@ Still true from the original brief: Instagram and YouTube unlock together after 
 |---|---|
 | What to practise | Infinitives (meaning), past participles, present participles, conjugations. Any mix. |
 | Tenses | "Match my level", or tick each one |
-| After each answer | Show the présent for comparison: all persons, same person, or off |
+| After each answer | All persons: the whole tense next to the présent, then every other tense (tap one to see everyone). Same person: every tense for the person asked. Or off |
 | Verb types | Regular -er, -ir, -re, irregular, reflexive |
 
 | Level | Tenses added when matching your level |
@@ -74,9 +74,18 @@ Verb answers are checked more strictly than vocabulary: `parle` is never accepte
 | Mixed | Any sections you choose, combined in one session |
 
 ### Checking full sentences
-- Several translations are accepted. Contractions (`I'm` = `I am`), commas and hyphens do not matter.
+- Any correct wording counts. The app works out question forms (*Tu aimes… ?*, *Est-ce que tu aimes… ?*, *Aimes-tu… ?*), tu or vous, nous or on, ça or cela, masculine or feminine, and *je vais faire* or *je ferai*. Synonyms are written by hand, sentence by sentence.
 - When only "tu" or only "vous" is accepted, the question says so.
-- No list can hold every correct translation, so sentences get an "I was right" button.
+- After the answer, wrong words are marked, and up to four other ways to say it are shown.
+- No list can hold every correct translation, so sentences get an "I was right" button. That answer is accepted from then on, and Settings lists them all.
+
+| Checking | Any correct wording | Small typo in a sentence | Missing accent | Casual French (*J'aime pas*) |
+|---|---|---|---|---|
+| Relaxed | yes | forgiven | forgiven | accepted |
+| Normal (default) | yes | forgiven, pointed out | forgiven, pointed out | shown the written form |
+| Strict | yes | wrong | wrong | shown the written form |
+
+For single words, only Relaxed forgives a typo. Verb and grammar forms must always be exact.
 
 ## Steps
 
@@ -160,6 +169,18 @@ Verb answers are checked more strictly than vocabulary: `parle` is never accepte
 
 How to add a theme: a name in `Theme.swift`, its colours, lettering and shapes in `Looks.swift`, and its scene, cast and greetings in `ThemePacks.swift`. Anything left out of the cast is borrowed from the storybook. The build fails until a theme has all its required parts.
 
+### Step 6g: better sentence answers
+- [x] Rules for the other correct forms of a sentence, checked by reading through what they produce
+- [x] About 1,650 sentences given more accepted answers by hand, and mistakes in the originals removed
+- [x] Wrong words marked, "Almost perfect" for a slip, "Other ways to say it"
+- [x] "I was right" is remembered, with a list in Settings
+- [x] Relaxed, Normal and Strict in the session editor
+- [x] Every tense shown after a conjugation
+- [x] Slang words marked as slang, in the answers and in the other ways to say it (list in `Slang.swift`)
+- [ ] Check all of this on the iPhone
+
+To correct a sentence or add answers, edit `more_answers.tsv`; the first lines explain the format.
+
 ### Step 7: your iPhone
 - [x] Installed on the iPhone (free account: press ▶ in Xcode again every 7 days)
 - [ ] Set up the automation and test the full loop on the phone
@@ -177,7 +198,7 @@ Exercises available at each level (each level includes the ones below it).
 | Adverbs | 12 | 33 | 52 | 61 | 66 |
 | Cognates and faux amis | 16 | 37 | 54 | 66 | 72 |
 | Grammar | 39 | 94 | 144 | 169 | 175 |
-| Sentences | 538 | 1,128 | 1,668 | 2,108 | 2,137 |
+| Sentences | 543 | 1,136 | 1,676 | 2,116 | 2,145 |
 
 ### Later
 - [ ] C2, which is not in the level switch yet because it has no content

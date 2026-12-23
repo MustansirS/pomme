@@ -21,7 +21,7 @@ public struct VerbOptions: Codable, Hashable, Sendable {
         }
     }
 
-    /// How much of the présent to show beside a conjugation once it has been answered.
+    /// How much of the verb to show once a conjugation has been answered.
     public enum PresentReference: String, Codable, CaseIterable, Identifiable, Sendable {
         case allPersons, samePerson, off
         public var id: Self { self }
@@ -255,26 +255,35 @@ public enum VerbCatalog {
         }
     }
 
-    public struct PresentForm: Hashable, Identifiable, Sendable {
-        public let text: String
-        /// The person the question asked for.
+    public struct TenseTable: Hashable, Identifiable, Sendable {
+        public struct Form: Hashable, Identifiable, Sendable {
+            public let text: String
+            /// The person the question asked for.
+            public let isAsked: Bool
+            public var id: String { text }
+        }
+
+        public let tense: Tense
+        /// Singular then plural. The impératif has three, and a verb like "falloir" has one.
+        public let forms: [Form]
+        /// The tense the question asked for.
         public let isAsked: Bool
-        public var id: String { text }
+        public var id: Tense { tense }
+        public var asked: Form? { forms.first(where: \.isAsked) }
+        public var isImperative: Bool { tense == .imperative }
     }
 
-    /// The présent of the verb in a conjugation exercise, singular then plural.
-    /// Empty for other exercises, and when it would only repeat the answer.
-    public static func presentForms(for exercise: Exercise, _ reference: VerbOptions.PresentReference) -> [PresentForm] {
+    /// The verb of a conjugation exercise in every tense, in the order they are learned. Empty for other exercises.
+    public static func tables(for exercise: Exercise) -> [TenseTable] {
         let parts = exercise.id.split(separator: "/").map(String.init)
-        guard reference != .off, parts.count == 4, parts[0] == "verb", let tense = Tense(rawValue: parts[2]),
-              let asked = Pronoun(rawValue: parts[3]), let verb = byInfinitive[parts[1]],
-              !(reference == .samePerson && tense == .present)
-        else { return [] }
-        return [Pronoun.je, .tu, .il, .nous, .vous, .ils].compactMap { usual in
-            let isAsked = usual.row == asked.row
-            guard isAsked || reference == .allPersons,
-                  let form = verb.conjugate(.present, isAsked ? asked : usual) else { return nil }
-            return PresentForm(text: form.shown, isAsked: isAsked)
+        guard parts.count == 4, parts[0] == "verb", let askedTense = Tense(rawValue: parts[2]),
+              let asked = Pronoun(rawValue: parts[3]), let verb = byInfinitive[parts[1]] else { return [] }
+        return Tense.allCases.compactMap { tense in
+            let forms = [Pronoun.je, .tu, .il, .nous, .vous, .ils].compactMap { usual -> TenseTable.Form? in
+                let isAsked = usual.row == asked.row
+                return verb.conjugate(tense, isAsked ? asked : usual).map { .init(text: $0.shown, isAsked: isAsked) }
+            }
+            return forms.isEmpty ? nil : TenseTable(tense: tense, forms: forms, isAsked: tense == askedTense)
         }
     }
 
