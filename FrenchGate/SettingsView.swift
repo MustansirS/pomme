@@ -43,11 +43,11 @@ struct SettingsView: View {
                 .listRowBackground(Theme.panel)
             }
             SwiftUI.Section {
-                Toggle("Read answers aloud", isOn: $model.readsAnswersAloud)
+                Toggle("Read French aloud", isOn: $model.readsAloud)
             } header: {
                 Text("Pronunciation")
             } footer: {
-                Text("Says the French after each answer, unless your iPhone is on silent. The speaker button always works. For a better voice, download a French one in the iPhone's Settings, under Accessibility.")
+                Text("Says French questions as they appear, French answers once you have answered, and each word you sort. Nothing is read while your iPhone is on silent. The speaker button always works. For a better voice, download a French one in the iPhone's Settings, under Accessibility.")
                     .foregroundStyle(Theme.muted)
             }
             .listRowBackground(Theme.panel)

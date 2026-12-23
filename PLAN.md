@@ -124,7 +124,7 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 
 ### Step 5b: pronunciation
 - [x] Speaker button in every exercise, using the iPhone's own French voice
-- [x] "Read answers aloud" setting, off by default
+- [x] "Read French aloud" setting, on by default: French questions, answers and sorted words. It respects silent mode
 
 ### Step 6: blocking
 - [x] Two Shortcuts actions: "Are My Apps Unlocked?" and "Start French Session"

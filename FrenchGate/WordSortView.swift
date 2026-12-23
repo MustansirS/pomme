@@ -62,7 +62,13 @@ struct WordSortView: View {
         }
         // A word marked elsewhere meanwhile, such as in the list, must not be offered again.
         .onAppear { if word.map({ model.marks[$0.id] != nil }) ?? true { word = model.nextWordToSort() } }
-        .onDisappear { model.refresh() }
+        .onDisappear {
+            Speaker.shared.stop()
+            model.refresh()
+        }
+        .onChange(of: word?.id) {
+            if model.readsAloud, let word { Speaker.shared.say(word.answers(in: .french)[0], wasAsked: false) }
+        }
     }
 
     private func card(_ word: Entry) -> some View {
@@ -222,6 +228,8 @@ struct WordSheet: View {
         .padding(24)
         .frame(maxHeight: .infinity)
         .background { ThemeBackground() }
+        .onAppear { if model.readsAloud { Speaker.shared.say(word.answers(in: .french)[0], wasAsked: false) } }
+        .onDisappear { Speaker.shared.stop() }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
