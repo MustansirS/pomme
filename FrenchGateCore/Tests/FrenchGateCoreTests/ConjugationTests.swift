@@ -133,4 +133,24 @@ final class ConjugationTests: XCTestCase {
         XCTAssertEqual(Set(reflexive.map(\.id)), Set(["s'appeler", "se lever", "se laver", "se coucher"].map { "verb/\($0)/meaning" }))
         XCTAssertTrue(VerbCatalog.entries(VerbOptions(practice: []), level: .c1).isEmpty)
     }
+
+    func testVerbGroups() throws {
+        func verbs(_ kinds: Set<Verb.Kind>) -> [String] {
+            VerbCatalog.entries(VerbOptions(practice: [.infinitives], kinds: kinds), level: .c1).map { $0.answers(in: .french)[0] }
+        }
+        for (name, group, ending) in [("parler", 1, "er"), ("envoyer", 1, "er"), ("finir", 2, "ir"), ("dormir", 3, "ir"), ("aller", 3, "er"), ("pouvoir", 3, "oir"),
+                                      ("vendre", 3, "re"), ("se laver", 1, "er"), ("se souvenir", 3, "ir")] {
+            let verb = try XCTUnwrap(VerbCatalog.verb(ofExercise: "verb/\(name)/meaning"), name)
+            XCTAssertEqual(verb.group, group, name)
+            XCTAssertEqual(verb.ending, ending, name)
+        }
+        XCTAssertNil(VerbCatalog.verb(ofExercise: "word/parler"))
+
+        let third = verbs([.irregular, .re])
+        XCTAssertTrue(Set(third).isSuperset(of: ["être", "vendre"]) && !third.contains("parler") && !third.contains("se souvenir"))
+        XCTAssertEqual(Set(verbs([.irregular, .reflexive])).subtracting(third).sorted(), ["s'asseoir", "se plaindre", "se souvenir"])
+        XCTAssertTrue(Set(verbs([.reflexive])).isSuperset(of: ["se laver", "se souvenir"]), "on their own, all of them")
+        XCTAssertEqual(verbs(Set(Verb.Kind.allCases)).count, VerbCatalog.verbs.count)
+        XCTAssertEqual(VerbCatalog.verbCount(VerbOptions(kinds: [.irregular, .re]), level: .c1), third.count)
+    }
 }

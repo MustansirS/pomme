@@ -101,6 +101,34 @@ public struct Verb: Hashable, Identifiable, Sendable {
             }
         }
         var skill: String { "\(name) verbs" }
+
+        /// How French schools sort verbs. Reflexive verbs come from all three groups.
+        public var group: Int? {
+            switch self {
+            case .er: 1
+            case .ir: 2
+            case .re, .irregular: 3
+            case .reflexive: nil
+            }
+        }
+        public var groupName: String {
+            switch self {
+            case .er: "Group 1: -er"
+            case .ir: "Group 2: -ir"
+            case .irregular: "Group 3: irregular"
+            case .re: "Group 3: regular -re"
+            case .reflexive: "Reflexive"
+            }
+        }
+        public var examples: String {
+            switch self {
+            case .er: "parler, manger"
+            case .ir: "finir, choisir"
+            case .irregular: "être, avoir, prendre, dormir"
+            case .re: "vendre, attendre"
+            case .reflexive: "se laver, se souvenir"
+            }
+        }
     }
 
     /// With its reflexive pronoun, as in "se laver".
@@ -108,6 +136,8 @@ public struct Verb: Hashable, Identifiable, Sendable {
     public let english: [String]
     public let level: Level
     public let kind: Kind
+    /// The same without its reflexive pronoun, so never `reflexive`: "se laver" goes like "laver".
+    public let baseKind: Kind
     let bare: String
     let isReflexive: Bool
     let usesEtre: Bool
@@ -127,6 +157,18 @@ public struct Verb: Hashable, Identifiable, Sendable {
         let (forms, kind) = VerbForms.make(bare)
         self.forms = forms
         self.kind = isReflexive ? .reflexive : kind
+        baseKind = kind
+    }
+
+    public var group: Int { baseKind.group ?? 3 }
+
+    /// The part of the infinitive that shows its group: "er", "ir", "oir" or "re".
+    public var ending: String { String(infinitive.suffix(infinitive.hasSuffix("oir") ? 3 : 2)) }
+
+    /// Reflexive verbs follow the chosen groups too, unless reflexive verbs are all that was chosen.
+    func belongs(to kinds: Set<Kind>) -> Bool {
+        guard isReflexive else { return kinds.contains(kind) }
+        return kinds.contains(.reflexive) && (kinds.contains(baseKind) || kinds == [.reflexive])
     }
 
     /// `nil` when the verb has no such form, as with the imperative of pouvoir.

@@ -83,9 +83,32 @@ final class WordMarkTests: XCTestCase {
             marks[word.id] = WordMark(isKnown: true, date: start + Double(marks.count))
             levels.append(try XCTUnwrap(word.level))
         }
-        XCTAssertEqual(marks.count, Catalog.wordsToKnow.count - 1)
+        XCTAssertEqual(marks.count, Catalog.wordsToSort.count - 1)
         XCTAssertNil(marks[practised])
-        XCTAssertEqual(levels.prefix(17).map(\.name), Array(repeating: "B1", count: 8) + Array(repeating: "B2", count: 8) + ["C1"])
+        // Every second word is from an easier level.
+        let own = levels.prefix(33).enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element.name)
+        XCTAssertEqual(own, Array(repeating: "B1", count: 8) + Array(repeating: "B2", count: 8) + ["C1"])
+        XCTAssertTrue(levels.prefix(15).enumerated().allSatisfy { $0.offset.isMultiple(of: 2) || $0.element < .b1 }, "\(levels.prefix(15))")
+    }
+
+    func testBasicWordsAndVerbsCanBeSortedAtAnyLevel() throws {
+        for french in ["bonjour", "avoir", "se laver"] {
+            let word = try XCTUnwrap(Catalog.wordsToSort.first { $0.answers(in: .french).contains(french) }, french)
+            // With everything else sorted, it is what is left.
+            let marks = Dictionary(uniqueKeysWithValues: Catalog.wordsToSort.filter { $0.id != word.id }.map { ($0.id, WordMark(isKnown: true, date: start)) })
+            XCTAssertEqual(WordSorter.next(level: .b1, marks: marks, records: [:], using: &generator)?.id, word.id)
+            XCTAssertEqual(Catalog.wordToKnow(word.id), word)
+        }
+        XCTAssertEqual(Set(Catalog.wordsToSort.map(\.id)).count, Catalog.wordsToSort.count)
+        XCTAssertFalse(Catalog.wordsToKnow.contains { $0.id.hasPrefix("verb/") }, "the widget is as before")
+    }
+
+    func testUnknownVerbReachesTheWidgetOnce() throws {
+        let deck = try XCTUnwrap(DeckBuilder.refreshed(nil, level: .b1, records: [:], now: start, using: &generator))
+        let marks = ["verb/avoir/meaning": WordMark(isKnown: false, date: start + 60)]
+        let next = try XCTUnwrap(DeckBuilder.refreshed(deck, level: .b1, records: [:], marks: marks, now: start + 90, using: &generator))
+        XCTAssertTrue(next.cards.contains { $0.french == "avoir" })
+        XCTAssertNil(DeckBuilder.refreshed(next, level: .b1, records: [:], marks: marks, now: start + 120, using: &generator))
     }
 
     func testWidgetLeavesOutKnownWordsAndGoesAboveTheLevel() throws {
@@ -125,7 +148,7 @@ final class WordMarkTests: XCTestCase {
     }
 
     func testLinkCarriesAnyWord() throws {
-        for word in Catalog.wordsToKnow {
+        for word in Catalog.wordsToSort {
             XCTAssertEqual(WordLink.id(in: try XCTUnwrap(WordLink.url(for: word.id))), word.id)
         }
         XCTAssertNil(WordLink.id(in: URL(string: "https://word?id=x")!))

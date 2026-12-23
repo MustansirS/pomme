@@ -252,6 +252,8 @@ final class SessionFlowTests: XCTestCase {
             for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
             element.switches.firstMatch.tap()
         }
+        for kind in ["er", "ir"] { toggle(app.switches["kind-\(kind)"].firstMatch) }
+        screenshot("8-groups")
         toggle(app.switches["Match my level (B1)"].firstMatch)
         screenshot("8-tenses")
         for tense in Tense.allCases where tense.level <= .b1 && tense != .imperfect {
@@ -262,6 +264,8 @@ final class SessionFlowTests: XCTestCase {
         start("Imparfait")
         for number in 1...3 {
             XCTAssertEqual(app.staticTexts["instruction"].label, "Imparfait")
+            XCTAssertTrue(app.staticTexts["verb-group"].label.hasPrefix("group 3"), "only the group that was left on")
+            if number == 1 { screenshot("9-question") }
             answerCurrentWord(wrongly: number == 1)
             XCTAssertTrue(app.descendants(matching: .any)["present-reference"].firstMatch.exists, "after a miss and after a hit")
             if number < 3 { screenshot("9-conjugation-\(number)") }
@@ -278,6 +282,7 @@ final class SessionFlowTests: XCTestCase {
             app.buttons["Continue"].tap()
         }
         app.buttons["Leave"].tap()
+        screenshot("9-sessions")
 
         // The présent can be switched off.
         app.buttons["Edit Imparfait"].tap()
@@ -425,7 +430,7 @@ final class SessionFlowTests: XCTestCase {
             app.buttons["I know it"].tap()
             XCTAssertTrue(appears(app.staticTexts["This time: \(count) known, 0 to learn"]), tally.label)
         }
-        XCTAssertEqual(app.staticTexts["sort-level"].label, "You know most of these, so here are A2 words")
+        XCTAssertEqual(app.staticTexts["sort-level"].label, "You know most of these, so here come A2 words too")
         screenshot("sort-2-harder")
 
         // The list shows them all, and any can be undone.

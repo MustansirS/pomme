@@ -66,7 +66,7 @@ public enum Catalog {
         CognateContent.entries.map { ($0.id, $0.topic == CognateContent.falseFriendTopic ? CognateKind.falseFriend : .cognate) },
         uniquingKeysWith: { first, _ in first })
 
-    /// The words that the widget and the word sort show, each once.
+    /// The words that the widget shows, each once.
     public static let wordsToKnow: [Entry] = {
         var ids = Set<String>()
         return (VocabularyContent.entries + NounContent.entries).filter {
@@ -74,9 +74,15 @@ public enum Catalog {
         }
     }()
 
+    /// What the word sort shows: the same words, and verbs by their infinitive.
+    public static let wordsToSort: [Entry] = {
+        let taught = Set(wordsToKnow.flatMap { $0.answers(in: .french) })
+        return wordsToKnow + VerbCatalog.verbs.filter { !taught.contains($0.infinitive) }.map(VerbCatalog.infinitive)
+    }()
+
     public static func wordToKnow(_ id: String) -> Entry? { wordsByID[id] }
 
-    private static let wordsByID = Dictionary(wordsToKnow.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    private static let wordsByID = Dictionary(wordsToSort.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
     /// Every word on its own, so that a forgiven typo never spells a different one.
     public static let words: [Entry] = [Section.vocabulary, .nouns, .cognates, .adverbs].flatMap(builtIn).filter {
