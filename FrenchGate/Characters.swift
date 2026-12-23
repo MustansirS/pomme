@@ -4,10 +4,19 @@ import SwiftUI
 enum CastMember: CaseIterable {
     case wizard, knight, queen, ghost, werewolf, vampire, witch, bard
     case hacker, robot, idol, drone, biker, android, engineer, dj
+    case socrates, hercules, aphrodite, poseidon, hermes, cyclops, hephaestus, apollo, ares
     /// The theme's own creature.
     case mascot
 
     enum Mood { case calm, happy, sad }
+
+    /// Its name in Myths.xcassets, for those who are pictures rather than drawings.
+    var picture: String? {
+        switch self {
+        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .cyclops, .hephaestus, .apollo, .ares: "\(self)"
+        default: nil
+        }
+    }
 }
 
 /// The colours the cast is painted with.
@@ -35,6 +44,7 @@ enum CharacterArt {
     /// `lift` 0 to 1 raises the arms, `sway` -1 to 1 rocks whatever hangs or floats, and `blink` closes the eyes.
     static func draw(_ character: CastMember, _ context: GraphicsContext, mood: CastMember.Mood = .calm,
                      lift: Double = 0, sway: Double = 0, blink: Bool = false) {
+        if let picture = character.picture { return drawPicture(picture, context, mood: mood, lift: lift, sway: sway) }
         let pen = Pen(c: context, mood: mood, lift: lift, sway: sway, blink: blink)
         switch character {
         case .wizard: wizard(pen)
@@ -53,9 +63,21 @@ enum CharacterArt {
         case .android: android(pen)
         case .engineer: engineer(pen)
         case .dj: dj(pen)
+        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .cyclops, .hephaestus, .apollo, .ares: break
         case .mascot:
             Theme.look.mascot.drawSitting(context, wake: mood == .sad ? 0 : 1, show: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)
         }
+    }
+
+    /// A picture has one face, so its mood shows in how it stands: it leans and grows, or droops and pales.
+    private static func drawPicture(_ name: String, _ context: GraphicsContext, mood: CastMember.Mood, lift: Double, sway: Double) {
+        var figure = context
+        figure.translateBy(x: 50, y: 99)
+        figure.rotate(by: .degrees(mood == .sad ? 7 : mood == .happy ? 5 * sway : 0.8 * sway))
+        let tall = (mood == .sad ? 0.94 : 1) + 0.008 * sway
+        figure.scaleBy(x: 1 + 0.03 * lift, y: tall + 0.03 * lift)
+        if mood == .sad { figure.addFilter(.saturation(0.45)) }
+        PictureArt.draw(name, figure, in: CGRect(x: -47, y: -93, width: 94, height: 93))
     }
 
     // MARK: The cast

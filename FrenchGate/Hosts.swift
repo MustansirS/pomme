@@ -44,7 +44,7 @@ private struct MovingHost: View, Animatable {
             figure.scaleBy(x: side / 100, y: side / 100)
             // Cheering hops, the ghost floats, and everyone else just breathes.
             let hop = mood == .happy && host != .mascot ? -5 * abs(sin(time * 5)) : 0
-            let float = host == .ghost || host == .drone ? 2.5 * sin(time * 1.8) - 2 : 0
+            let float = host == .ghost || host == .drone || host == .hermes ? 2.5 * sin(time * 1.8) - 2 : 0
             figure.translateBy(x: 0, y: hop + float)
             let wave = lift * (0.85 + 0.15 * sin(time * 10))
             CharacterArt.draw(host, figure, mood: mood, lift: wave, sway: sin(time * 1.6),

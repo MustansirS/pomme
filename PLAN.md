@@ -169,6 +169,15 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 
 How to add a theme: a name in `Theme.swift`, its colours, lettering and shapes in `Looks.swift`, and its scene, cast and greetings in `ThemePacks.swift`. Anything left out of the cast is borrowed from the storybook. The build fails until a theme has all its required parts.
 
+### Step 6h: Greek Myths, a theme from bought pictures
+- [x] Light Aegean theme: the Parthenon under Mount Olympus as the gate, guarded by Ares. Socrates, Hercules, Aphrodite, Poseidon, Hermes, a cyclops, Hephaestus and Apollo host the sections; Pegasus is the mascot, and Athena's owl sleeps in its place. Zeus is on the app icon
+- [x] Pictures have one face, so moods show in how they stand: they hop and lean when happy, and droop and pale when sad
+- [x] Only the pictures in use are in the project, shrunk. The bought folder stays out of git
+- [ ] Check the seller's licence before the project or app is ever shared with others
+- [ ] Check it on the iPhone, widgets included
+
+To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALOG "file name=name in app=size"`. Those for the widget go in `Mascots.xcassets`, the rest in `Myths.xcassets`.
+
 ### Step 6g: better sentence answers
 - [x] Rules for the other correct forms of a sentence, checked by reading through what they produce
 - [x] About 1,650 sentences given more accepted answers by hand, and mistakes in the originals removed

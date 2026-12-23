@@ -4,14 +4,14 @@ import SwiftUI
 /// The themes to choose from. To add one: a case here, a `Look` in Looks.swift and a `ThemePack` in ThemePacks.swift.
 /// The compiler points out whatever is missing.
 enum ThemeID: String, CaseIterable, Identifiable, Sendable {
-    case medieval, cyberpunk, parchment
+    case medieval, cyberpunk, parchment, olympus
     var id: Self { self }
 }
 
 /// The part of a theme that the app and the widget share: colours, lettering and shapes.
 struct Look: Sendable {
-    enum Corners: Sendable { case scooped, cut, round }
-    enum Frame: Sendable { case vines, circuits }
+    enum Corners: Sendable { case scooped, cut, round, notched }
+    enum Frame: Sendable { case vines, circuits, meander }
 
     let id: ThemeID
     let name, summary: String
