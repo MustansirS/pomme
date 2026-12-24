@@ -105,12 +105,18 @@ struct FinishedView: View {
             return summary.missed.isEmpty ? "You still know all of these."
                 : "\(summary.missed.count == 1 ? "The one" : "The \(summary.missed.count)") you missed will come up in your normal practice again. If it was only a slip, keep the word as known."
         }
-        let later = "What you got right comes back after a day, then less and less often."
-        return switch summary.missed.count {
-        case 0: later
-        case 1: "The one you missed is ready again in ten minutes. " + later
-        default: "The \(summary.missed.count) you missed are ready again in ten minutes. " + later
+        let known = summary.rightIDs.count { model.marks[$0]?.isKnown == true }
+        var parts: [String] = []
+        switch summary.missed.count {
+        case 0: break
+        case 1: parts.append("The one you missed is ready again in ten minutes.")
+        default: parts.append("The \(summary.missed.count) you missed are ready again in ten minutes.")
         }
+        if known > 0 { parts.append("\(known == 1 ? "1 word you got right is" : "\(known) words you got right are") now among the words you know.") }
+        if summary.rightIDs.count > known || parts.isEmpty {
+            parts.append("\(known > 0 ? "Anything else" : "What") you got right comes back after a day, then less and less often.")
+        }
+        return parts.joined(separator: " ")
     }
 
     /// Proud of at least half right, and sympathetic otherwise.

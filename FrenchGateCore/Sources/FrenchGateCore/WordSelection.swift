@@ -45,7 +45,9 @@ public struct LearningProgress: Hashable, Sendable {
 
     public var practised: Int { toRetry + onTheWay + learned }
 
-    public init(records: some Sequence<ReviewRecord> = [ReviewRecord](), now: Date = Date()) {
+    /// - Parameter known: how many more were practised and are now words the user knows. They count as learned and are never due.
+    public init(records: some Sequence<ReviewRecord> = [ReviewRecord](), known: Int = 0, now: Date = Date()) {
+        learned = known
         for record in records {
             if record.isLearned { learned += 1 } else if record.step > 0 { onTheWay += 1 } else { toRetry += 1 }
             if record.due <= now { due += 1 }

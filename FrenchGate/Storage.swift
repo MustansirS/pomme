@@ -60,15 +60,17 @@ final class StoredMark {
     var isKnown: Bool
     var date: Date
     var checkDue: Date
+    /// Added later: marks saved before that were all made by the user, as the default says.
+    var fromPractice = false
 
     init(id: String, _ mark: WordMark) {
         self.id = id
-        (isKnown, date, checkDue) = (mark.isKnown, mark.date, mark.checkDue)
+        (isKnown, date, checkDue, fromPractice) = (mark.isKnown, mark.date, mark.checkDue, mark.fromPractice)
     }
 
     var mark: WordMark {
-        get { WordMark(isKnown: isKnown, date: date, checkDue: checkDue) }
-        set { (isKnown, date, checkDue) = (newValue.isKnown, newValue.date, newValue.checkDue) }
+        get { WordMark(isKnown: isKnown, date: date, checkDue: checkDue, fromPractice: fromPractice) }
+        set { (isKnown, date, checkDue, fromPractice) = (newValue.isKnown, newValue.date, newValue.checkDue, newValue.fromPractice) }
     }
 }
 

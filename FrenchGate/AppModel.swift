@@ -18,6 +18,14 @@ final class AppModel {
         var testedKnownWords = false
         /// `nil` when the session was practice only.
         var unlockedMinutes: Int?
+        /// What was right on the first try.
+        var rightIDs: Set<String> = []
+    }
+
+    /// A word that the last answer added to the known words, or took away from them. The user may undo either.
+    struct WordChange: Equatable {
+        let id: String
+        let becameKnown: Bool
     }
 
     private struct Miss {
@@ -45,8 +53,7 @@ final class AppModel {
     private(set) var marks: [String: WordMark] = [:]
     /// A word opened from the Lock Screen widget.
     var openedWord: Entry?
-    /// The word just missed, if it was marked as known. The miss took that away, but the user may undo it.
-    private(set) var returnedWord: String?
+    private(set) var changedWord: WordChange?
     /// Answers the user has added with "I was right", newest first.
     private(set) var ownAnswers: [StoredOwnAnswer] = []
     private(set) var streak = 0
@@ -108,8 +115,8 @@ final class AppModel {
         takeOverWidgetMarks()
         ownAnswers = (try? context.fetch(FetchDescriptor<StoredOwnAnswer>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
         let records = records()
-        // Words marked as known are counted on their own.
-        progress = LearningProgress(records: records.filter { marks[$0.key]?.isKnown != true }.values, now: now)
+        let practised = records.filter { marks[$0.key]?.isKnown != true }
+        progress = LearningProgress(records: practised.values, known: records.count - practised.count, now: now)
         updateWidget(records: records, now: now)
         shareTheme()
         skills = SkillReport(answers: recentAnswers())
@@ -306,12 +313,13 @@ final class AppModel {
         let isFirstTry = !current.answeredIDs.contains(exercise.id)
         guard let verdict = current.submit(answer, vocabulary: Catalog.words, ownAnswers: ownAnswers(to: exercise), now: now) else { return nil }
         let earlier = storedReview(exercise.id)?.record
-        returnedWord = nil
+        changedWord = nil
         var stored: StoredAnswer?
         if isFirstTry {
             setRecord(ReviewRecord.updated(earlier, correct: verdict.isCorrect, at: now), for: exercise.id)
-            let mark = WordMark.updated(marks[exercise.id], correct: verdict.isCorrect, at: now)
-            if mark == nil, marks[exercise.id] != nil { returnedWord = exercise.id }
+            let mark = WordMark.updated(marks[exercise.id], isWord: Catalog.wordToKnow(exercise.id) != nil, correct: verdict.isCorrect, at: now)
+            let isKnown = mark?.isKnown == true
+            if isKnown != (marks[exercise.id]?.isKnown == true) { changedWord = WordChange(id: exercise.id, becameKnown: isKnown) }
             setMark(mark, for: exercise.id)
             let answer = StoredAnswer(exerciseID: exercise.id, date: now, correct: verdict.isCorrect)
             context.insert(answer)
@@ -406,7 +414,8 @@ final class AppModel {
 
         summary = Summary(
             correct: finished.firstTryCorrect, total: finished.total, missed: finished.missed, section: finished.type.section, testedKnownWords: finished.type.testsKnownWords,
-            unlockedMinutes: earnsTime ? finished.type.unlockMinutes : nil)
+            unlockedMinutes: earnsTime ? finished.type.unlockMinutes : nil,
+            rightIDs: finished.answeredIDs.subtracting(finished.missedIDs))
         discardSession()
         refresh(now: now)
     }

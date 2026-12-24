@@ -196,7 +196,7 @@ private struct ProgressPanel: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            Text("\(ready) Something is learned once you get it right three times, spread over at least four days.")
+            Text("\(ready) Something is learned once you get it right three times, spread over at least four days. A single word is learned as soon as you get it right first time.")
                 .font(Theme.caption)
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)

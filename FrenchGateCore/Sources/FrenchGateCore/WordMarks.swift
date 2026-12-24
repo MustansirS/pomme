@@ -9,16 +9,21 @@ public struct WordMark: Codable, Hashable, Sendable {
     public let date: Date
     /// When a known word may come back as a check question.
     public private(set) var checkDue: Date
+    /// Whether a right answer in practice made the word known, rather than the user saying so.
+    public let fromPractice: Bool
 
-    public init(isKnown: Bool, date: Date, checkDue: Date? = nil) {
+    public init(isKnown: Bool, date: Date, checkDue: Date? = nil, fromPractice: Bool = false) {
         self.isKnown = isKnown
         self.date = date
+        self.fromPractice = fromPractice
         self.checkDue = checkDue ?? date + Self.firstCheck
     }
 
-    /// The mark after the word was asked in a session. A miss removes a "known" mark.
-    public static func updated(_ old: WordMark?, correct: Bool, at now: Date) -> WordMark? {
-        guard var mark = old, mark.isKnown else { return old }
+    /// The mark after an exercise was asked in a session. `correct` means right on the first try: that makes a word known.
+    /// A miss removes a "known" mark.
+    /// - Parameter isWord: whether the exercise asks for a single word. Nothing else can become known.
+    public static func updated(_ old: WordMark?, isWord: Bool, correct: Bool, at now: Date) -> WordMark? {
+        guard var mark = old, mark.isKnown else { return isWord && correct ? WordMark(isKnown: true, date: now, fromPractice: true) : old }
         guard correct else { return nil }
         mark.checkDue = now + laterChecks
         return mark
@@ -31,8 +36,9 @@ public enum WordSorter {
     static let window = 8, most = 6, few = 2
 
     /// The level to show now: the user's own, then harder while they know most words, and back down if they know few.
+    /// Words known from practice don't count: the ones missed there leave no mark, so it would only ever go up.
     public static func level(from start: Level, marks: [String: WordMark]) -> Level {
-        let answers = marks.compactMap { id, mark in Catalog.wordToKnow(id)?.level.map { (level: $0, id: id, mark: mark) } }
+        let answers = marks.filter { !$0.value.fromPractice }.compactMap { id, mark in Catalog.wordToKnow(id)?.level.map { (level: $0, id: id, mark: mark) } }
             .sorted { ($0.mark.date, $0.id) < ($1.mark.date, $1.id) }
         let top = Catalog.levels.last!
         var level = min(start, top), recent: [Bool] = []
