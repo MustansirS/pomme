@@ -191,12 +191,22 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(feedback.label.contains(exercise.accepted[0]), feedback.label)
         sawAlternatives = sawAlternatives || others.exists
         screenshot("73-marked")
-        for _ in 0..<4 where !sawAlternatives {
+        // The last word put first is right, but in another place.
+        var sawMoved = false
+        for _ in 0..<6 where !sawAlternatives || !sawMoved {
             app.buttons["Continue"].tap()
             guard appears(app.staticTexts["prompt"], within: 3) else { break }
-            answerCurrentWord()
-            sawAlternatives = others.exists
+            answerCurrentWord { answer in
+                let words = answer.split(separator: " ")
+                return (["zut", words.last!] + words.dropLast()).joined(separator: " ")
+            }
+            sawAlternatives = sawAlternatives || others.exists
+            if !sawMoved, feedback.label.contains("belong in another place") {
+                sawMoved = true
+                screenshot("75-moved")
+            }
         }
+        XCTAssertTrue(sawMoved, "no word was marked as being in another place")
         XCTAssertTrue(sawAlternatives, "none of the sentences showed another way to say it")
         screenshot("74-alternatives")
     }

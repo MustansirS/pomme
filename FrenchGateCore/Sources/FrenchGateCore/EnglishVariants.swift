@@ -10,7 +10,7 @@ enum EnglishVariants {
         while next < order.count, order.count < 80 {
             let text = order[next]
             next += 1
-            (pointing(text, french) + future(text, french) + people(text) + droppedThat(text) + timeMoves(text)).forEach(add)
+            (pointing(text, french) + future(text, french) + people(text) + droppedThat(text) + moves(text) + duringOrIn(text, french)).forEach(add)
         }
         return order.map { Variant(text: $0, style: .standard) }
     }
@@ -56,27 +56,66 @@ enum EnglishVariants {
         return with == text ? [] : [with]
     }
 
-    private static func timeMoves(_ text: String) -> [String] {
-        guard text.hasSuffix("."), !text.contains(#/\b(and|but|that|who|if|when|because|before|after|since|until|for|by|from)\b/#) else { return [] }
-        let body = String(text.dropLast())
-        for time in ["yesterday", "today", "tomorrow", "tonight", "this morning", "this evening"] {
-            let first = time.capitalized(first: true)
-            if body.hasPrefix(first + " ") || body.hasPrefix(first + ",") {
-                let rest = body.dropFirst(first.count).drop { ", ".contains($0) }
-                return rest.contains(",") ? [] : [rest.prefix(1).uppercased() + rest.dropFirst() + " \(time)."]
-            }
-            if body.hasSuffix(" " + time), !body.contains(",") {
-                let rest = body.dropLast(time.count + 1)
-                guard let start = rest.split(separator: " ").first.map(String.init), being[start] != nil || start.hasPrefix("I'") else { return [] }
-                return ["\(first), \(start.hasPrefix("I") && start != "It" ? String(rest) : rest.prefix(1).lowercased() + rest.dropFirst())."]
-            }
+    // MARK: Phrases of time and place
+
+    private static let whose = "(?:my|your|his|her|our|their)"
+    private static let unit = "(?:minute|hour|day|week|month|year)s?"
+    private static let count = "(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|a few|\\d+)"
+    private static let weekday = "(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
+    private static let season = "(?:spring|summer|autumn|fall|winter)"
+    /// When something happens.
+    private static let moment = "(?:yesterday|today|tomorrow|tonight|right now|at the moment"
+        + "|(?:last|next|this|every) (?:morning|afternoon|evening|night|week|weekend|month|year|\(season)|\(weekday))"
+        + "|at (?:night|noon|midnight)|(?:in|during) the (?:morning|afternoon|evening|night|day|\(season))"
+        + "|(?:in|during) \(whose) (?:free|spare) time|in \(count) \(unit)|\(count) \(unit) ago|on \(weekday)s?)"
+    /// Any other phrase that a comma sets apart: "After the storm, …"
+    private static let setting = "(?:in|on|at|during|after|before|with|without|because of|despite) (?:an?|the|this|that|these|those|\(whose)) [^,]{1,40}"
+    private static let subject = "(?:(?:I|you|he|she|it|we|they|there)(?:'\\w+)?|the|this|that|these|those|\(whose)) "
+
+    private static let opening = pattern("^(?:(\(moment)),? |(\(setting)), )(\(subject)[^,]+)\\.$")
+    private static let closing = pattern("^(\(subject)[^,]+) (\(moment))\\.$")
+    private static let joining = pattern("\\b(?:and|but|that|who|if|when|because|before|after|since|until|for|by|from|than)\\b")
+    /// Words that need what follows: "I remember last night", "It is tomorrow".
+    private static let unfinished = pattern("(?:\\b(?:am|is|are|was|were|be|been|remember|like|love|hate|prefer|enjoy|enjoyed|spend|spent|about|of|think|thought|suppose|only|not)|'s|'m|'re)$")
+    private static let denial = pattern("\\bnot\\b|n't\\b")
+
+    /// "In my free time, I write poetry" and "I write poetry in my free time". Only the simplest sentences: in others a phrase may belong to one half.
+    private static func moves(_ text: String) -> [String] {
+        if let parts = groups(opening, text) {
+            let phrase = parts[1].isEmpty ? parts[2] : parts[1], rest = parts[3]
+            if groups(joining, rest) == nil { return ["\(rest.capitalized(first: true)) \(phrase.prefix(1).lowercased() + phrase.dropFirst())."] }
         }
-        return []
+        guard let parts = groups(closing, text), groups(joining, text) == nil, groups(unfinished, parts[1]) == nil else { return [] }
+        let rest = parts[1], phrase = parts[2]
+        // "I don't work every day" is not "Every day, I don't work".
+        if phrase.hasPrefix("every"), groups(denial, rest) != nil { return [] }
+        let startsWithI = rest.hasPrefix("I ") || rest.hasPrefix("I'")
+        return ["\(phrase.capitalized(first: true)), \(startsWithI ? rest : rest.prefix(1).lowercased() + rest.dropFirst())."]
+    }
+
+    private static let inOrDuring = pattern("\\b(in|during) (?=(?:\(whose) (?:free|spare) time|the (?:morning|afternoon|evening|night|day|\(season)))(?:[.,?!]| and ))")
+    private static let lasting = pattern("\\b(?:pendant|durant) (?!que\\b|qu')")
+
+    /// "Pendant mon temps libre" can be "during" or "in my free time". For a length of time it is neither: "for an hour".
+    private static func duringOrIn(_ text: String, _ french: String) -> [String] {
+        guard groups(lasting, french) != nil, let match = inOrDuring.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let range = Range(match.range(at: 1), in: text) else { return [] }
+        let isIn = text[range].lowercased() == "in", isFirst = text[range].first!.isUppercase
+        return [text.replacingCharacters(in: range, with: (isIn ? "during" : "in").capitalized(first: isFirst))]
+    }
+
+    private static func pattern(_ text: String) -> NSRegularExpression { try! NSRegularExpression(pattern: text, options: .caseInsensitive) }
+
+    /// What a pattern found, whole and in parts, or `nil` if it isn't there.
+    private static func groups(_ pattern: NSRegularExpression, _ text: String) -> [String]? {
+        pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)).map { match in
+            (0..<match.numberOfRanges).map { Range(match.range(at: $0), in: text).map { String(text[$0]) } ?? "" }
+        }
     }
 }
 
 private extension String {
-    func capitalized(first: Bool) -> String { prefix(1).uppercased() + dropFirst() }
+    func capitalized(first: Bool) -> String { first ? prefix(1).uppercased() + dropFirst() : self }
     func replacingCharacters(in range: Range<String.Index>, with text: String) -> String {
         var copy = self
         copy.replaceSubrange(range, with: text)
