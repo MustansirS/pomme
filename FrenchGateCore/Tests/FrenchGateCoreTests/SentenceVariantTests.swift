@@ -152,6 +152,43 @@ final class SentenceVariantTests: XCTestCase {
         XCTAssertTrue(all("Someone called.", "Quelqu'un a appelé.").contains("Somebody called."))
     }
 
+    func testEnglishPhrasesMove() {
+        func all(_ english: String, _ french: String = "") -> Set<String> { Set(EnglishVariants.all([english], french: french).map(\.text)) }
+        XCTAssertEqual(all("In my free time, I write poetry.", "J'écris de la poésie pendant mon temps libre."), [
+            "In my free time, I write poetry.", "I write poetry in my free time.", "During my free time, I write poetry.", "I write poetry during my free time."])
+        XCTAssertTrue(all("After the storm, the sea was calm.").contains("The sea was calm after the storm."))
+        XCTAssertTrue(all("My cousin is having a baby next month.").contains("Next month, my cousin is having a baby."))
+        XCTAssertTrue(all("In a month, I'll be on vacation.").contains("I'll be on vacation in a month."))
+        for alone in ["I don't work every day.", "I remember last night.", "It's tomorrow.", "I slept better than I did last night.", "Tomorrow is Monday.", "He left yesterday because he was ill.", "What are you doing tonight?", "In the class, it was noisy, but fun."] {
+            XCTAssertEqual(all(alone), [alone])
+        }
+        XCTAssertEqual(all("We talked for thirty minutes.", "Nous avons parlé pendant trente minutes."), ["We talked for thirty minutes."])
+        XCTAssertEqual(all("I sleep in the morning.", "Je dors le matin."), ["I sleep in the morning.", "In the morning, I sleep."])
+    }
+
+    func testPoetryInMyFreeTime() throws {
+        let exercise = try XCTUnwrap(SentenceContent.entries.first { $0.id == "sentence/t6309482" }).exercise(toFrench: false)
+        for strictness in CheckingRules.Strictness.allCases {
+            for answer in ["I write poetry during my free time.", "I write poetry in my free time", "during my free time I write poetry"] {
+                XCTAssertTrue(submit(answer, to: exercise, strictness).isCorrect, "\(strictness): \(answer)")
+            }
+            for answer in ["Poetry writes I in my free time.", "I write poetry in your free time.", "I read poetry in my free time.", "I write poetry for my free time."] {
+                XCTAssertFalse(submit(answer, to: exercise, strictness).isCorrect, "\(strictness): \(answer)")
+            }
+        }
+        let dog = Entry(id: "sentence/x", section: .sentences, topic: "", level: .a1, content: .translation(
+            french: ["Le chien mord l'homme."], english: ["The dog bites the man."], isSentence: true)).exercise(toFrench: false)
+        XCTAssertFalse(submit("The man bites the dog.", to: dog, .relaxed).isCorrect)
+    }
+
+    func testMovedWordsAreNotMistakes() {
+        let diff = AnswerDiff.compare(typed: "I write poems during my free time", with: "In my free time, I write poetry.", language: .english)
+        XCTAssertEqual(diff.typed.filter(\.isDifferent).map(\.text), ["poems ", "during "])
+        XCTAssertEqual(diff.typed.filter { $0.mark == .moved }.map(\.text), ["I ", "write "])
+        XCTAssertEqual(diff.answer.filter { $0.mark == .moved }.map(\.text), ["I ", "write "])
+        XCTAssertEqual(diff.answer.filter(\.isDifferent).map(\.text), ["In ", "poetry."])
+    }
+
     func testPrintAudit() throws {
         guard let path = ProcessInfo.processInfo.environment["AUDIT"] else { throw XCTSkip("only on request") }
         var lines: [String] = []

@@ -113,7 +113,7 @@ struct SessionView: View {
                             .panel(edge: fieldEdge)
                     }
                     if let answered {
-                        FeedbackView(verdict: answered.verdict, exercise: answered.exercise, pieces: answered.comparison?.answer, isOwnAnswer: answered.isOwnAnswer,
+                        FeedbackView(verdict: answered.verdict, exercise: answered.exercise, comparison: answered.comparison, isOwnAnswer: answered.isOwnAnswer,
                                      slang: answered.exercise.slang(in: answered.matched))
                             .overlay(alignment: .leading) {
                                 if answered.verdict.isCorrect { StarBurst(host: answered.host).frame(width: 190, height: 130).offset(x: -65) }
@@ -282,11 +282,12 @@ struct SessionView: View {
 }
 
 private extension [AnswerDiff.Piece] {
-    /// The sentence with its differing words picked out.
+    /// The sentence with its differing words picked out. Words that are only in another place get a softer colour.
     func marked(in color: Color, strikesOut: Bool = false) -> AttributedString {
         reduce(into: AttributedString()) { result, piece in
             let word = piece.text.trimmingCharacters(in: .whitespaces)
             var part = AttributedString(word)
+            if piece.mark == .moved { part.foregroundColor = Theme.accent }
             if piece.isDifferent {
                 part.foregroundColor = color
                 if strikesOut { part.strikethroughStyle = .single } else { part.underlineStyle = .single }
@@ -447,7 +448,7 @@ private struct FeedbackView: View {
     let verdict: Verdict
     let exercise: Exercise
     /// The right answer with the words that differ from the user's marked.
-    let pieces: [AnswerDiff.Piece]?
+    let comparison: (typed: [AnswerDiff.Piece], answer: [AnswerDiff.Piece])?
     let isOwnAnswer: Bool
     /// Slang in the French sentence just practised.
     let slang: [String]
@@ -475,6 +476,10 @@ private struct FeedbackView: View {
             case let .wrong(closest, mistake):
                 Label("Not quite", systemImage: "xmark.circle.fill").font(Theme.heading).foregroundStyle(Theme.bad)
                 answer(mistake == .different && !exercise.isSentence ? exercise.answer : closest)
+                if let comparison, comparison.answer.contains(where: { $0.mark == .moved }) {
+                    Text((comparison.typed + comparison.answer).contains(where: \.isDifferent) ? "Words in this colour are right, but belong in another place." : "The right words, but in another order.")
+                        .foregroundStyle(Theme.accent)
+                }
                 if let explanation = mistake.explanation(isSentence: exercise.isSentence) { Text(explanation).foregroundStyle(Theme.muted) }
             }
             if !slang.isEmpty {
@@ -493,7 +498,7 @@ private struct FeedbackView: View {
     }
 
     private func answer(_ text: String) -> some View {
-        Text(pieces?.marked(in: Theme.good) ?? AttributedString(text)).font(Theme.title)
+        Text(comparison?.answer.marked(in: Theme.good) ?? AttributedString(text)).font(Theme.title)
     }
 }
 

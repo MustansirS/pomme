@@ -205,6 +205,8 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] Relaxed, Normal and Strict in the session editor
 - [x] Every tense shown after a conjugation
 - [x] Slang words marked as slang, in the answers and in the other ways to say it (list in `Slang.swift`)
+- [x] English answers: phrases of time and place may stand first or last, "during" and "in" are both right for *pendant* where both are natural, and 420 more answers from Tatoeba, read through one by one
+- [x] In a correction, right words in another place get a softer colour. Only wrong words are crossed out
 - [ ] Check all of this on the iPhone
 
 To correct a sentence or add answers, edit `more_answers.tsv`; the first lines explain the format.
