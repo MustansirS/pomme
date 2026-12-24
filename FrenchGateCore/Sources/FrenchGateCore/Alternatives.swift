@@ -76,10 +76,14 @@ extension Exercise {
         return words.contains { ["vous", "votre", "vos"].contains($0) || $0.hasSuffix("ez") && !["chez", "assez", "nez"].contains($0) } ? "vous" : nil
     }
 
-    /// The same for wordings too alike to list both: "fatigué" and "fatiguée", "ça" and "cela".
+    /// The same for wordings too alike to list both: "fatigué" and "fatiguée", "ça" and "cela", "he has" and "he's".
     private static func group(_ text: String, _ language: Language) -> String {
-        Phrase.words(of: text, language: language).map { word in
-            guard language == .french else { return word }
+        guard language == .french else {
+            // "He's left" is read as "he is left", so "he has left" is treated the same.
+            return Phrase.words(of: text, language: language).joined(separator: " ")
+                .replacingOccurrences(of: #"\b(it|he|she|that|there|what|where|who) has\b"#, with: "$1 is", options: .regularExpression)
+        }
+        return Phrase.words(of: text, language: language).map { word in
             if ["ça", "cela", "ceci"].contains(word) { return "ca" }
             var plain = AnswerChecker.fold(word)
             while plain.count > 3, let last = plain.last, "esx".contains(last) { plain.removeLast() }

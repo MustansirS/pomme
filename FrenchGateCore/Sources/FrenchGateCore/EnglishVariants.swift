@@ -10,7 +10,8 @@ enum EnglishVariants {
         while next < order.count, order.count < 80 {
             let text = order[next]
             next += 1
-            (pointing(text, french) + future(text, french) + people(text) + droppedThat(text) + moves(text) + duringOrIn(text, french)).forEach(add)
+            (pointing(text, french) + future(text, french) + people(text) + droppedThat(text) + moves(text) + duringOrIn(text, french)
+                + EnglishPairs.all(text, french: french)).forEach(add)
         }
         return order.map { Variant(text: $0, style: .standard) }
     }
@@ -104,17 +105,11 @@ enum EnglishVariants {
         return [text.replacingCharacters(in: range, with: (isIn ? "during" : "in").capitalized(first: isFirst))]
     }
 
-    private static func pattern(_ text: String) -> NSRegularExpression { try! NSRegularExpression(pattern: text, options: .caseInsensitive) }
-
-    /// What a pattern found, whole and in parts, or `nil` if it isn't there.
-    private static func groups(_ pattern: NSRegularExpression, _ text: String) -> [String]? {
-        pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)).map { match in
-            (0..<match.numberOfRanges).map { Range(match.range(at: $0), in: text).map { String(text[$0]) } ?? "" }
-        }
-    }
+    private static func pattern(_ text: String) -> NSRegularExpression { EnglishPairs.pattern(text) }
+    private static func groups(_ pattern: NSRegularExpression, _ text: String) -> [String]? { EnglishPairs.groups(pattern, text) }
 }
 
-private extension String {
+extension String {
     func capitalized(first: Bool) -> String { first ? prefix(1).uppercased() + dropFirst() : self }
     func replacingCharacters(in range: Range<String.Index>, with text: String) -> String {
         var copy = self
