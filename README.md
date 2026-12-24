@@ -46,11 +46,11 @@ Each section comes with ready-made sessions, and you can change, delete or add y
 - **Conjugation tables** appear after a verb answer, so you see the form among the others.
 - **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
 - **Widgets** for the Lock Screen and Home Screen show a new word every ten minutes.
-- **Four themes**, each with its own scene, characters, lettering and app icon: Medieval, Cyberpunk, Parchment and Greek Myths.
+- **Five themes**, each with its own scene, characters, lettering and app icon: Medieval, Cyberpunk, Parchment, Greek Myths and Eclipse.
 
-| Medieval | Cyberpunk | Parchment | Greek Myths |
-|:-:|:-:|:-:|:-:|
-| <img src="docs/medieval.jpg" width="200" alt="The Medieval theme"> | <img src="docs/cyberpunk.jpg" width="200" alt="The Cyberpunk theme"> | <img src="docs/parchment.jpg" width="200" alt="The Parchment theme"> | <img src="docs/greek-myths.jpg" width="200" alt="The Greek Myths theme"> |
+| Medieval | Cyberpunk | Parchment | Greek Myths | Eclipse |
+|:-:|:-:|:-:|:-:|:-:|
+| <img src="docs/medieval.jpg" width="160" alt="The Medieval theme"> | <img src="docs/cyberpunk.jpg" width="160" alt="The Cyberpunk theme"> | <img src="docs/parchment.jpg" width="160" alt="The Parchment theme"> | <img src="docs/greek-myths.jpg" width="160" alt="The Greek Myths theme"> | <img src="docs/eclipse.jpg" width="160" alt="The Eclipse theme"> |
 
 ## Install it
 

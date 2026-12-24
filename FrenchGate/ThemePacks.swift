@@ -4,7 +4,7 @@ import SwiftUI
 /// The part of a theme that only the app needs: its home scene, its cast and what they say.
 struct ThemePack {
     enum Scene {
-        case castle(CastleColors), city, temple
+        case castle(CastleColors), city, temple, monolith
     }
 
     struct Host {
@@ -46,6 +46,7 @@ struct ThemePack {
         case .cyberpunk: cyberpunk
         case .parchment: parchment
         case .olympus: olympus
+        case .eclipse: eclipse
         }
     }
 
@@ -92,6 +93,18 @@ struct ThemePack {
         .sentences: Host(.apollo, "Chaque phrase est une chanson.", "Every sentence is a song."),
         .mixed: Host(.mascot, "Un peu de tout, au galop !", "A bit of everything, at a gallop!"),
     ], goodAndEvil: (.perseus, .medusa))
+
+    private static let eclipse = ThemePack(scene: .monolith, guardian: .sentinel, castColors: .storybook, icon: "AppIcon-Eclipse", hosts: [
+        .vocabulary: Host(.archivist, "Chaque mot devient une étoile.", "Every word becomes a star."),
+        .verbs: Host(.sentinel, "Avance. La pierre se souvient.", "Move forward. Stone remembers."),
+        .nouns: Host(.sovereign, "Le soleil, la lune. Choisis.", "The sun, the moon. Choose."),
+        .prepositions: Host(.drifter, "Dans l'eau, sous l'eau, sans fin.", "In the water, under the water, without end."),
+        .adverbs: Host(.runner, "Je ne m'arrête jamais.", "I never stop."),
+        .cognates: Host(.mimic, "Un visage dit vrai. L'autre ment.", "One face tells the truth. The other lies."),
+        .grammar: Host(.architect, "Tout a une structure.", "Everything has a structure."),
+        .sentences: Host(.voice, "Écoute. Je ne suis que du son.", "Listen. I am nothing but sound."),
+        .mixed: Host(.mascot, "De tous les mondes à la fois.", "From every world at once."),
+    ], goodAndEvil: (.mimicTrue, .mimicFalse))
 }
 
 private func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color { Color(red: red, green: green, blue: blue) }

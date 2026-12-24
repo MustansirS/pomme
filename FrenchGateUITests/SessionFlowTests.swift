@@ -389,7 +389,11 @@ final class SessionFlowTests: XCTestCase {
         app.launch()
         XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
         app.buttons["Settings"].tap()
-        XCTAssertTrue(appears(app.descendants(matching: .any)["Tatoeba"].firstMatch))
+        XCTAssertTrue(appears(app.buttons["themes"]))
+        let credit = app.descendants(matching: .any)["Tatoeba"].firstMatch
+        // The end of the list is only there once it is scrolled to on a small iPhone.
+        for _ in 0..<3 where !credit.exists { app.swipeUp() }
+        XCTAssertTrue(appears(credit))
         screenshot("93-credit")
     }
 
@@ -479,7 +483,7 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(appears(app.buttons["theme-medieval"]))
         XCTAssertTrue(app.buttons["theme-medieval"].isSelected)
         // Ends on Cyberpunk, so that the restart has something to remember.
-        for id in ["medieval", "parchment", "olympus", "cyberpunk"] {
+        for id in ["medieval", "parchment", "olympus", "eclipse", "cyberpunk"] {
             app.buttons["theme-\(id)"].tap()
             XCTAssertTrue(app.buttons["theme-\(id)"].isSelected)
             // The tap's own highlight fades first.

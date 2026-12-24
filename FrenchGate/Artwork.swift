@@ -263,6 +263,7 @@ struct CornerFrame: View {
         case .vines: AnyShape(VineCorner())
         case .circuits: AnyShape(CircuitCorner())
         case .meander: AnyShape(MeanderCorner())
+        case .orbits: AnyShape(OrbitCorner())
         }
     }
 
@@ -312,6 +313,28 @@ struct MeanderCorner: Shape {
                 line([(84, 13), (98, 13)])
             }
             p.addRect(CGRect(x: rect.minX + 13 * s, y: rect.minY + 13 * s, width: 15 * s, height: 15 * s))
+        }
+    }
+}
+
+/// The orbits of three planets round one corner, drawn for the top left.
+struct OrbitCorner: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 100
+        return Path { p in
+            func at(_ r: Double, _ degrees: Double) -> CGPoint {
+                CGPoint(x: rect.minX + (4 + r * cos(degrees * .pi / 180)) * s, y: rect.minY + (4 + r * sin(degrees * .pi / 180)) * s)
+            }
+            for (r, planet, size) in [(30.0, 62.0, 2.6), (52, 24, 4), (80, 48, 3)] {
+                // Each orbit is open where its planet is.
+                let gap = (size + 3) / r * 180 / .pi
+                for (from, to) in [(4.0, planet - gap), (planet + gap, 86.0)] {
+                    p.move(to: at(r, from))
+                    p.addArc(center: at(0, 0), radius: r * s, startAngle: .degrees(from), endAngle: .degrees(to), clockwise: false)
+                }
+                let spot = at(r, planet)
+                p.addEllipse(in: CGRect(x: spot.x - size * s, y: spot.y - size * s, width: 2 * size * s, height: 2 * size * s))
+            }
         }
     }
 }
@@ -381,6 +404,7 @@ struct SceneView: View {
         case let .castle(colors): CastleView(openness: openness, colors: colors)
         case .city: CityView(openness: openness)
         case .temple: TempleView(openness: openness)
+        case .monolith: MonolithView(openness: openness)
         }
     }
 }
@@ -390,7 +414,12 @@ struct AppIconArt: View {
     var body: some View {
         ZStack {
             LinearGradient(colors: [Theme.background, Theme.backgroundEnd], startPoint: .top, endPoint: .bottom)
-            SceneView(openness: 1).padding(.top, 70)
+            if case .monolith = ThemePack.current.scene {
+                // The gate is about to open.
+                SceneView(openness: 0.22)
+            } else {
+                SceneView(openness: 1).padding(.top, 70)
+            }
             if case .city = ThemePack.current.scene {
                 Canvas { context, size in
                     context.scaleBy(x: size.width / 100, y: size.height / 100)

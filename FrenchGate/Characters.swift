@@ -7,10 +7,24 @@ enum CastMember: CaseIterable {
     /// The android with one side of its face lit up.
     case androidHuman, androidMachine
     case socrates, hercules, aphrodite, poseidon, hermes, perseus, medusa, hephaestus, apollo, ares
+    case archivist, sentinel, sovereign, drifter, runner, mimic, architect, voice
+    /// The mimic with one half of its mask lit up.
+    case mimicTrue, mimicFalse
     /// The theme's own creature.
     case mascot
 
     enum Mood { case calm, happy, sad }
+
+    /// Aliens react with their light, and stay on the ground.
+    var isAlien: Bool {
+        switch self {
+        case .archivist, .sentinel, .sovereign, .drifter, .runner, .mimic, .mimicTrue, .mimicFalse, .architect, .voice: true
+        default: false
+        }
+    }
+
+    /// Those with nothing to stand on.
+    var floats: Bool { [.ghost, .drone, .hermes, .drifter, .architect].contains(self) }
 
     /// Its name in Myths.xcassets, for those who are pictures rather than drawings.
     var picture: String? {
@@ -47,6 +61,22 @@ enum CharacterArt {
     static func draw(_ character: CastMember, _ context: GraphicsContext, mood: CastMember.Mood = .calm,
                      lift: Double = 0, sway: Double = 0, blink: Bool = false) {
         if let picture = character.picture { return drawPicture(picture, context, mood: mood, lift: lift, sway: sway) }
+        if character.isAlien {
+            let state = AlienArt.state(context, mood: mood, lift: lift, sway: sway, blink: blink)
+            switch character {
+            case .archivist: AlienArt.archivist(state)
+            case .sentinel: AlienArt.sentinel(state)
+            case .sovereign: AlienArt.sovereign(state)
+            case .drifter: AlienArt.drifter(state)
+            case .runner: AlienArt.runner(state)
+            case .mimicTrue: AlienArt.mimic(state, shown: .ice)
+            case .mimicFalse: AlienArt.mimic(state, shown: .blood)
+            case .architect: AlienArt.architect(state)
+            case .voice: AlienArt.voice(state)
+            default: AlienArt.mimic(state)
+            }
+            return
+        }
         let pen = Pen(c: context, mood: mood, lift: lift, sway: sway, blink: blink)
         switch character {
         case .wizard: wizard(pen)
@@ -69,6 +99,7 @@ enum CharacterArt {
         case .engineer: engineer(pen)
         case .dj: dj(pen)
         case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares: break
+        case .archivist, .sentinel, .sovereign, .drifter, .runner, .mimic, .mimicTrue, .mimicFalse, .architect, .voice: break
         case .mascot:
             Theme.look.mascot.drawSitting(context, wake: mood == .sad ? 0 : 1, show: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)
         }
@@ -586,7 +617,7 @@ enum CharacterArt {
     }
 
     /// Reads the drawing commands M, L, H, V, C, Q and Z, plus lowercase h and v.
-    fileprivate static func path(_ text: String) -> Path {
+    static func path(_ text: String) -> Path {
         var tokens: [Substring] = []
         var rest = text[...]
         while let first = rest.first {
