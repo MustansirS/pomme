@@ -1,10 +1,10 @@
 import Foundation
 
-/// Pairs of English forms that translate the same French one: "I finished" and "I've finished", "I eat" and "I'm eating", "must" and "have to".
+/// Pairs of English forms that translate the same French one: "I finished" and "I've finished", "I eat" and "I'm eating", "must" and "have to", "his" and "her".
 /// Only simple sentences are changed, and only when the French allows both.
 enum EnglishPairs {
     static func all(_ text: String, french: String) -> [String] {
-        hasDone(text, french) + did(text, french) + isDoing(text, french) + does(text, french) + mustOrHaveTo(text, french) + shortened(text)
+        hasDone(text, french) + did(text, french) + isDoing(text, french) + does(text, french) + mustOrHaveTo(text, french) + shortened(text) + hisOrHer(text, french)
     }
 
     // MARK: Verbs
@@ -181,6 +181,44 @@ enum EnglishPairs {
         if let p = groups(mustAsking, text) { return [text.replacingFirst(p[0], with: "\(p[1])\(isPlural(p[2]) ? "do" : "does") \(p[2]) have to ").startingLike(text)] }
         if let p = groups(haveToAsking, text) { return [text.replacingFirst(p[0], with: "\(p[1])must \(p[2]) ").startingLike(text)] }
         return []
+    }
+
+    // MARK: "His" and "her"
+
+    /// "Son", "sa" and "ses" don't tell whose, but not "le son", the sound.
+    private static let owned = pattern("(?<!\\p{L})(?<!(?:le|du|un) )(?:son|sa|ses) \\p{L}")
+    /// "Lui" before a verb is "him" or "her", and so is "l'" before an infinitive. After "avec" or "que", "lui" is only "him".
+    private static let toSomeone = pattern("-lui(?!\\p{L})|(?<!\\p{L})(?:je|tu|il|elle|on|nous|vous|ils|elles|ne|le|la|les|qui|pouvait|peut|vais|va) lui \\p{L}|(?<!\\p{L})l'\\p{L}+(?:er|ir|re)(?!\\p{L})|à son égard")
+    private static let aMan = pattern("(?<!\\p{L})il(?!\\p{L})(?! (?:faut|y a)(?!\\p{L}))"), aWoman = pattern("(?<!\\p{L})elle(?!\\p{L})")
+    private static let gendered = pattern("\\b(?:his|him|her)\\b")
+    private static let ownsNothing = pattern("^(?:$|[.,?!;]| (?:to|for|a|an|the|that|this|some|any|my|your|his|her|our|their|how|why|what|when|where|if|yes|no|up|down|back|in|on|at|as|with|out|about|not|(?!morning|evening)\\p{L}+ing)\\b)")
+    private static let otherPerson = pattern("\\b(?:he|she|himself|herself|hers)\\b|\\bof his\\b")
+
+    /// "Je lui ai donné mon adresse" is "I gave him" or "I gave her my address".
+    private static func hisOrHer(_ text: String, _ french: String) -> [String] {
+        let owns = has(owned, french), receives = has(toSomeone, french)
+        guard owns || receives else { return [] }
+        let words = gendered.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text) }
+        guard let first = words.first else { return [] }
+        let isWoman = text[first].lowercased() == "her"
+        guard words.allSatisfy({ (text[$0].lowercased() == "her") == isWoman }) else { return [] }
+        let man = has(aMan, french), woman = has(aWoman, french)
+        if receives {
+            // In "tell him he's right" the other words would have to change too.
+            if !man, !woman, has(otherPerson, text) { return [] }
+        } else if isWoman ? woman : man {
+            // "Il a pris son sac" is most likely about his own.
+            return []
+        }
+        var result = "", end = text.startIndex
+        for word in words {
+            let isObject = isWoman ? has(ownsNothing, String(text[word.upperBound...])) : text[word].lowercased() == "him"
+            if isObject, !receives { return [] }
+            let other = isWoman ? (isObject ? "him" : "his") : "her"
+            result += text[end..<word.lowerBound] + other.capitalized(first: text[word].first!.isUppercase)
+            end = word.upperBound
+        }
+        return [result + text[end...]]
     }
 
     // MARK: Patterns

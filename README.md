@@ -42,7 +42,7 @@ Each section comes with ready-made sessions, and you can change, delete or add y
 ### The rest
 
 - **Your skills** shows what is weak and what is strong, with a session made from your weak spots.
-- **Sort words** lets you swipe away words you already know. They come back only as an occasional check.
+- **Sort words** lets you swipe away words you already know. They come back only as an occasional check, or when you test yourself on them.
 - **Conjugation tables** appear after a verb answer, so you see the form among the others.
 - **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
 - **Widgets** for the Lock Screen and Home Screen show a new word every ten minutes.

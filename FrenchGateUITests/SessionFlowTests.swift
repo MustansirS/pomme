@@ -468,6 +468,62 @@ final class SessionFlowTests: XCTestCase {
         screenshot("sort-4-home")
     }
 
+    func testKnownWordsTest() {
+        app.launchArguments += ["-level", "1"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        scroll(to: app.buttons["sort"])
+        app.buttons["sort"].tap()
+        XCTAssertTrue(appears(app.staticTexts["word"]))
+        for count in 1...12 {
+            app.buttons["I know it"].tap()
+            XCTAssertTrue(appears(app.staticTexts["This time: \(count) known, 0 to learn"]))
+        }
+        app.buttons["known-words"].tap()
+        let start = app.buttons["start-test"]
+        XCTAssertTrue(appears(start))
+        XCTAssertEqual(start.label, "Test me on 10 words")
+        screenshot("test-1-choose")
+        // Choosing a kind narrows down the test and the list.
+        let kind = ["nouns", "verbs", "adjectives", "other"].map { app.buttons["kind-\($0)"] }.first { !$0.label.hasSuffix(" 0") }!
+        kind.tap()
+        XCTAssertTrue(kind.isSelected)
+        let size = min(10, Int(kind.label.split(separator: " ").last!)!)
+        XCTAssertEqual(start.label, "Test me on \(size) \(size == 1 ? "word" : "words")")
+        screenshot("test-2-kind")
+        app.buttons["All 12"].tap()
+        start.tap()
+
+        // Two misses: the first is undone at once, the second at the end.
+        answerCurrentWord(wrongly: true)
+        XCTAssertTrue(app.staticTexts["returned"].label.contains("back in your practice"))
+        screenshot("test-3-miss")
+        app.buttons["keep-known"].tap()
+        XCTAssertTrue(appears(app.staticTexts["It stays marked as known."]))
+        app.buttons["Continue"].tap()
+        for _ in 0..<2 {
+            answerCurrentWord(wrongly: true)
+            app.buttons["Continue"].tap()
+        }
+        for _ in 3..<10 {
+            answerCurrentWord()
+            app.buttons["Continue"].tap()
+        }
+        XCTAssertTrue(appears(app.staticTexts["7 of 10"]))
+        XCTAssertTrue(app.staticTexts["Words you missed"].exists)
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == 'Kept as known'")).count, 1)
+        screenshot("test-4-finished")
+        let keep = app.buttons["keep-known"].firstMatch
+        scroll(to: keep)
+        keep.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Kept as known'")).element(boundBy: 1).waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+
+        // One of the twelve is gone.
+        scroll(to: app.buttons["sort"])
+        XCTAssertTrue(app.buttons["sort"].label.contains("11 marked as known"), app.buttons["sort"].label)
+    }
+
     func testWordOpensFromTheWidget() {
         app.launch()
         XCTAssertTrue(appears(app.buttons["Level A1"], within: 10))

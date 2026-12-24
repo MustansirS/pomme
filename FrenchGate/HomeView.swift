@@ -62,19 +62,8 @@ private struct LevelPicker: View {
     var body: some View {
         HStack(spacing: 8) {
             ForEach(Catalog.levels) { level in
-                let isChosen = level == model.level
-                Button { model.level = level } label: {
-                    Text(level.name)
-                        .font(Theme.heading)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .foregroundStyle(isChosen ? Theme.onAction : Theme.text)
-                        .background(isChosen ? Theme.accent : Theme.panel, in: PlateCorners(size: 7))
-                        .overlay { PlateCorners(size: 7).strokeBorder(Theme.line.opacity(isChosen ? 0 : 0.55), lineWidth: 1.5) }
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Level \(level.name)")
-                .accessibilityAddTraits(isChosen ? .isSelected : [])
+                ChoiceButton(text: level.name, isChosen: level == model.level) { model.level = level }
+                    .accessibilityLabel("Level \(level.name)")
             }
         }
     }

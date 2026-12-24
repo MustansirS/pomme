@@ -48,7 +48,7 @@ struct WordSortView: View {
                 }
             }
             NavigationLink { KnownWordsView() } label: {
-                LinkRow(title: "Words you know", details: "\(model.knownWords.count) marked as known")
+                LinkRow(title: "Words you know", details: model.knownWords.isEmpty ? "None marked yet" : "\(model.knownWords.count) marked as known. Test yourself")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("known-words")
@@ -172,18 +172,27 @@ private struct WordFace: View {
 /// Every word marked as known, newest first.
 struct KnownWordsView: View {
     @Environment(AppModel.self) private var model
+    /// Empty means every kind.
+    @State private var kinds: Set<WordKind> = []
+    @State private var count = 10
+    @State private var direction = SessionType.Direction.englishToFrench
 
     var body: some View {
-        let words = model.knownWords
+        let all = model.knownWords
+        let words = kinds.isEmpty ? all : all.filter { kinds.contains($0.wordKind) }
         ScrollView {
             LazyVStack(spacing: 10) {
                 Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
-                Text(words.isEmpty
+                Text(all.isEmpty
                     ? "Words you mark as known are listed here."
                     : "These stay out of the widget and your sessions. Now and then one comes back as a check, and if you miss it, it returns to normal practice. Verbs you know are still conjugated.")
                     .font(Theme.caption).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 8)
+                if !all.isEmpty {
+                    test(all, chosen: words.count)
+                    SectionLabel(words.count == 1 ? "1 word" : "\(words.count) words").padding(.top, 8)
+                }
                 ForEach(words) { word in
                     let french = word.answers(in: .french)[0]
                     HStack {
@@ -207,6 +216,39 @@ struct KnownWordsView: View {
         }
         .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Choosing a kind narrows down both the test and the list below it.
+    private func test(_ all: [Entry], chosen: Int) -> some View {
+        let sizes = Dictionary(grouping: all, by: \.wordKind).mapValues(\.count)
+        let type = KnownWordTest.type(kinds: kinds, count: count, direction: direction)
+        return VStack(spacing: 12) {
+            SectionLabel("Test yourself")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
+                ChoiceButton(text: "All \(all.count)", isChosen: kinds.isEmpty) { kinds = [] }
+                ForEach(WordKind.allCases) { kind in
+                    ChoiceButton(text: "\(kind.name) \(sizes[kind] ?? 0)", isChosen: kinds.contains(kind)) { kinds.formSymmetricDifference([kind]) }
+                        .accessibilityIdentifier("kind-\(kind.rawValue)")
+                }
+            }
+            HStack {
+                Picker("Questions", selection: $count) { ForEach([10, 20, 50], id: \.self) { Text("Up to \($0) words").tag($0) } }
+                Spacer(minLength: 0)
+                Picker("Translate", selection: $direction) {
+                    Text("Into French").tag(SessionType.Direction.englishToFrench)
+                    Text("Into English").tag(SessionType.Direction.frenchToEnglish)
+                    Text("Both ways").tag(SessionType.Direction.mixed)
+                }
+            }
+            .tint(Theme.action)
+            Text("A word you miss is no longer marked as known, unless you choose to keep it.")
+                .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            Button(model.canResume(type) ? "Resume the test" : chosen == 0 ? "No words of this kind" : "Test me on \(min(count, chosen)) \(min(count, chosen) == 1 ? "word" : "words")") { model.startSession(type) }
+                .buttonStyle(GateButtonStyle())
+                .disabled(chosen == 0)
+                .accessibilityIdentifier("start-test")
+        }
+        .panel()
     }
 }
 

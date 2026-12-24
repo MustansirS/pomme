@@ -118,11 +118,7 @@ struct SessionView: View {
                             .overlay(alignment: .leading) {
                                 if answered.verdict.isCorrect { StarBurst(host: answered.host).frame(width: 190, height: 130).offset(x: -65) }
                             }
-                        if model.returnedToPractice {
-                            Text("You had marked this word as known. It's back in your practice now.")
-                                .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-                                .accessibilityIdentifier("returned")
-                        }
+                        if let word = model.returnedWord { ReturnedWord(id: word) }
                         let others = alternatives(answered)
                         if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
                         if answered.showsWholeTense { TensePanel(tables: answered.tables.filter { $0.isAsked || $0.tense == .present }) }
@@ -294,6 +290,35 @@ private extension [AnswerDiff.Piece] {
             }
             result += part + AttributedString(String(piece.text.dropFirst(word.count)))
         }
+    }
+}
+
+/// Tells that a missed word is no longer marked as known, and lets the user undo that.
+private struct ReturnedWord: View {
+    @Environment(AppModel.self) private var model
+    let id: String
+
+    var body: some View {
+        let isKnown = model.marks[id]?.isKnown == true
+        VStack(spacing: 4) {
+            Text(isKnown ? "It stays marked as known." : "You had marked this word as known. It's back in your practice now.")
+                .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                .accessibilityIdentifier("returned")
+            if !isKnown { KeepKnownButton(id: id) }
+        }
+    }
+}
+
+struct KeepKnownButton: View {
+    @Environment(AppModel.self) private var model
+    let id: String
+
+    var body: some View {
+        Button("Keep as known") { model.mark(id, isKnown: true) }
+            .font(Theme.body)
+            .foregroundStyle(Theme.action)
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("keep-known")
     }
 }
 
