@@ -189,6 +189,14 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] Verb questions show the group on a small tag, with the verb's ending in the same colour. When the French infinitive is the answer, the tag waits until it is in
 - [ ] Check it on the iPhone
 
+### Step 6k: Eclipse, an alien theme
+- [x] Dark and sleek: a black gate with a line of green light, under a black sun. Drawn in code, so nothing was bought
+- [x] Eight species, each from a planet with its own colour: the Archivist (Vocabulary), the Sentinel of cracked lava rock (Verbs, and guard of the gate), the Sovereign (Nouns), the Drifter (Prepositions), the Runner (Adverbs), the Mimic (Cognates), the Architect (Grammar) and the Voice (Sentences). A silent ray is the mascot
+- [x] They don't smile or hop. A right answer makes their light flare: new stars in the Archivist's skull, the Architect's crystals snap together. A wrong one drains it
+- [x] The Mimic's ice half lights up for cognates, its red half for false friends
+- [x] The shading is one tool, `Lit` in `Ray.swift`: a dark body with light along the inside of its edge
+- [ ] Check it on the iPhone, widgets included
+
 ### Step 6g: better sentence answers
 - [x] Rules for the other correct forms of a sentence, checked by reading through what they produce
 - [x] About 1,650 sentences given more accepted answers by hand, and mistakes in the originals removed

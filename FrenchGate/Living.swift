@@ -27,7 +27,7 @@ struct Moving: View {
     }
 }
 
-/// The theme's home scene with twinkling stars, its mascot, or some bats, drones or gulls, passing now and then, and a guard while the gate is down.
+/// The theme's home scene with twinkling stars, its mascot, or some bats, drones, gulls or small rays, passing now and then, and a guard while the gate is down.
 struct LivingScene: View {
     var openness: Double
 
@@ -85,6 +85,13 @@ struct LivingScene: View {
                     drone.translateBy(x: x - 1.6 * r, y: y - 1.6 * r)
                     drone.scaleBy(x: 0.032 * r, y: 0.032 * r)
                     CharacterArt.draw(.drone, drone, sway: sin(time * 9 + Double(i)))
+                    continue
+                }
+                if case .monolith = ThemePack.current.scene {
+                    var ray = context
+                    ray.translateBy(x: x - 1.8 * r, y: y - 1.8 * r)
+                    ray.scaleBy(x: 0.036 * r, y: 0.036 * r)
+                    Theme.look.mascot.drawFlying(ray, beat: sin(time * 3 + Double(i)))
                     continue
                 }
                 context.fill(Bat(flap: sin(time * 13 + Double(i))).path(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)),

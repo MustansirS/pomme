@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The creature that flies past, leads the progress bar and sits in the widget. Used by the app and the widget.
 enum Mascot: Sendable {
-    case dragon(DragonArt.Palette), chatBot(ChatBotArt.Palette), pegasus
+    case dragon(DragonArt.Palette), chatBot(ChatBotArt.Palette), pegasus, ray(RayArt.Palette)
 
     /// In one colour, for the Lock Screen's single tint.
     var tinted: Mascot {
@@ -10,15 +10,17 @@ enum Mascot: Sendable {
         case .dragon: .dragon(.tint)
         case .chatBot: .chatBot(.tint)
         case .pegasus: .pegasus
+        case .ray: .ray(.tint)
         }
     }
 
-    /// `wake` 0 is asleep, 1 sits up. `show` 0 to 1 is its party trick: fire, or a hologram.
+    /// `wake` 0 is asleep, 1 sits up. `show` 0 to 1 is its party trick: fire, a hologram or rings of light.
     func drawSitting(_ context: GraphicsContext, wake: Double, show: Double = 0, breath: Double = 0) {
         switch self {
         case let .dragon(palette): DragonArt.drawSitting(context, palette: palette, wake: wake, flame: show, breath: breath)
         case let .chatBot(palette): ChatBotArt.drawSitting(context, palette: palette, wake: wake, hologram: show, breath: breath)
         case .pegasus: PegasusArt.drawSitting(context, wake: wake, sparkle: show, breath: breath)
+        case let .ray(palette): RayArt.drawSitting(context, palette: palette, wake: wake, pulse: show, breath: breath)
         }
     }
 
@@ -28,6 +30,7 @@ enum Mascot: Sendable {
         case let .dragon(palette): DragonArt.drawFlying(context, palette: palette, flap: beat)
         case let .chatBot(palette): ChatBotArt.drawFlying(context, palette: palette, beat: beat)
         case .pegasus: PegasusArt.drawFlying(context, beat: beat)
+        case let .ray(palette): RayArt.drawFlying(context, palette: palette, beat: beat)
         }
     }
 
@@ -37,6 +40,7 @@ enum Mascot: Sendable {
         case .dragon: [(24, 60, 17), (35, 45, 21), (49, 28, 26)]
         case .chatBot: [(64, 50, 17), (74, 35, 21), (87, 18, 26)]
         case .pegasus: [(80, 40, 15), (87, 25, 19), (92, 8, 23)]
+        case .ray: [(57, 33, 13), (64, 24, 15), (71, 16, 17)]
         }
     }
 }

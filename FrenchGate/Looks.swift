@@ -7,6 +7,7 @@ extension Look {
         case .cyberpunk: cyberpunk
         case .parchment: parchment
         case .olympus: olympus
+        case .eclipse: eclipse
         }
     }
 
@@ -56,4 +57,14 @@ extension Look {
         onAction: rgb(0.995, 0.990, 0.970), ink: rgb(0.08, 0.14, 0.26),
         display: "Optima-Bold", body: .serif, corners: .notched, frame: .meander,
         mascot: .pegasus, disc: [rgb(1.0, 0.94, 0.70), rgb(0.98, 0.78, 0.46)])
+
+    static let eclipse = Look(
+        id: .eclipse, name: "Eclipse", summary: "Eight worlds under a black sun", isDark: true,
+        background: rgb(0.016, 0.020, 0.027), backgroundEnd: rgb(0.050, 0.062, 0.082),
+        panel: rgb(0.045, 0.053, 0.070), line: rgb(0.45, 0.53, 0.62), text: rgb(0.91, 0.93, 0.95), muted: rgb(0.60, 0.65, 0.72),
+        action: rgb(0.784, 1.0, 0.30), good: rgb(0.25, 0.95, 0.70), bad: rgb(1.0, 0.36, 0.34), accent: rgb(0.71, 0.61, 1.0),
+        onAction: rgb(0.020, 0.024, 0.031), ink: rgb(0.020, 0.024, 0.031),
+        display: "Futura-Medium", body: .default, corners: .round, frame: .orbits,
+        mascot: .ray(.init(light: rgb(0.91, 0.93, 0.95), back: rgb(0.784, 1.0, 0.30), body: rgb(0.13, 0.155, 0.195), deep: rgb(0.03, 0.036, 0.046))),
+        disc: [rgb(0.80, 0.85, 0.92), rgb(0.30, 0.35, 0.44)])
 }
