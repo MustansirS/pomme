@@ -147,7 +147,7 @@ final class SentenceVariantTests: XCTestCase {
         func all(_ english: String, _ french: String) -> Set<String> { Set(EnglishVariants.all([english], french: french).map(\.text)) }
         XCTAssertTrue(all("That's strange.", "C'est bizarre.").isSuperset(of: ["It is strange.", "This is strange."]))
         XCTAssertTrue(all("I'm going to eat.", "Je vais manger.").contains("I will eat."))
-        XCTAssertEqual(all("I'm going to school.", "Je vais à l'école."), ["I'm going to school."])
+        XCTAssertEqual(all("I'm going to school.", "Je vais à l'école."), ["I'm going to school.", "I go to school."])
         XCTAssertTrue(all("I think that he is ill.", "Je pense qu'il est malade.").contains("I think he is ill."))
         XCTAssertTrue(all("Someone called.", "Quelqu'un a appelé.").contains("Somebody called."))
     }
@@ -162,8 +162,46 @@ final class SentenceVariantTests: XCTestCase {
         for alone in ["I don't work every day.", "I remember last night.", "It's tomorrow.", "I slept better than I did last night.", "Tomorrow is Monday.", "He left yesterday because he was ill.", "What are you doing tonight?", "In the class, it was noisy, but fun."] {
             XCTAssertEqual(all(alone), [alone])
         }
-        XCTAssertEqual(all("We talked for thirty minutes.", "Nous avons parlé pendant trente minutes."), ["We talked for thirty minutes."])
+        XCTAssertEqual(all("We talked for thirty minutes.", "Nous avons parlé pendant trente minutes."), ["We talked for thirty minutes.", "We've talked for thirty minutes."])
         XCTAssertEqual(all("I sleep in the morning.", "Je dors le matin."), ["I sleep in the morning.", "In the morning, I sleep."])
+    }
+
+    func testEnglishPairs() {
+        /// Each row: French, English, and what else is right.
+        let rows: [(String, String, Set<String>)] = [
+            ("J'ai fini.", "I finished.", ["I've finished."]),
+            ("Il est parti.", "He has left.", ["He left.", "He's left."]),
+            ("Elle a perdu ses clés.", "She's lost her keys.", ["She lost her keys.", "She has lost her keys."]),
+            ("Je n'ai pas vu ton chien.", "I didn't see your dog.", ["I haven't seen your dog."]),
+            ("As-tu vu mon chien ?", "Did you see my dog?", ["Have you seen my dog?"]),
+            ("Il vient d'arriver.", "He just arrived.", ["He has just arrived.", "He's just arrived."]),
+            ("Qu'as-tu fait ?", "What did you do?", ["What have you done?"]),
+            ("Je mange une pomme.", "I'm eating an apple.", ["I eat an apple."]),
+            ("Elle ne travaille pas.", "She doesn't work.", ["She's not working."]),
+            ("Que mange-t-il ?", "What is he eating?", ["What does he eat?"]),
+            ("Les enfants jouent dehors.", "The children play outside.", ["The children are playing outside."]),
+            ("Tu dois partir.", "You must leave.", ["You have to leave."]),
+            ("Elle doit partir.", "She's got to leave.", ["She must leave.", "She has to leave.", "She has got to leave."]),
+            ("Est-ce que je dois attendre ?", "Do I have to wait?", ["Must I wait?"]),
+        ]
+        for (french, english, others) in rows {
+            XCTAssertEqual(Set(EnglishVariants.all([english], french: french).map(\.text)), others.union([english]), french)
+        }
+        for (french, english) in [
+            ("Je finissais.", "I finished."), ("J'ai fini en 2020.", "I finished in 2020."), ("Je savais.", "I knew."), ("Il est cassé.", "It's broken."),
+            ("Je mange maintenant.", "I'm eating now."), ("Je mange tous les jours.", "I eat every day."), ("Demain je mangerai ici.", "I'm eating here."),
+            ("J'ai lu un livre.", "I like books."), ("Que fait ton père ?", "What does your father do?"), ("Attends ici.", "You wait here."),
+            ("Tu ne dois pas partir.", "You must not leave."), ("Il a dû partir.", "He must have left."),
+        ] {
+            let all = Set(EnglishVariants.all([english], french: french).map(\.text))
+            XCTAssertEqual(all, [english], french)
+        }
+    }
+
+    func testShortFormsAreListedOnce() {
+        let exercise = Entry(id: "sentence/x", section: .sentences, topic: "", level: .a1, content: .translation(
+            french: ["Qui a gagné ?"], english: ["Who won?"], isSentence: true)).exercise(toFrench: false)
+        XCTAssertEqual(exercise.alternatives(to: "Who won?").map(\.text), ["Who has won?"])
     }
 
     func testPoetryInMyFreeTime() throws {

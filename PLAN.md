@@ -206,6 +206,7 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] Every tense shown after a conjugation
 - [x] Slang words marked as slang, in the answers and in the other ways to say it (list in `Slang.swift`)
 - [x] English answers: phrases of time and place may stand first or last, "during" and "in" are both right for *pendant* where both are natural, and 420 more answers from Tatoeba, read through one by one
+- [x] Common English pairs are both right when the French allows it: "I finished" and "I've finished", "I eat" and "I'm eating", "must" and "have to". The rules are in `EnglishPairs.swift`, the verb forms in `english_verbs.tsv`
 - [x] In a correction, right words in another place get a softer colour. Only wrong words are crossed out
 - [ ] Check all of this on the iPhone
 
