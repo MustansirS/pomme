@@ -158,6 +158,7 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] **Right first time means known.** A single word (vocabulary, nouns, and what a verb means) that you get right on the first try in any session joins the words you know. "Keep practising" undoes it. Gender, conjugations and sentences are practised as before. These words don't make the word sort harder
 - [x] "Words you know" lists them all, and any can be undone
 - [x] **Test of known words**, in "Words you know": choose nouns, verbs, adjectives or other words, how many, and the direction. Each word is asked once, those not asked for longest first. A miss takes the word off the list, unless you tap "Keep as known" right away or at the end. It earns no app time
+- [x] **Example sentences** with translations for each of the 1,193 single words: two after an answer in a session or test, one after sorting a word, and one for each of the words you know. About 1,900 come from Tatoeba, matched by meaning, and about 480 are written for the app. All were read through. To change one, edit `examples.tsv` in both apps
 - [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose
 - [ ] Check all of this on the iPhone
 
