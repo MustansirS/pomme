@@ -156,6 +156,7 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] Tapping the Lock Screen widget opens its word, with "I know this" and "Keep showing me". The Home Screen widget has a tick button
 - [x] Known words leave the widget and your sessions, and are counted separately from "Learned". Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
 - [x] "Words you know" lists them all, and any can be undone
+- [x] **Test of known words**, in "Words you know": choose nouns, verbs, adjectives or other words, how many, and the direction. Each word is asked once, those not asked for longest first. A miss takes the word off the list, unless you tap "Keep as known" right away or at the end. It earns no app time
 - [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose
 - [ ] Check all of this on the iPhone
 
@@ -206,7 +207,7 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] Every tense shown after a conjugation
 - [x] Slang words marked as slang, in the answers and in the other ways to say it (list in `Slang.swift`)
 - [x] English answers: phrases of time and place may stand first or last, "during" and "in" are both right for *pendant* where both are natural, and 420 more answers from Tatoeba, read through one by one
-- [x] Common English pairs are both right when the French allows it: "I finished" and "I've finished", "I eat" and "I'm eating", "must" and "have to". The rules are in `EnglishPairs.swift`, the verb forms in `english_verbs.tsv`
+- [x] Common English pairs are both right when the French allows it: "I finished" and "I've finished", "I eat" and "I'm eating", "must" and "have to", "his" and "her". The rules are in `EnglishPairs.swift`, the verb forms in `english_verbs.tsv`
 - [x] In a correction, right words in another place get a softer colour. Only wrong words are crossed out
 - [ ] Check all of this on the iPhone
 

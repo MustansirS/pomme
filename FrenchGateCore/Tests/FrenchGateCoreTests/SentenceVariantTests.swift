@@ -198,6 +198,19 @@ final class SentenceVariantTests: XCTestCase {
         }
     }
 
+    func testHisOrHer() {
+        func all(_ english: String, _ french: String) -> Set<String> { Set(EnglishVariants.all([english], french: french).map(\.text)) }
+        for (french, english, other) in [
+            ("Je lui donne mon adresse.", "I gave him my address.", "I gave her my address."), ("Son discours était long.", "Her speech was long.", "His speech was long."),
+            ("Demande-lui son nom.", "Ask her her name.", "Ask him his name."), ("Il porte son sac.", "He carried her bag.", "He carried his bag."),
+            ("Peux-tu l'entendre ?", "Can you hear her?", "Can you hear him?"),
+        ] { XCTAssertEqual(all(english, french), [english, other], french) }
+        for (french, english) in [
+            ("Il porte son sac.", "He carried his bag."), ("Elle vend sa maison.", "She sold her house."), ("Je danse avec lui.", "I danced with him."),
+            ("Dis-lui que c'est bon.", "Tell him he can go."), ("J'aime le son du piano.", "I love his piano."), ("Je danse avec elle.", "I danced with her."),
+        ] { XCTAssertEqual(all(english, french), [english], french) }
+    }
+
     func testShortFormsAreListedOnce() {
         let exercise = Entry(id: "sentence/x", section: .sentences, topic: "", level: .a1, content: .translation(
             french: ["Qui a gagné ?"], english: ["Who won?"], isSentence: true)).exercise(toFrench: false)

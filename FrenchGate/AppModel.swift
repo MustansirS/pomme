@@ -14,6 +14,8 @@ final class AppModel {
         var total: Int
         var missed: [Exercise]
         var section: FrenchGateCore.Section
+        /// Whether this was a test of words marked as known.
+        var testedKnownWords = false
         /// `nil` when the session was practice only.
         var unlockedMinutes: Int?
     }
@@ -43,8 +45,8 @@ final class AppModel {
     private(set) var marks: [String: WordMark] = [:]
     /// A word opened from the Lock Screen widget.
     var openedWord: Entry?
-    /// The word just missed was marked as known, and no longer is.
-    private(set) var returnedToPractice = false
+    /// The word just missed, if it was marked as known. The miss took that away, but the user may undo it.
+    private(set) var returnedWord: String?
     /// Answers the user has added with "I was right", newest first.
     private(set) var ownAnswers: [StoredOwnAnswer] = []
     private(set) var streak = 0
@@ -272,11 +274,13 @@ final class AppModel {
             return
         }
         var generator = SystemRandomNumberGenerator()
-        let entries = EntrySelector.select(
-            type.wordCount, from: Catalog.entries(for: type, level: level), records: records(),
-            skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
+        let entries = type.testsKnownWords
+            ? KnownWordTest.entries(for: type, marks: marks, using: &generator)
+            : EntrySelector.select(
+                type.wordCount, from: Catalog.entries(for: type, level: level), records: records(),
+                skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
         guard !entries.isEmpty else {
-            errorMessage = "This session has no exercises at level \(level.name). Edit it to include more."
+            errorMessage = type.testsKnownWords ? "None of the words you know are of this kind." : "This session has no exercises at level \(level.name). Edit it to include more."
             return
         }
         session = Session(type: type, entries: entries, now: now, using: &generator)
@@ -302,12 +306,12 @@ final class AppModel {
         let isFirstTry = !current.answeredIDs.contains(exercise.id)
         guard let verdict = current.submit(answer, vocabulary: Catalog.words, ownAnswers: ownAnswers(to: exercise), now: now) else { return nil }
         let earlier = storedReview(exercise.id)?.record
-        returnedToPractice = false
+        returnedWord = nil
         var stored: StoredAnswer?
         if isFirstTry {
             setRecord(ReviewRecord.updated(earlier, correct: verdict.isCorrect, at: now), for: exercise.id)
             let mark = WordMark.updated(marks[exercise.id], correct: verdict.isCorrect, at: now)
-            returnedToPractice = mark == nil && marks[exercise.id] != nil
+            if mark == nil, marks[exercise.id] != nil { returnedWord = exercise.id }
             setMark(mark, for: exercise.id)
             let answer = StoredAnswer(exerciseID: exercise.id, date: now, correct: verdict.isCorrect)
             context.insert(answer)
@@ -401,7 +405,7 @@ final class AppModel {
         save()
 
         summary = Summary(
-            correct: finished.firstTryCorrect, total: finished.total, missed: finished.missed, section: finished.type.section,
+            correct: finished.firstTryCorrect, total: finished.total, missed: finished.missed, section: finished.type.section, testedKnownWords: finished.type.testsKnownWords,
             unlockedMinutes: earnsTime ? finished.type.unlockMinutes : nil)
         discardSession()
         refresh(now: now)

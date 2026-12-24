@@ -31,6 +31,30 @@ struct GateButtonStyle: ButtonStyle {
     }
 }
 
+/// One of several options side by side.
+struct ChoiceButton: View {
+    let text: String
+    let isChosen: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            Text(text)
+                .font(Theme.heading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .foregroundStyle(isChosen ? Theme.onAction : Theme.text)
+                .background(isChosen ? Theme.accent : Theme.panel, in: PlateCorners(size: 7))
+                .overlay { PlateCorners(size: 7).strokeBorder(Theme.line.opacity(isChosen ? 0 : 0.55), lineWidth: 1.5) }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+}
+
 extension View {
     /// A dark plate with a fine double border.
     func panel(edge: Color = Theme.line.opacity(0.55)) -> some View {

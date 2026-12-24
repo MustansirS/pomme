@@ -47,12 +47,19 @@ struct FinishedView: View {
                     .accessibilityIdentifier("what-happens-next")
 
                 if !summary.missed.isEmpty {
-                    SectionLabel("To review").padding(.top, 8)
+                    SectionLabel(summary.testedKnownWords ? "Words you missed" : "To review").padding(.top, 8)
                     ForEach(summary.missed) { exercise in
                         HStack(alignment: .top, spacing: 8) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(exercise.answer).font(Theme.heading).foregroundStyle(Theme.text)
                                 Text(exercise.instruction + ": " + exercise.prompt).font(Theme.body).foregroundStyle(Theme.muted)
+                                if summary.testedKnownWords {
+                                    if model.marks[exercise.id]?.isKnown == true {
+                                        Text("Kept as known").font(Theme.body).foregroundStyle(Theme.good).frame(minHeight: 44)
+                                    } else {
+                                        KeepKnownButton(id: exercise.id)
+                                    }
+                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             SpeakerButton(text: exercise.answerToSay())
@@ -94,6 +101,10 @@ struct FinishedView: View {
     }
 
     private var whatHappensNext: String {
+        if summary.testedKnownWords {
+            return summary.missed.isEmpty ? "You still know all of these."
+                : "\(summary.missed.count == 1 ? "The one" : "The \(summary.missed.count)") you missed will come up in your normal practice again. If it was only a slip, keep the word as known."
+        }
         let later = "What you got right comes back after a day, then less and less often."
         return switch summary.missed.count {
         case 0: later
