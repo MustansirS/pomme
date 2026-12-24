@@ -28,7 +28,9 @@ struct FrenchGateApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .active: model.returnedToFront()
+            case .active:
+                model.returnedToFront()
+                model.replaceRetiredIcon()
             case .background: model.wentToBackground()
             default: break
             }

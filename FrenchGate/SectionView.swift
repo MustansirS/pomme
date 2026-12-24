@@ -110,7 +110,7 @@ private struct SessionRow: View {
             .accessibilityLabel("Edit \(type.name)")
         }
         .buttonStyle(.plain)
-        .panel(edge: resumes ? Theme.action : Theme.line.opacity(0.55))
+        .panel(edge: resumes ? Theme.action : Theme.edge)
     }
 
     /// Named only when some verbs are left out.

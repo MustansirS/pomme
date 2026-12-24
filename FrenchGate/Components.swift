@@ -24,8 +24,12 @@ struct GateButtonStyle: ButtonStyle {
             .foregroundStyle(filled ? Theme.onAction : (isEnabled ? Theme.action : Theme.muted))
             .background(filled ? Theme.action : Theme.panel, in: PlateCorners())
             .overlay {
-                PlateCorners(inset: 4)
-                    .strokeBorder(filled ? Theme.onAction.opacity(0.35) : Theme.line.opacity(0.6), lineWidth: 1)
+                if Theme.look.corners == .brushed {
+                    PlateCorners().strokeBorder(filled ? .clear : Theme.line.opacity(isEnabled ? 1 : 0.35), lineWidth: 2)
+                } else {
+                    PlateCorners(inset: 4)
+                        .strokeBorder(filled ? Theme.onAction.opacity(0.35) : Theme.line.opacity(0.6), lineWidth: 1)
+                }
             }
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.7 : 1)
@@ -38,7 +42,7 @@ struct ExampleText: View {
 
     var body: some View {
         var word = AttributedString(example.word)
-        word.foregroundColor = Theme.action
+        word.foregroundColor = Theme.highlight
         return VStack(alignment: .leading, spacing: 2) {
             Text(AttributedString(example.before) + word + AttributedString(example.after)).font(Theme.body).foregroundStyle(Theme.text)
             Text(example.english).font(Theme.caption).foregroundStyle(Theme.muted)
@@ -77,11 +81,11 @@ struct ChoiceButton: View {
 
 extension View {
     /// A dark plate with a fine double border.
-    func panel(edge: Color = Theme.line.opacity(0.55)) -> some View {
+    func panel(edge: Color = Theme.edge) -> some View {
         padding(16)
             .background(Theme.panel, in: PlateCorners())
-            .overlay { PlateCorners().strokeBorder(edge, lineWidth: 1.5) }
-            .overlay { PlateCorners(inset: 4).strokeBorder(edge.opacity(0.4), lineWidth: 0.75) }
+            .overlay { PlateCorners().strokeBorder(edge, lineWidth: Theme.look.corners == .brushed ? 2.5 : 1.5) }
+            .overlay { if Theme.look.corners != .brushed { PlateCorners(inset: 4).strokeBorder(edge.opacity(0.4), lineWidth: 0.75) } }
     }
 }
 

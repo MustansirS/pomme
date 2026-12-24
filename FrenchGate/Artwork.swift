@@ -264,12 +264,13 @@ struct CornerFrame: View {
         case .circuits: AnyShape(CircuitCorner())
         case .meander: AnyShape(MeanderCorner())
         case .orbits: AnyShape(OrbitCorner())
+        case .strokes: AnyShape(StrokeCorner())
         }
     }
 
     private func vine(_ x: CGFloat, _ y: CGFloat) -> some View {
         ornament
-            .stroke(color, style: StrokeStyle(lineWidth: corner / 48, lineCap: .round, lineJoin: .round))
+            .stroke(color, style: StrokeStyle(lineWidth: corner / (style == .strokes ? 26 : 48), lineCap: .round, lineJoin: .round))
             .frame(width: corner, height: corner)
             .scaleEffect(x: x, y: y)
     }
@@ -339,7 +340,23 @@ struct OrbitCorner: Shape {
     }
 }
 
-/// A plate whose corners follow the theme: scooped like an old map, cut, round, or notched like a stone tablet.
+/// Quick strokes of a brush that cross in one corner, drawn for the top left.
+struct StrokeCorner: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 100
+        return Path { p in
+            for swap in [false, true] {
+                for stroke in [[(0.0, 8.0), (46, 6), (94, 9)], [(18, 19), (38, 17.5), (58, 19)]] {
+                    let spots = stroke.map { x, y in CGPoint(x: rect.minX + (swap ? y : x) * s, y: rect.minY + (swap ? x : y) * s) }
+                    p.move(to: spots[0])
+                    p.addQuadCurve(to: spots[2], control: spots[1])
+                }
+            }
+        }
+    }
+}
+
+/// A plate whose corners follow the theme: scooped like an old map, cut, round, notched like a stone tablet, or drawn with a brush.
 struct PlateCorners: InsettableShape {
     var size: CGFloat = 10
     var inset: CGFloat = 0
@@ -361,6 +378,7 @@ struct PlateCorners: InsettableShape {
                         CGPoint(x: r.minX + n, y: r.maxY - n), CGPoint(x: r.minX, y: r.maxY - n), CGPoint(x: r.minX, y: r.minY + n), CGPoint(x: r.minX + n, y: r.minY + n)])
             p.closeSubpath()
         }
+        case .brushed: return InkBrush.plate(r, seed: Int(rect.width))
         case .scooped: break
         }
         return Path { p in
@@ -405,11 +423,12 @@ struct SceneView: View {
         case .city: CityView(openness: openness)
         case .temple: TempleView(openness: openness)
         case .monolith: MonolithView(openness: openness)
+        case .passage: PassageView(openness: openness)
         }
     }
 }
 
-/// The current theme's app icon. Exported to Assets.xcassets as a picture, except for Greek Myths, which has its own of Zeus.
+/// The current theme's app icon. Exported to Assets.xcassets as a picture, except for Greek Myths and Transhumans, whose icons are made from their pictures.
 struct AppIconArt: View {
     var body: some View {
         ZStack {

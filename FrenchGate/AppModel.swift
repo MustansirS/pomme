@@ -151,6 +151,11 @@ final class AppModel {
         app.setAlternateIconName(icon)
     }
 
+    /// Parchment is gone. Whoever still has its icon gets the one of the theme now in use.
+    func replaceRetiredIcon() {
+        if UIApplication.shared.alternateIconName == "AppIcon-Parchment" { matchIconToTheme() }
+    }
+
     private func shareTheme() {
         let name = Theme.look.id.rawValue
         guard let store = WordDeckStore.shared, store.themeName != name else { return }

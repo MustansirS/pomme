@@ -164,10 +164,11 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 
 ### Step 6f: themes
 - [x] Settings has a **Theme** screen: tap one to use it, with a preview of its scene, characters, moods, buttons and text
-- [x] **Medieval** (as before), **Cyberpunk** (neon city with a cast of its own: hacker, robot, pop star, drone, biker, android, engineer, DJ) and **Parchment** (light: the castle by day)
+- [x] **Medieval** (as before) and **Cyberpunk** (neon city with a cast of its own: hacker, robot, pop star, drone, biker, android, engineer, DJ)
 - [x] The widgets follow the theme. The Lock Screen allows no colour, so only the lettering changes there
 - [x] A test checks that text is readable in every theme
 - [x] Each theme has a mascot. Cyberpunk swaps the dragon for a chat-bot: a robot cat ("chat" is French for cat) on a hoverboard, which projects a hologram fish instead of breathing fire
+- [x] Parchment, the castle by day, was removed in December 2026. Phones that used it go back to Medieval, icon included
 - [x] An app icon for each theme. It changes when you leave the Theme screen, because iOS shows a message each time
 
 How to add a theme: a name in `Theme.swift`, its colours, lettering and shapes in `Looks.swift`, and its scene, cast and greetings in `ThemePacks.swift`. Anything left out of the cast is borrowed from the storybook. The build fails until a theme has all its required parts.
@@ -182,7 +183,7 @@ How to add a theme: a name in `Theme.swift`, its colours, lettering and shapes i
 To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALOG "file name=name in app=size"`. Those for the widget go in `Mascots.xcassets`, the rest in `Myths.xcassets`.
 
 ### Step 6i: friend or false friend
-- [x] In Cognates and faux amis, a good host brings cognates and an evil one brings false friends: a fairy and Dracula (Medieval, Parchment), Perseus and Medusa (Greek Myths). In Cyberpunk, the android's human or machine side lights up
+- [x] In Cognates and faux amis, a good host brings cognates and an evil one brings false friends: a fairy and Dracula (Medieval), Perseus and Medusa (Greek Myths). In Cyberpunk, the android's human or machine side lights up
 - [x] Sessions with both kinds, Mixed ones included, show the host only after the answer, so it gives nothing away
 - [x] New starter session: Cognates only. It is added once to apps already in use
 - [ ] Check it on the iPhone
@@ -199,6 +200,15 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] The Mimic's ice half lights up for cognates, its red half for false friends
 - [x] The shading is one tool, `Lit` in `Ray.swift`: a dark body with light along the inside of its edge
 - [ ] Check it on the iPhone, widgets included
+
+### Step 6l: Transhumans, a theme in ink
+- [x] Light theme in black ink on paper: a passage with a roller shutter, under a red sun. The scene is drawn in code with a wavering brush (`InkBrush.swift`, `Passage.swift`)
+- [x] The characters are free drawings by Pablo Stanley (CC0). Each got one flat colour, so that they stand apart: the reader (Vocabulary), the courier (Verbs), the shopper (Nouns), the gardener (Prepositions), the sprinter (Adverbs), the tinkerers (Grammar), the caller (Sentences) and the lookout, who guards the gate
+- [x] A girl with a puppy brings cognates, someone in a cat mask brings false friends
+- [x] The mascot is a leaping robot. While it is away, someone reads in an armchair
+- [ ] Check it on the iPhone, widgets included
+
+`tools/ink_pictures.swift` makes the pictures and icons for both apps from the original drawings, which are not in the project.
 
 ### Step 6g: better sentence answers
 - [x] Rules for the other correct forms of a sentence, checked by reading through what they produce
