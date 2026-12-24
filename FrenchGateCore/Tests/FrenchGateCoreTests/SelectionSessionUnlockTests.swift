@@ -64,6 +64,8 @@ final class SelectionTests: XCTestCase {
         var known = ReviewRecord.updated(nil, correct: true, at: start)
         var progress = LearningProgress(records: [missed, known], now: start + 60)
         XCTAssertEqual([progress.practised, progress.toRetry, progress.onTheWay, progress.learned, progress.due], [2, 1, 1, 0, 0])
+        let withWords = LearningProgress(records: [missed, known], known: 3, now: start + 60)
+        XCTAssertEqual([withWords.practised, withWords.toRetry, withWords.onTheWay, withWords.learned, withWords.due], [5, 1, 1, 3, 0])
         XCTAssertEqual(LearningProgress(records: [missed, known], now: start + 11 * 60).due, 1, "the miss is ready after ten minutes")
         // Learned takes three reviews, the last at least four days after the first.
         known = .updated(known, correct: true, at: start + day)

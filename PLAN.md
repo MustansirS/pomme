@@ -154,7 +154,8 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] 602 new general words: 100 at A2, 201 at B1, 201 at B2, 100 at C1. They are in Vocabulary practice too
 - [x] **Sort words** on Home: swipe right if you know a word, left if you don't. It starts at your level, and every second word comes from the easier levels, basic verbs included. Once you know at least 6 of the last 8 words, it moves up a level; at 2 or fewer it comes back down, but never below your own level
 - [x] Tapping the Lock Screen widget opens its word, with "I know this" and "Keep showing me". The Home Screen widget has a tick button
-- [x] Known words leave the widget and your sessions, and are counted separately from "Learned". Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
+- [x] Known words leave the widget and your sessions, and count as "Learned" if you have practised them. Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
+- [x] **Right first time means known.** A single word (vocabulary, nouns, and what a verb means) that you get right on the first try in any session joins the words you know. "Keep practising" undoes it. Gender, conjugations and sentences are practised as before. These words don't make the word sort harder
 - [x] "Words you know" lists them all, and any can be undone
 - [x] **Test of known words**, in "Words you know": choose nouns, verbs, adjectives or other words, how many, and the direction. Each word is asked once, those not asked for longest first. A miss takes the word off the list, unless you tap "Keep as known" right away or at the end. It earns no app time
 - [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose

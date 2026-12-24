@@ -51,14 +51,25 @@ final class WordMarkTests: XCTestCase {
 
     func testCheckKeepsOrRemovesTheMark() throws {
         let mark = WordMark(isKnown: true, date: start), now = start + 15 * 86_400
-        XCTAssertNil(WordMark.updated(mark, correct: false, at: now))
-        let kept = try XCTUnwrap(WordMark.updated(mark, correct: true, at: now))
+        XCTAssertNil(WordMark.updated(mark, isWord: true, correct: false, at: now))
+        let kept = try XCTUnwrap(WordMark.updated(mark, isWord: true, correct: true, at: now))
         XCTAssertTrue(kept.isKnown)
         XCTAssertEqual(kept.date, start)
         XCTAssertEqual(kept.checkDue, now + 60 * 86_400)
         let unknown = WordMark(isKnown: false, date: start)
-        XCTAssertEqual(WordMark.updated(unknown, correct: false, at: now), unknown)
-        XCTAssertNil(WordMark.updated(nil, correct: false, at: now))
+        XCTAssertEqual(WordMark.updated(unknown, isWord: true, correct: false, at: now), unknown)
+        XCTAssertNil(WordMark.updated(nil, isWord: true, correct: false, at: now))
+    }
+
+    func testRightFirstTimeMakesAWordKnown() throws {
+        let learned = try XCTUnwrap(WordMark.updated(nil, isWord: true, correct: true, at: start))
+        XCTAssertEqual(learned, WordMark(isKnown: true, date: start, checkDue: start + 14 * 86_400, fromPractice: true))
+        XCTAssertEqual(WordMark.updated(WordMark(isKnown: false, date: start - 60), isWord: true, correct: true, at: start), learned)
+        XCTAssertNil(WordMark.updated(nil, isWord: false, correct: true, at: start), "sentences, genders and conjugations are only practised")
+        XCTAssertNil(WordMark.updated(learned, isWord: true, correct: false, at: start + 60))
+        // Practice must not make the word sort harder.
+        let marks = Dictionary(uniqueKeysWithValues: ids(.a2).prefix(20).map { ($0, learned) })
+        XCTAssertEqual(WordSorter.level(from: .a2, marks: marks), .a2)
     }
 
     func testSortGetsHarderAndEasier() {

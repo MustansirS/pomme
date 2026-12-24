@@ -118,7 +118,7 @@ struct SessionView: View {
                             .overlay(alignment: .leading) {
                                 if answered.verdict.isCorrect { StarBurst(host: answered.host).frame(width: 190, height: 130).offset(x: -65) }
                             }
-                        if let word = model.returnedWord { ReturnedWord(id: word) }
+                        if let change = model.changedWord { ChangedWord(change: change) }
                         let others = alternatives(answered)
                         if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
                         if answered.showsWholeTense { TensePanel(tables: answered.tables.filter { $0.isAsked || $0.tense == .present }) }
@@ -293,19 +293,30 @@ private extension [AnswerDiff.Piece] {
     }
 }
 
-/// Tells that a missed word is no longer marked as known, and lets the user undo that.
-private struct ReturnedWord: View {
+/// Tells that a word is now among the known ones, or no longer, and lets the user undo that.
+private struct ChangedWord: View {
     @Environment(AppModel.self) private var model
-    let id: String
+    let change: AppModel.WordChange
 
     var body: some View {
-        let isKnown = model.marks[id]?.isKnown == true
+        let isKnown = model.marks[change.id]?.isKnown == true
         VStack(spacing: 4) {
-            Text(isKnown ? "It stays marked as known." : "You had marked this word as known. It's back in your practice now.")
+            Text(text(isKnown))
                 .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-                .accessibilityIdentifier("returned")
-            if !isKnown { KeepKnownButton(id: id) }
+                .accessibilityIdentifier("changed-word")
+            if isKnown == change.becameKnown {
+                if isKnown {
+                    WordButton(title: "Keep practising") { model.removeMark(change.id) }.accessibilityIdentifier("keep-practising")
+                } else {
+                    KeepKnownButton(id: change.id)
+                }
+            }
         }
+    }
+
+    private func text(_ isKnown: Bool) -> String {
+        if change.becameKnown { return isKnown ? "Added to the words you know." : "It stays in your practice." }
+        return isKnown ? "It stays marked as known." : "This was one of the words you know. It's back in your practice now."
     }
 }
 
@@ -314,11 +325,20 @@ struct KeepKnownButton: View {
     let id: String
 
     var body: some View {
-        Button("Keep as known") { model.mark(id, isKnown: true) }
+        WordButton(title: "Keep as known") { model.mark(id, isKnown: true) }
+            .accessibilityIdentifier("keep-known")
+    }
+}
+
+private struct WordButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(title, action: action)
             .font(Theme.body)
             .foregroundStyle(Theme.action)
             .frame(minHeight: 44)
-            .accessibilityIdentifier("keep-known")
     }
 }
 

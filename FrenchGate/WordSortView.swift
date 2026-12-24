@@ -184,7 +184,7 @@ struct KnownWordsView: View {
             LazyVStack(spacing: 10) {
                 Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                 Text(all.isEmpty
-                    ? "Words you mark as known are listed here."
+                    ? "Words you mark as known or get right first time are listed here."
                     : "These stay out of the widget and your sessions. Now and then one comes back as a check, and if you miss it, it returns to normal practice. Verbs you know are still conjugated.")
                     .font(Theme.caption).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)

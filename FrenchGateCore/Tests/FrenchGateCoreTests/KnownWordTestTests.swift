@@ -23,7 +23,7 @@ final class KnownWordTestTests: XCTestCase {
         XCTAssertEqual(chosen.count, 20)
         XCTAssertTrue(chosen.allSatisfy { marks[$0.id]?.isKnown == true && [.verbs, .adjectives].contains($0.wordKind) })
         // Those just asked wait until all the others have had a turn.
-        for word in chosen { marks[word.id] = WordMark.updated(marks[word.id], correct: true, at: start + 3600) }
+        for word in chosen { marks[word.id] = WordMark.updated(marks[word.id], isWord: true, correct: true, at: start + 3600) }
         XCTAssertTrue(Set(KnownWordTest.entries(for: type, marks: marks, using: &generator).map(\.id)).isDisjoint(with: chosen.map(\.id)))
 
         let few = [words[0].id: WordMark(isKnown: true, date: start), words[1].id: WordMark(isKnown: false, date: start)]

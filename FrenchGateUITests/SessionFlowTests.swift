@@ -96,7 +96,11 @@ final class SessionFlowTests: XCTestCase {
         screenshot("3-missed")
         app.buttons["Continue"].tap()
         answerCurrentWord()
+        // Right first time, so the word is known from now on, unless the user would rather practise it.
+        XCTAssertEqual(app.staticTexts["changed-word"].label, "Added to the words you know.")
         screenshot("4-correct")
+        app.buttons["keep-practising"].tap()
+        XCTAssertEqual(app.staticTexts["changed-word"].label, "It stays in your practice.")
         app.buttons["Continue"].tap()
         app.buttons["Leave"].tap()
         XCTAssertTrue(appears(app.buttons["session-Quick 5"]), "back in the same section")
@@ -115,6 +119,7 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["4 of 5"].exists)
         XCTAssertTrue(app.buttons["Open Instagram"].exists)
         XCTAssertTrue(app.buttons["Open YouTube"].exists)
+        XCTAssertTrue(app.staticTexts["what-happens-next"].label.contains("3 words you got right are now among the words you know. Anything else"))
         screenshot("5-finished")
 
         app.terminate()
@@ -125,7 +130,8 @@ final class SessionFlowTests: XCTestCase {
         for _ in 0..<4 where !(progress.exists && progress.isHittable) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(app.staticTexts["5, Practised"].exists)
         XCTAssertTrue(app.staticTexts["1, To retry"].exists)
-        XCTAssertTrue(app.staticTexts["4, On the way"].exists)
+        XCTAssertTrue(app.staticTexts["1, On the way"].exists)
+        XCTAssertTrue(app.staticTexts["3, Learned"].exists)
         screenshot("6-home-unlocked")
         app.swipeUp(velocity: .slow)
         screenshot("61-progress")
@@ -496,7 +502,7 @@ final class SessionFlowTests: XCTestCase {
 
         // Two misses: the first is undone at once, the second at the end.
         answerCurrentWord(wrongly: true)
-        XCTAssertTrue(app.staticTexts["returned"].label.contains("back in your practice"))
+        XCTAssertTrue(app.staticTexts["changed-word"].label.contains("back in your practice"))
         screenshot("test-3-miss")
         app.buttons["keep-known"].tap()
         XCTAssertTrue(appears(app.staticTexts["It stays marked as known."]))
