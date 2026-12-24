@@ -559,7 +559,7 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(appears(app.buttons["theme-medieval"]))
         XCTAssertTrue(app.buttons["theme-medieval"].isSelected)
         // Ends on Cyberpunk, so that the restart has something to remember.
-        for id in ["medieval", "parchment", "olympus", "eclipse", "cyberpunk"] {
+        for id in ["medieval", "olympus", "eclipse", "transhumans", "cyberpunk"] {
             app.buttons["theme-\(id)"].tap()
             XCTAssertTrue(app.buttons["theme-\(id)"].isSelected)
             // The tap's own highlight fades first.

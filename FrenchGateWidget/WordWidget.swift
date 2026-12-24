@@ -303,9 +303,12 @@ private struct NightSky: View {
                 Gradient(colors: [Theme.background, Theme.backgroundEnd]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             let r = size.height * (moon.y > 0.6 ? 0.29 : 0.36), middle = CGPoint(x: size.width * moon.x, y: size.height * moon.y)
             let disc = Path(ellipseIn: CGRect(x: middle.x - r, y: middle.y - r, width: 2 * r, height: 2 * r))
-            var halo = context
-            halo.addFilter(.blur(radius: 12))
-            halo.fill(disc, with: .color(Theme.action.opacity(0.35)))
+            // Ink on paper doesn't glow.
+            if Theme.look.corners != .brushed {
+                var halo = context
+                halo.addFilter(.blur(radius: 12))
+                halo.fill(disc, with: .color(Theme.action.opacity(0.35)))
+            }
             context.fill(disc, with: .linearGradient(
                 Gradient(colors: Theme.look.disc),
                 startPoint: CGPoint(x: 0, y: middle.y - r), endPoint: CGPoint(x: 0, y: middle.y + r)))

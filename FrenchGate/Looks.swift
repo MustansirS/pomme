@@ -5,9 +5,9 @@ extension Look {
         switch id {
         case .medieval: medieval
         case .cyberpunk: cyberpunk
-        case .parchment: parchment
         case .olympus: olympus
         case .eclipse: eclipse
+        case .transhumans: transhumans
         }
     }
 
@@ -38,17 +38,6 @@ extension Look {
                                glow: rgb(0.20, 0.96, 0.92), plug: rgb(1.0, 0.26, 0.66), outline: rgb(0.035, 0.020, 0.080))),
         disc: [rgb(1.0, 0.80, 0.35), rgb(0.95, 0.20, 0.60)])
 
-    static let parchment = Look(
-        id: .parchment, name: "Parchment", summary: "A light theme: the castle by day", isDark: false,
-        background: rgb(0.965, 0.930, 0.850), backgroundEnd: rgb(0.900, 0.835, 0.710),
-        panel: rgb(0.990, 0.970, 0.915), line: rgb(0.58, 0.45, 0.28), text: rgb(0.20, 0.14, 0.10), muted: rgb(0.40, 0.32, 0.25),
-        action: rgb(0.60, 0.15, 0.17), good: rgb(0.16, 0.40, 0.25), bad: rgb(0.67, 0.13, 0.10), accent: rgb(0.22, 0.32, 0.55),
-        onAction: rgb(0.995, 0.975, 0.930), ink: rgb(0.20, 0.13, 0.10),
-        display: "Cochin-Bold", body: .serif, corners: .round, frame: .vines,
-        mascot: .dragon(.init(body: rgb(0.36, 0.56, 0.40), belly: rgb(0.80, 0.86, 0.60), wing: rgb(0.80, 0.42, 0.28), bone: rgb(0.62, 0.74, 0.46),
-                      eye: rgb(1.0, 0.86, 0.45), flame: rgb(0.93, 0.42, 0.18), flameCore: rgb(1.0, 0.84, 0.42), outline: rgb(0.20, 0.13, 0.10))),
-        disc: [rgb(1.0, 0.90, 0.62), rgb(0.96, 0.70, 0.42)])
-
     static let olympus = Look(
         id: .olympus, name: "Greek Myths", summary: "Gods and monsters by the Aegean", isDark: false,
         background: rgb(0.800, 0.900, 0.955), backgroundEnd: rgb(0.960, 0.930, 0.860),
@@ -67,4 +56,13 @@ extension Look {
         display: "Futura-Medium", body: .default, corners: .round, frame: .orbits,
         mascot: .ray(.init(light: rgb(0.91, 0.93, 0.95), back: rgb(0.784, 1.0, 0.30), body: rgb(0.13, 0.155, 0.195), deep: rgb(0.03, 0.036, 0.046))),
         disc: [rgb(0.80, 0.85, 0.92), rgb(0.30, 0.35, 0.44)])
+
+    static let transhumans = Look(
+        id: .transhumans, name: "Transhumans", summary: "Ink, paper and spare parts", isDark: false,
+        background: rgb(0.965, 0.949, 0.914), backgroundEnd: rgb(0.937, 0.906, 0.847),
+        panel: rgb(1.0, 0.998, 0.992), line: rgb(0.078, 0.071, 0.063), text: rgb(0.078, 0.071, 0.063), muted: rgb(0.35, 0.33, 0.30),
+        action: rgb(0.078, 0.071, 0.063), good: rgb(0.10, 0.42, 0.235), bad: rgb(0.725, 0.17, 0.08), accent: rgb(0.17, 0.31, 0.77),
+        onAction: rgb(0.995, 0.985, 0.960), ink: rgb(0.078, 0.071, 0.063),
+        display: "Futura-CondensedExtraBold", body: .default, corners: .brushed, frame: .strokes,
+        mascot: .robo, disc: [rgb(1.0, 0.788, 0.157), rgb(1.0, 0.788, 0.157)], highlight: rgb(0.725, 0.17, 0.08))
 }

@@ -210,7 +210,7 @@ struct SessionView: View {
     }
 
     private var fieldEdge: Color {
-        guard let answered else { return fieldFocused ? Theme.action : Theme.line.opacity(0.55) }
+        guard let answered else { return fieldFocused ? Theme.action : Theme.edge }
         return answered.verdict.isCorrect ? Theme.good : Theme.bad
     }
 

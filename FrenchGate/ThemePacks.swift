@@ -4,7 +4,7 @@ import SwiftUI
 /// The part of a theme that only the app needs: its home scene, its cast and what they say.
 struct ThemePack {
     enum Scene {
-        case castle(CastleColors), city, temple, monolith
+        case castle(CastleColors), city, temple, monolith, passage
     }
 
     struct Host {
@@ -44,9 +44,9 @@ struct ThemePack {
         switch id {
         case .medieval: medieval
         case .cyberpunk: cyberpunk
-        case .parchment: parchment
         case .olympus: olympus
         case .eclipse: eclipse
+        case .transhumans: transhumans
         }
     }
 
@@ -67,8 +67,6 @@ struct ThemePack {
     // MARK: The themes
 
     private static let medieval = ThemePack(scene: .castle(.moonlit), guardian: .knight, castColors: .storybook)
-
-    private static let parchment = ThemePack(scene: .castle(.sunlit), guardian: .knight, castColors: .storybook, icon: "AppIcon-Parchment")
 
     private static let cyberpunk = ThemePack(scene: .city, guardian: .robot, castColors: .neon, icon: "AppIcon-Cyberpunk", hosts: [
         .vocabulary: Host(.hacker, "Un mot de passe de plus.", "One more password."),
@@ -105,6 +103,18 @@ struct ThemePack {
         .sentences: Host(.voice, "Écoute. Je ne suis que du son.", "Listen. I am nothing but sound."),
         .mixed: Host(.mascot, "De tous les mondes à la fois.", "From every world at once."),
     ], goodAndEvil: (.mimicTrue, .mimicFalse))
+
+    private static let transhumans = ThemePack(scene: .passage, guardian: .lookout, castColors: .storybook, icon: "AppIcon-Transhumans", hosts: [
+        .vocabulary: Host(.reader, "Un livre de plus, mille mots de plus.", "One more book, a thousand more words."),
+        .verbs: Host(.courier, "Toujours en mouvement !", "Always on the move!"),
+        .nouns: Host(.shopper, "Le pain, la pomme, les poireaux.", "The bread, the apple, the leeks."),
+        .prepositions: Host(.gardener, "Derrière les feuilles, devant toi.", "Behind the leaves, in front of you."),
+        .adverbs: Host(.sprinter, "Vite, encore plus vite !", "Fast, even faster!"),
+        .cognates: Host(.masked, "Un ami ? Regarde sous le masque.", "A friend? Look under the mask."),
+        .grammar: Host(.tinkerers, "On démonte la phrase, puis on la remonte.", "We take the sentence apart, then put it back together."),
+        .sentences: Host(.caller, "Allô ? Raconte-moi tout.", "Hello? Tell me everything."),
+        .mixed: Host(.mascot, "Un peu de tout, sans atterrir !", "A bit of everything, without landing!"),
+    ], goodAndEvil: (.friend, .masked))
 }
 
 private func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color { Color(red: red, green: green, blue: blue) }
@@ -114,11 +124,6 @@ extension CastleColors {
         backStone: [rgb(0.36, 0.36, 0.62), rgb(0.52, 0.58, 0.80)], frontStone: [rgb(0.27, 0.27, 0.52), rgb(0.42, 0.50, 0.70)],
         gateStone: [rgb(0.45, 0.43, 0.70), rgb(0.60, 0.68, 0.84)], disc: [rgb(1.0, 0.90, 0.86), rgb(0.93, 0.68, 0.70)],
         hill: [rgb(0.33, 0.44, 0.46), rgb(0.20, 0.22, 0.42)], discMarks: rgb(0.86, 0.55, 0.62), light: rgb(0.98, 0.82, 0.77))
-
-    static let sunlit = CastleColors(
-        backStone: [rgb(0.80, 0.62, 0.50), rgb(0.90, 0.78, 0.62)], frontStone: [rgb(0.66, 0.42, 0.36), rgb(0.84, 0.68, 0.52)],
-        gateStone: [rgb(0.78, 0.58, 0.44), rgb(0.92, 0.80, 0.62)], disc: [rgb(1.0, 0.93, 0.66), rgb(0.98, 0.76, 0.46)],
-        hill: [rgb(0.55, 0.66, 0.38), rgb(0.40, 0.52, 0.30)], discMarks: rgb(0.98, 0.70, 0.40), light: rgb(1.0, 0.88, 0.52))
 }
 
 extension CastColors {

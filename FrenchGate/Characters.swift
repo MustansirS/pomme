@@ -10,6 +10,7 @@ enum CastMember: CaseIterable {
     case archivist, sentinel, sovereign, drifter, runner, mimic, architect, voice
     /// The mimic with one half of its mask lit up.
     case mimicTrue, mimicFalse
+    case reader, courier, shopper, gardener, sprinter, masked, friend, tinkerers, caller, lookout
     /// The theme's own creature.
     case mascot
 
@@ -26,10 +27,11 @@ enum CastMember: CaseIterable {
     /// Those with nothing to stand on.
     var floats: Bool { [.ghost, .drone, .hermes, .drifter, .architect].contains(self) }
 
-    /// Its name in Myths.xcassets, for those who are pictures rather than drawings.
+    /// Its name in Myths.xcassets or Ink.xcassets, for those who are pictures rather than drawings.
     var picture: String? {
         switch self {
-        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares: "\(self)"
+        case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares,
+             .reader, .courier, .shopper, .gardener, .sprinter, .masked, .friend, .tinkerers, .caller, .lookout: "\(self)"
         default: nil
         }
     }
@@ -99,6 +101,7 @@ enum CharacterArt {
         case .engineer: engineer(pen)
         case .dj: dj(pen)
         case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares: break
+        case .reader, .courier, .shopper, .gardener, .sprinter, .masked, .friend, .tinkerers, .caller, .lookout: break
         case .archivist, .sentinel, .sovereign, .drifter, .runner, .mimic, .mimicTrue, .mimicFalse, .architect, .voice: break
         case .mascot:
             Theme.look.mascot.drawSitting(context, wake: mood == .sad ? 0 : 1, show: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)

@@ -69,7 +69,8 @@ struct LivingScene: View {
             for (i, spot) in [(0.0, 0.20), (0.09, 0.32), (-0.08, 0.36), (0.17, 0.16)].enumerated() {
                 let r = 6.0 + Double(i % 2) * 2, x = (part * 1.4 - 0.2 + spot.0) * size.width
                 let y = (spot.1 + 0.05 * sin(time * 2 + Double(i))) * size.height
-                if case .temple = ThemePack.current.scene {
+                let hasGulls = switch ThemePack.current.scene { case .temple, .passage: true; default: false }
+                if hasGulls {
                     // Gulls, gliding more than they flap.
                     let dip = 0.35 + 0.35 * sin(time * 5 + Double(i))
                     let gull = Path { p in

@@ -4,14 +4,14 @@ import SwiftUI
 /// The themes to choose from. To add one: a case here, a `Look` in Looks.swift and a `ThemePack` in ThemePacks.swift.
 /// The compiler points out whatever is missing.
 enum ThemeID: String, CaseIterable, Identifiable, Sendable {
-    case medieval, cyberpunk, parchment, olympus, eclipse
+    case medieval, cyberpunk, olympus, eclipse, transhumans
     var id: Self { self }
 }
 
 /// The part of a theme that the app and the widget share: colours, lettering and shapes.
 struct Look: Sendable {
-    enum Corners: Sendable { case scooped, cut, round, notched }
-    enum Frame: Sendable { case vines, circuits, meander, orbits }
+    enum Corners: Sendable { case scooped, cut, round, notched, brushed }
+    enum Frame: Sendable { case vines, circuits, meander, orbits, strokes }
 
     let id: ThemeID
     let name, summary: String
@@ -41,6 +41,8 @@ struct Look: Sendable {
     let mascot: Mascot
     /// The moon or sun behind the widget's mascot, from top to bottom.
     let disc: [Color]
+    /// The word picked out in an example, where `action` looks too much like the text.
+    var highlight: Color?
 }
 
 /// Remembers the look in use. Views that read it are redrawn when it changes.
@@ -62,9 +64,12 @@ enum Theme {
     static var backgroundEnd: Color { look.backgroundEnd }
     static var panel: Color { look.panel }
     static var line: Color { look.line }
+    /// Around panels. Ink doesn't fade.
+    static var edge: Color { look.corners == .brushed ? line : line.opacity(0.55) }
     static var text: Color { look.text }
     static var muted: Color { look.muted }
     static var action: Color { look.action }
+    static var highlight: Color { look.highlight ?? look.action }
     static var good: Color { look.good }
     static var bad: Color { look.bad }
     static var accent: Color { look.accent }
