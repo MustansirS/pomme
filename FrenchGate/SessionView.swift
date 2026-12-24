@@ -121,6 +121,7 @@ struct SessionView: View {
                         if let change = model.changedWord { ChangedWord(change: change) }
                         let others = alternatives(answered)
                         if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
+                        ExamplesPanel(examples: Catalog.examples(for: answered.exercise.id))
                         if answered.showsWholeTense { TensePanel(tables: answered.tables.filter { $0.isAsked || $0.tense == .present }) }
                         HostView(host: answered.host, mood: answered.verdict.isCorrect ? .happy : .sad)
                             .frame(width: 130, height: 130)
@@ -377,6 +378,27 @@ private struct AlternativesPanel: View {
             result[range].underlineStyle = .single
         }
         return result
+    }
+}
+
+/// The word just asked, in sentences.
+private struct ExamplesPanel: View {
+    let examples: [Example]
+
+    var body: some View {
+        if !examples.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Examples").font(Theme.heading).foregroundStyle(Theme.muted)
+                ForEach(examples, id: \.self) { example in
+                    HStack(spacing: 8) {
+                        ExampleText(example: example)
+                        SpeakerButton(text: example.french)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .panel()
+        }
     }
 }
 

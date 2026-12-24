@@ -1,3 +1,4 @@
+import FrenchGateCore
 import SwiftUI
 
 /// Behind every screen.
@@ -28,6 +29,25 @@ struct GateButtonStyle: ButtonStyle {
             }
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// A sentence with the word picked out, and its translation.
+struct ExampleText: View {
+    let example: Example
+
+    var body: some View {
+        var word = AttributedString(example.word)
+        word.foregroundColor = Theme.action
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(AttributedString(example.before) + word + AttributedString(example.after)).font(Theme.body).foregroundStyle(Theme.text)
+            Text(example.english).font(Theme.caption).foregroundStyle(Theme.muted)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("example")
     }
 }
 

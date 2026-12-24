@@ -96,6 +96,7 @@ final class SessionFlowTests: XCTestCase {
         screenshot("3-missed")
         app.buttons["Continue"].tap()
         answerCurrentWord()
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "example").count, 2, "the word in two sentences")
         // Right first time, so the word is known from now on, unless the user would rather practise it.
         XCTAssertEqual(app.staticTexts["changed-word"].label, "Added to the words you know.")
         screenshot("4-correct")
@@ -442,6 +443,9 @@ final class SessionFlowTests: XCTestCase {
         app.otherElements["sort-card"].firstMatch.swipeRight(velocity: .fast)
         XCTAssertTrue(appears(app.staticTexts["This time: 1 known, 0 to learn"]))
         XCTAssertNotEqual(word.label, first)
+        XCTAssertTrue(app.staticTexts["last-word"].label.hasPrefix(first + " = "), "an example of the word just sorted")
+        XCTAssertTrue(app.descendants(matching: .any)["example"].firstMatch.exists)
+        screenshot("sort-11-example")
         let second = word.label
         app.otherElements["sort-card"].firstMatch.swipeLeft(velocity: .fast)
         XCTAssertTrue(appears(app.staticTexts["This time: 1 known, 1 to learn"]))
