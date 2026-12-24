@@ -1,0 +1,163 @@
+# Pomme: French Gate for iPhone
+
+**Instagram and YouTube stay closed until you finish a short French session.** Finish one and both open for 15 minutes. You can also turn the blocking off and use the app just to learn French.
+
+Everything works offline and stays on the phone: no account, no server, no tracking, no third-party code. It is a personal app, installed from Xcode with a free Apple account.
+
+The Android version is [androide](https://github.com/MustansirS/androide).
+
+| Locked | A right answer | Whole sentences | Every tense |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/home.jpg" width="200" alt="The home screen, with the castle gate closed"> | <img src="docs/answer.jpg" width="200" alt="A right answer, with the wizard cheering"> | <img src="docs/sentence.jpg" width="200" alt="A sentence with the wrong word struck out and other ways to say it"> | <img src="docs/tenses.jpg" width="200" alt="The same person of a verb in every tense"> |
+
+**Contents:** [What it does](#what-it-does) · [Install it](#install-it) · [Set up blocking](#set-up-blocking) · [How it decides what to ask](#how-it-decides-what-to-ask) · [How answers are checked](#how-answers-are-checked) · [Project layout](#project-layout) · [Change things](#change-things) · [Tests](#tests) · [Limits](#limits) · [Credits and licences](#credits-and-licences)
+
+## What it does
+
+### Nine sections, five levels
+
+One switch on the home screen sets the level for the whole app, from A1 to C1. You see exercises at your level and below. This is how many there are:
+
+| Section | What you practise | A1 | A2 | B1 | B2 | C1 |
+|---|---|--:|--:|--:|--:|--:|
+| Vocabulary | Words by theme | 142 | 318 | 555 | 780 | 892 |
+| Verbs | Infinitives, participles, 14 tenses | 876 | 3,880 | 7,633 | 11,649 | 13,193 |
+| Nouns | Gender, plurals, meanings | 78 | 141 | 186 | 222 | 240 |
+| Prepositions | Place, time, countries, *à* and *de* | 25 | 47 | 64 | 72 | 75 |
+| Adverbs | Meaning, forming, placing | 12 | 33 | 52 | 61 | 66 |
+| Cognates and faux amis | Friends and false friends | 16 | 37 | 54 | 66 | 72 |
+| Grammar | 17 topics, from articles to the subjunctive | 39 | 94 | 144 | 169 | 175 |
+| Sentences | Whole sentences, both ways | 543 | 1,136 | 1,676 | 2,116 | 2,145 |
+| Mixed | Any of the above in one session | | | | | |
+
+### Sessions you can shape
+
+Each section comes with ready-made sessions, and you can change, delete or add your own. A session has:
+
+- 1 to 50 exercises, in either direction or both
+- its own topics, and for verbs its own tenses and verb groups
+- relaxed, normal or strict checking
+- 5 to 120 minutes of unlocked time, or none if it is only for practice
+
+### The rest
+
+- **Your skills** shows what is weak and what is strong, with a session made from your weak spots.
+- **Sort words** lets you swipe away words you already know. They come back only as an occasional check.
+- **Conjugation tables** appear after a verb answer, so you see the form among the others.
+- **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
+- **Widgets** for the Lock Screen and Home Screen show a new word every ten minutes.
+- **Four themes**, each with its own scene, characters, lettering and app icon: Medieval, Cyberpunk, Parchment and Greek Myths.
+
+| Medieval | Cyberpunk | Parchment | Greek Myths |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/medieval.jpg" width="200" alt="The Medieval theme"> | <img src="docs/cyberpunk.jpg" width="200" alt="The Cyberpunk theme"> | <img src="docs/parchment.jpg" width="200" alt="The Parchment theme"> | <img src="docs/greek-myths.jpg" width="200" alt="The Greek Myths theme"> |
+
+## Install it
+
+You need a Mac with Xcode, an iPhone with iOS 17 or later, and a cable. A free Apple account is enough.
+
+1. Open `FrenchGate.xcodeproj` in Xcode.
+2. In the left column, click the blue **FrenchGate** at the top. Open **Signing & Capabilities**.
+3. For the targets **FrenchGate** and **FrenchGateWidget**, tick **Automatically manage signing** and set **Team** to your name (Personal Team).
+4. Connect the iPhone, unlock it, and trust the Mac if asked. On the iPhone, turn on **Settings › Privacy & Security › Developer Mode**.
+5. At the top of the Xcode window, choose your iPhone from the list of devices, then press **▶**.
+6. If the iPhone refuses to open the app, go to **Settings › General › VPN & Device Management** and trust your account.
+
+With a free account **the app stops opening after 7 days**. Connect the iPhone and press ▶ again. Your progress is kept, as long as you don't delete the app.
+
+If Xcode says the app's identifier is taken, change `com.frenchgate.personal` to something of your own. It appears in the targets' settings, and as `group.com.frenchgate.personal` in the App Group that the app and the widget share.
+
+## Set up blocking
+
+Apple reserves real app blocking for paid developer accounts, so French Gate uses the Shortcuts app instead. You build this once, in about five minutes. The app shows the same steps under **Set up blocking**, and tells you when it is connected.
+
+1. In Shortcuts, go to **Automation** and make a new one.
+2. Pick **App** and choose Instagram and YouTube. Tick **Is Opened**, untick **Is Closed**, and choose **Run Immediately**.
+3. Start from blank, and add French Gate's action **Are My Apps Unlocked?**
+4. Below it, add an **If**. Leave it as "If Are My Apps Unlocked? is Yes".
+5. Add French Gate's action **Start French Session**, and drag it between **Otherwise** and **End If**.
+6. Tap **Done** and open Instagram. You should land in a French session.
+
+```mermaid
+flowchart LR
+    A[You open Instagram] --> B{Are My Apps<br>Unlocked?}
+    B -- Yes --> C[Instagram stays open]
+    B -- No --> D[French Gate starts a session]
+    D -- Finished --> E[Both apps open<br>for the time you earned]
+    D -- Left early --> F[Still locked. You can carry on<br>within 10 minutes]
+```
+
+To stop blocking for a while, use the switch in the app's settings. The automation can stay.
+
+## How it decides what to ask
+
+- **New material** comes from your own level first.
+- **Reviews** come back after a day, then less and less often. Something counts as *learned* once you have got it right three times over at least four days.
+- **Skills** such as "Imparfait" or "Nouns: Gender" get a score in which recent answers count more. They are shared: missing the imparfait in Verbs also brings up sentences that use it.
+- **Lean towards**, in the session editor, sets the mix: balanced, weak spots, new material or reviews.
+- Only the **first try** counts. Unless you turn it off, a missed exercise returns later in the same session until it is right.
+
+## How answers are checked
+
+| Checking | Small typo | Missing accent | Casual French (*J'aime pas*) |
+|---|---|---|---|
+| Relaxed | forgiven | forgiven | accepted |
+| Normal | forgiven in sentences, and pointed out | forgiven, and pointed out | shown the written form |
+| Strict | wrong | wrong | shown the written form |
+
+Verb and grammar forms must always be exact: *parle* is never accepted for *parlé*.
+
+For sentences, any correct wording should count. The app works out question forms, *tu* or *vous*, *nous* or *on*, and *je vais faire* or *je ferai*, and about 1,650 sentences have more answers added by hand. Slang words are marked as slang. When the app still misses a correct answer, **I was right** makes it count from then on.
+
+## Project layout
+
+```
+FrenchGateCore/       The rules and all French content. No screens, so it can be tested on the Mac in seconds.
+  Sources/FrenchGateCore/   Exercises, conjugation, answer checking, reviews, skills, unlocking
+  Sources/WordDeck/         The small part the widget needs
+FrenchGate/           The app: screens, drawings, themes, storage, Shortcuts actions
+FrenchGateWidget/     The widgets
+FrenchGateUITests/    Tests that use the app like a person would
+tools/                Scripts for tests, sentences and pictures
+PLAN.md               What is built, what is next, and decisions made
+```
+
+It is written in Swift 6 with SwiftUI and SwiftData.
+
+## Change things
+
+| To | Do this |
+|---|---|
+| Add words | Add `french = english` lines in `VocabularyContent.swift` or `MoreVocabulary.swift`. Separate several right answers with ` / ` |
+| Correct a sentence, or accept more answers | Edit `Resources/more_answers.tsv`. Its first lines explain the format |
+| Remove a sentence | Add its Tatoeba number to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py` |
+| Mark a word as slang | Add it in `Slang.swift` |
+| Add a theme | A name in `Theme.swift`, colours and lettering in `Looks.swift`, scene and cast in `ThemePacks.swift`. It won't build until everything required is there |
+| Add pictures | `swift tools/add_pictures.swift FOLDER CATALOG "file name=name in app=size"` |
+
+A change to the content or rules has to be made in [androide](https://github.com/MustansirS/androide) too.
+
+## Tests
+
+```
+swift test --package-path FrenchGateCore                 # the rules, on the Mac
+bash tools/test.sh OUTPUT_FOLDER SIMULATOR SIMULATOR SIMULATOR   # everything
+```
+
+The second also uses the app in three simulators at once and builds it for the iPhone. `xcrun simctl list devices` lists the simulators' ids. Screenshots of most screens are saved with the results.
+
+## Limits
+
+- The gate checks when an app **opens**. If time runs out while you are already in Instagram, it closes the next time you open it.
+- Websites are not blocked, and anyone can switch the automation off. It is a nudge, not a lock.
+- Progress lives only on the phone. Deleting the app deletes it, and there is no export yet.
+- B1 and above have few exercises in some topics.
+- There is no C2.
+
+`PLAN.md` lists what has been tried on a real iPhone and what has only been tested in the simulator.
+
+## Credits and licences
+
+- Most sentences come from [Tatoeba](https://tatoeba.org), written and translated by its volunteers, under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Some were given extra accepted answers.
+- The pictures in Greek Myths were bought from the Etsy seller terrafique. **Keep this repository private** until that licence has been checked for sharing. The original files are not in it.
+- The other drawings are drawn in code, and the remaining content was written for this app. Levels follow common CEFR practice but are a judgement.
