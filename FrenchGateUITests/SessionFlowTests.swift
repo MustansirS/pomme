@@ -436,6 +436,9 @@ final class SessionFlowTests: XCTestCase {
         row.tap()
         let word = app.staticTexts["word"], tally = app.staticTexts["tally"]
         XCTAssertTrue(appears(word))
+        let examples = app.descendants(matching: .any).matching(identifier: "example")
+        XCTAssertEqual(examples.count, 1, "the word in a sentence, on its card")
+        let firstExample = examples.firstMatch.label
         screenshot("sort-1")
 
         // One swipe each way, then the buttons.
@@ -443,9 +446,9 @@ final class SessionFlowTests: XCTestCase {
         app.otherElements["sort-card"].firstMatch.swipeRight(velocity: .fast)
         XCTAssertTrue(appears(app.staticTexts["This time: 1 known, 0 to learn"]))
         XCTAssertNotEqual(word.label, first)
-        XCTAssertTrue(app.staticTexts["last-word"].label.hasPrefix(first + " = "), "an example of the word just sorted")
-        XCTAssertTrue(app.descendants(matching: .any)["example"].firstMatch.exists)
-        screenshot("sort-11-example")
+        XCTAssertEqual(examples.count, 1, "none for the word just sorted")
+        XCTAssertNotEqual(examples.firstMatch.label, firstExample)
+        screenshot("sort-11-next")
         let second = word.label
         app.otherElements["sort-card"].firstMatch.swipeLeft(velocity: .fast)
         XCTAssertTrue(appears(app.staticTexts["This time: 1 known, 1 to learn"]))
