@@ -39,17 +39,18 @@ struct GateButtonStyle: ButtonStyle {
 /// A sentence with the word picked out, and its translation.
 struct ExampleText: View {
     let example: Example
+    var alignment = HorizontalAlignment.leading
 
     var body: some View {
         var word = AttributedString(example.word)
         word.foregroundColor = Theme.highlight
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: alignment, spacing: 2) {
             Text(AttributedString(example.before) + word + AttributedString(example.after)).font(Theme.body).foregroundStyle(Theme.text)
             Text(example.english).font(Theme.caption).foregroundStyle(Theme.muted)
         }
-        .multilineTextAlignment(.leading)
+        .multilineTextAlignment(alignment == .center ? .center : .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("example")
     }

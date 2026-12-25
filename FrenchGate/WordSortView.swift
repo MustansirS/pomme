@@ -29,14 +29,12 @@ struct WordSortView: View {
             }
             Spacer(minLength: 0)
             if let word {
-                // On a small screen the card gives way to the example.
                 card(word).layoutPriority(1)
             } else {
                 SittingMascot(wake: 1, flame: 1).frame(height: 170)
                 Text("You've sorted every word there is.").font(Theme.body).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
-            if let last = history.last { lastWord(last.word) }
             Text(tally)
                 .font(Theme.caption).foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
@@ -75,9 +73,16 @@ struct WordSortView: View {
 
     private func card(_ word: Entry) -> some View {
         let pull = min(1, abs(offset.width) / 110)
-        return WordFace(word: word)
-            .frame(maxWidth: .infinity, minHeight: 160, maxHeight: 230)
+        return VStack(spacing: 0) {
+            WordFace(word: word)
+            // The shorter one, so that the card fits on a small screen.
+            if let example = Catalog.examples(for: word.id).min(by: { $0.french.count < $1.french.count }) {
+                ExampleText(example: example, alignment: .center).padding(.bottom, 24)
+            }
+        }
             .padding(.horizontal, 30)
+            // Much the same height for every word.
+            .frame(maxWidth: .infinity, minHeight: 270)
             .background(Theme.panel, in: PlateCorners())
             .overlay { CornerFrame(corner: 72) }
             .overlay(alignment: offset.width > 0 ? .topLeading : .topTrailing) {
@@ -108,21 +113,6 @@ struct WordSortView: View {
             .transition(isStill ? .identity : .scale(scale: 0.9).combined(with: .opacity))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("sort-card")
-    }
-
-    /// The word just sorted, in a sentence. The shorter one, to leave room for the card.
-    @ViewBuilder private func lastWord(_ word: Entry) -> some View {
-        if let example = Catalog.examples(for: word.id).min(by: { $0.french.count < $1.french.count }) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("\(word.answers(in: .french)[0]) = \(word.answers(in: .english).prefix(2).joined(separator: " / "))")
-                    .font(Theme.caption).foregroundStyle(Theme.muted)
-                    .accessibilityIdentifier("last-word")
-                ExampleText(example: example)
-            }
-            // Much the same height for every word, so that the card stays where it is.
-            .frame(minHeight: 72, alignment: .top)
-            .panel()
-        }
     }
 
     private var tally: String {
