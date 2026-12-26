@@ -4,7 +4,9 @@ import SwiftUI
 /// The themes to choose from. To add one: a case here, a `Look` in Looks.swift and a `ThemePack` in ThemePacks.swift.
 /// The compiler points out whatever is missing.
 enum ThemeID: String, CaseIterable, Identifiable, Sendable {
-    case medieval, cyberpunk, olympus, eclipse, transhumans, catKing
+    case transhumans, medieval, cyberpunk, olympus, eclipse, catKing
+    /// In use until the user chooses one. Its icon is the main one in Assets.xcassets.
+    static let standard = transhumans
     var id: Self { self }
 }
 
@@ -50,7 +52,7 @@ struct Look: Sendable {
 private final class CurrentLook: @unchecked Sendable {
     // Only ever changed on the main thread, by the user or as a widget starts.
     static let shared = CurrentLook()
-    var look = Look.medieval
+    var look = Look.named(.standard)
 }
 
 /// The current theme's colours and fonts.

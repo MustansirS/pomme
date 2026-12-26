@@ -345,7 +345,7 @@
 		F6A7E0000000000000000011 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Cyberpunk AppIcon-Eclipse AppIcon-Olympus AppIcon-Transhumans AppIcon-CatKing";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Medieval AppIcon-Cyberpunk AppIcon-Eclipse AppIcon-Olympus AppIcon-Transhumans AppIcon-CatKing";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Support/SharedWords.entitlements;
@@ -374,7 +374,7 @@
 		F6A7E0000000000000000012 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Cyberpunk AppIcon-Eclipse AppIcon-Olympus AppIcon-Transhumans AppIcon-CatKing";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Medieval AppIcon-Cyberpunk AppIcon-Eclipse AppIcon-Olympus AppIcon-Transhumans AppIcon-CatKing";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Support/SharedWords.entitlements;

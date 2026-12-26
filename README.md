@@ -50,7 +50,7 @@ Each section comes with ready-made exercises, and you can change, delete or add 
 - **Conjugation tables** appear after a verb answer, so you see the form among the others.
 - **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
 - **Widgets** for the Lock Screen and Home Screen show a new word every ten minutes.
-- **Six themes**, each with its own scene, characters, lettering and app icon: Medieval, Cyberpunk, Greek Myths, Eclipse, Transhumans and Cat King.
+- **Six themes**, each with its own scene, characters, lettering and app icon: Transhumans (the one you start with), Medieval, Cyberpunk, Greek Myths, Eclipse and Cat King.
 
 | Medieval | Cyberpunk | Greek Myths | Eclipse | Transhumans | Cat King |
 |:-:|:-:|:-:|:-:|:-:|:-:|

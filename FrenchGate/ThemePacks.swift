@@ -67,7 +67,7 @@ struct ThemePack {
 
     // MARK: The themes
 
-    private static let medieval = ThemePack(scene: .castle(.moonlit), guardian: .knight, castColors: .storybook)
+    private static let medieval = ThemePack(scene: .castle(.moonlit), guardian: .knight, castColors: .storybook, icon: "AppIcon-Medieval")
 
     private static let cyberpunk = ThemePack(scene: .city, guardian: .robot, castColors: .neon, icon: "AppIcon-Cyberpunk", hosts: [
         .vocabulary: Host(.hacker, "Un mot de passe de plus.", "One more password."),
@@ -105,7 +105,7 @@ struct ThemePack {
         .mixed: Host(.mascot, "De tous les mondes à la fois.", "From every world at once."),
     ], goodAndEvil: (.mimicTrue, .mimicFalse))
 
-    private static let transhumans = ThemePack(scene: .passage, guardian: .lookout, castColors: .storybook, icon: "AppIcon-Transhumans", hosts: [
+    private static let transhumans = ThemePack(scene: .passage, guardian: .lookout, castColors: .storybook, hosts: [
         .vocabulary: Host(.reader, "Un livre de plus, mille mots de plus.", "One more book, a thousand more words."),
         .verbs: Host(.courier, "Toujours en mouvement !", "Always on the move!"),
         .nouns: Host(.shopper, "Le pain, la pomme, les poireaux.", "The bread, the apple, the leeks."),
