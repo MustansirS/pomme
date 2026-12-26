@@ -4,8 +4,8 @@ public enum Gender: Sendable { case masculine, feminine, both }
 
 /// What a list needs to know about a word besides its meaning.
 public struct WordFacts: Sendable {
-    /// What the word is about, such as "Food and drink".
-    public let topic: String
+    /// What the word is about, such as "Food and drink". The main one comes first.
+    public let topics: [String]
     /// Only nouns have one. A plural has the gender of its singular.
     public let gender: Gender?
     /// Only for a word taught in the plural, whether or not the app teaches the singular too.
@@ -36,25 +36,26 @@ public enum WordList {
     /// - Parameter words: newest first.
     public static func arrange(_ words: [Entry], order: Order, by grouping: Grouping) -> [Group] {
         let sorted = pluralsBesideSingulars(order == .newest ? words : words.map { ($0, sortKey($0)) }.sorted { $0.1.lexicographicallyPrecedes($1.1) }.map(\.0))
-        let groups = Dictionary(grouping: sorted) { title(of: $0, by: grouping) }
+        // A word with several topics stands under each of them.
+        let groups = Dictionary(grouping: sorted.flatMap { word in titles(of: word, by: grouping).map { (title: $0, word: word) } }, by: \.title)
         let titles = switch grouping {
         case .none: [""]
         case .gender: ["Masculine nouns", "Feminine nouns", "Nouns that can be both", "Other words"]
         case .topic: topics + [ownWords]
         }
-        return titles.compactMap { title in groups[title].map { Group(title: title, words: $0) } }
+        return titles.compactMap { title in groups[title].map { Group(title: title, words: $0.map(\.word)) } }
     }
 
-    private static func title(of word: Entry, by grouping: Grouping) -> String {
+    private static func titles(of word: Entry, by grouping: Grouping) -> [String] {
         switch grouping {
-        case .none: ""
-        case .topic: word.facts?.topic ?? ownWords
+        case .none: [""]
+        case .topic: word.facts?.topics ?? [ownWords]
         case .gender:
             switch word.facts?.gender {
-            case .masculine: "Masculine nouns"
-            case .feminine: "Feminine nouns"
-            case .both: "Nouns that can be both"
-            case nil: "Other words"
+            case .masculine: ["Masculine nouns"]
+            case .feminine: ["Feminine nouns"]
+            case .both: ["Nouns that can be both"]
+            case nil: ["Other words"]
             }
         }
     }
@@ -78,12 +79,12 @@ public enum WordList {
     }
 
     /// Every topic in alphabetical order.
-    public static let topics = Set(facts.values.map(\.topic)).sorted()
+    public static let topics = Set(facts.values.flatMap(\.topics)).sorted()
 
-    /// By the word as it is shown. Each line: `French|topic|gender|singular`.
+    /// By the word as it is shown. Each line: `French|topic;topic|gender|singular`.
     static let facts: [String: WordFacts] = Dictionary(TatoebaContent.lines(of: "words").filter { !$0.hasPrefix("#") }.map { line in
         let fields = line.components(separatedBy: "|")
         let gender: Gender? = fields.count > 2 ? ["m": .masculine, "f": .feminine, "mf": .both][fields[2]] : nil
-        return (fields[0], WordFacts(topic: fields[1], gender: gender, singular: fields.count > 3 ? fields[3] : nil))
+        return (fields[0], WordFacts(topics: fields[1].components(separatedBy: ";"), gender: gender, singular: fields.count > 3 ? fields[3] : nil))
     }, uniquingKeysWith: { first, _ in first })
 }

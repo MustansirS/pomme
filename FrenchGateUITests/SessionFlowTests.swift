@@ -225,7 +225,10 @@ final class SessionFlowTests: XCTestCase {
             app.buttons["Settings"].tap()
             let toggle = app.switches["Block Instagram and YouTube"].firstMatch
             XCTAssertTrue(appears(toggle))
+            // Taps are ignored while the page is still sliding in.
+            Thread.sleep(forTimeInterval: 0.7)
             toggle.switches.firstMatch.tap()
+            XCTAssertEqual(toggle.value as? String, blocking ? "1" : "0")
             goBack()
             XCTAssertTrue(appears(app.buttons["Level A1"]))
             // The home screen may still show its old state for a moment.
@@ -509,11 +512,12 @@ final class SessionFlowTests: XCTestCase {
         app.buttons["topic"].firstMatch.tap()
         let topic = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".+ \\([0-9]+\\)")).firstMatch
         XCTAssertTrue(appears(topic))
-        // The menu may still be opening.
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: topic)], timeout: 5), .completed)
+        // The menu may still be opening. A long one says its rows can't be tapped, so it goes by their place on the screen.
+        for _ in 0..<20 where !topic.frame.midY.isFinite { Thread.sleep(forTimeInterval: 0.1) }
+        Thread.sleep(forTimeInterval: 0.5)
         let topicSize = min(10, Int(topic.label.split(separator: "(").last!.dropLast())!)
         screenshot("test-2-topics")
-        topic.tap()
+        topic.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(appears(app.buttons["Test me on \(topicSize) \(topicSize == 1 ? "word" : "words")"]))
         app.buttons["topic"].firstMatch.tap()
         app.buttons["Any topic"].tap()
@@ -579,6 +583,105 @@ final class SessionFlowTests: XCTestCase {
         let row = app.buttons["sort"]
         scroll(to: row)
         XCTAssertTrue(row.label.contains("1 marked as known"), row.label)
+    }
+
+    /// With made-up ears that hear every trick only when they listen freely.
+    func testSpeakingTest() {
+        app.launchArguments += ["-madeUpEars", "YES"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        app.buttons["Settings"].tap()
+        let row = app.buttons["speaking-test"]
+        scroll(to: row)
+        row.tap()
+        for (index, line) in Spoken.lines.enumerated() {
+            XCTAssertTrue(appears(app.staticTexts["\(index + 1) of 20"]))
+            XCTAssertEqual(app.staticTexts["say"].label, line.say)
+            app.buttons["Speak"].tap()
+            XCTAssertTrue(appears(app.buttons["Next"]))
+            if line.isTrick {
+                XCTAssertTrue(app.staticTexts["trick"].exists)
+                screenshot("speaking-1-trick")
+            }
+            app.buttons["Next"].tap()
+        }
+        XCTAssertTrue(appears(app.staticTexts["Listening freely: 20 of 20"]))
+        XCTAssertTrue(app.staticTexts["Knowing the answer: 16 of 20"].exists)
+        screenshot("speaking-2-results")
+        app.buttons["Copy the results"].tap()
+    }
+
+    /// The made-up ears always hear "zut 2 fois".
+    func testAnsweringBySpeaking() {
+        app.launchArguments += ["-madeUpEars", "YES", "-blockingOn", "NO"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        let microphone = app.buttons["microphone"], field = app.descendants(matching: .any)["answer"].firstMatch
+        open("sentences")
+        start("Into French")
+        XCTAssertFalse(microphone.exists, "off until it is turned on")
+        app.buttons["Leave"].tap()
+        XCTAssertTrue(appears(app.buttons["session-Into French"]))
+        goBack()
+        app.swipeDown()
+        app.swipeDown()
+        app.buttons["Settings"].tap()
+        let toggle = app.switches["Answer by speaking"].firstMatch
+        scroll(to: toggle)
+        Thread.sleep(forTimeInterval: 0.7)
+        XCTAssertEqual(toggle.value as? String, "0")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        screenshot("speaking-3-setting")
+        goBack()
+
+        open("sentences")
+        start("Into French")
+        XCTAssertTrue(appears(microphone))
+        screenshot("speaking-4-button")
+        microphone.tap()
+        expectation(for: NSPredicate(format: "value == 'zut deux fois'"), evaluatedWith: field)
+        waitForExpectations(timeout: 5)
+        XCTAssertFalse(app.buttons["Continue"].exists, "nothing is checked until the user says so")
+        screenshot("speaking-5-heard")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(appears(app.buttons["Continue"]))
+        XCTAssertFalse(microphone.exists)
+        app.buttons["Continue"].tap()
+        // Typing still works as before.
+        answerCurrentWord()
+        XCTAssertFalse(app.buttons["I was right"].exists)
+        app.buttons["Continue"].tap()
+        app.buttons["Leave"].tap()
+        XCTAssertTrue(appears(app.buttons["session-Into English"]))
+        start("Into English")
+        XCTAssertFalse(microphone.exists, "the answer is in English")
+    }
+
+    func testAWordStandsUnderEachOfItsTopics() {
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Level A1"], within: 10))
+        app.open(URL(string: "frenchgate://word?id=word/le%20poisson")!)
+        XCTAssertTrue(appears(app.buttons["I know this"], within: 10))
+        app.buttons["I know this"].tap()
+        XCTAssertTrue(app.buttons["I know this"].waitForNonExistence(timeout: 5))
+        scroll(to: app.buttons["sort"])
+        app.buttons["sort"].tap()
+        XCTAssertTrue(appears(app.buttons["known-words"]))
+        app.buttons["known-words"].tap()
+        XCTAssertTrue(appears(app.buttons["grouping"].firstMatch))
+        app.buttons["grouping"].firstMatch.tap()
+        app.buttons["By topic"].tap()
+        app.swipeUp()
+        XCTAssertTrue(appears(app.staticTexts["Animals (1)"]))
+        XCTAssertTrue(app.staticTexts["Food and drink (1)"].exists)
+        app.swipeUp()
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == 'Undo le poisson'")).count, 2)
+        screenshot("test-two-topics")
+        // It is one word, so taking it back once empties the list.
+        app.buttons["Undo le poisson"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Animals (1)"].waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Food and drink (1)"].exists)
     }
 
     func testSwitchingThemes() {

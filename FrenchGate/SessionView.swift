@@ -34,6 +34,12 @@ struct SessionView: View {
     @State private var typed = ""
     /// The word just answered, kept on screen while its feedback is read.
     @State private var answered: Answered?
+    @State private var ears = makeEars()
+    @State private var isListening = false
+    /// The microphone takes a moment to start.
+    @State private var isMicrophoneOn = false
+    @State private var heardNothing = false
+    @State private var listening: Task<Void, Never>?
     @FocusState private var fieldFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -83,34 +89,43 @@ struct SessionView: View {
                                 .transition(.opacity)
                             }
                         }
-                        TextField("Your answer", text: $typed,
-                                  prompt: Text("Your answer").foregroundStyle(Theme.muted), axis: .vertical)
-                            .lineLimit(1...4)
-                            .font(.system(.title3, design: Theme.look.body))
-                            // Once checked, the same text is drawn on top with the wrong words marked.
-                            .foregroundStyle(answered?.comparison == nil ? Theme.text : .clear)
-                            .tint(Theme.action)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .submitLabel(.done)
-                            .focused($fieldFocused)
-                            .disabled(answered != nil)
-                            // A field that can grow treats Return as a new line, so it is caught here.
-                            .onChange(of: typed) { _, text in
-                                guard text.contains("\n") else { return }
-                                typed = text.replacing("\n", with: "")
-                                check(typed)
-                            }
-                            .accessibilityIdentifier("answer")
-                            .overlay(alignment: .topLeading) {
-                                if let pieces = answered?.comparison?.typed {
-                                    Text(pieces.marked(in: Theme.bad, strikesOut: true))
-                                        .font(.system(.title3, design: Theme.look.body))
-                                        .foregroundStyle(Theme.text)
-                                        .accessibilityHidden(true)
+                        HStack(alignment: .top, spacing: 8) {
+                            TextField("Your answer", text: $typed,
+                                      prompt: Text("Your answer").foregroundStyle(Theme.muted), axis: .vertical)
+                                .lineLimit(1...4)
+                                .font(.system(.title3, design: Theme.look.body))
+                                // Once checked, the same text is drawn on top with the wrong words marked.
+                                .foregroundStyle(answered?.comparison == nil ? Theme.text : .clear)
+                                .tint(Theme.action)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.done)
+                                .focused($fieldFocused)
+                                .disabled(answered != nil || isListening)
+                                // A field that can grow treats Return as a new line, so it is caught here.
+                                .onChange(of: typed) { _, text in
+                                    guard text.contains("\n") else { return }
+                                    typed = text.replacing("\n", with: "")
+                                    check(typed)
                                 }
-                            }
-                            .panel(edge: fieldEdge)
+                                .accessibilityIdentifier("answer")
+                                .overlay(alignment: .topLeading) {
+                                    if let pieces = answered?.comparison?.typed {
+                                        Text(pieces.marked(in: Theme.bad, strikesOut: true))
+                                            .font(.system(.title3, design: Theme.look.body))
+                                            .foregroundStyle(Theme.text)
+                                            .accessibilityHidden(true)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity)
+                            if answered == nil, model.answersBySpeaking, exercise.answerLanguage == .french { microphone(for: exercise) }
+                        }
+                        .panel(edge: fieldEdge)
+                        if answered == nil, isListening || heardNothing {
+                            Text(!isListening ? "I heard nothing. Try again, or type it." : isMicrophoneOn ? "Listening… Tap the button when you are done." : "Getting ready…")
+                                .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                                .accessibilityIdentifier("listening")
+                        }
                     }
                     if let answered {
                         FeedbackView(verdict: answered.verdict, exercise: answered.exercise, comparison: answered.comparison, isOwnAnswer: answered.isOwnAnswer,
@@ -144,9 +159,10 @@ struct SessionView: View {
                     } else {
                         Button("Check") { check(typed) }
                             .buttonStyle(GateButtonStyle())
-                            .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
+                            .disabled(isListening || typed.trimmingCharacters(in: .whitespaces).isEmpty)
                         Button("I don't know") { submit("") }
                             .buttonStyle(GateButtonStyle(kind: .outlined))
+                            .disabled(isListening)
                     }
                 }
                 .padding(.horizontal, 24)
@@ -176,7 +192,46 @@ struct SessionView: View {
             try? await Task.sleep(for: .seconds(0.4))
             if !Task.isCancelled, answered == nil { readQuestion() }
         }
-        .onDisappear { Speaker.shared.stop() }
+        .onDisappear {
+            Speaker.shared.stop()
+            ears.stop()
+            listening?.cancel()
+        }
+    }
+
+    private func microphone(for exercise: Exercise) -> some View {
+        Button { isListening ? ears.stop() : listen(for: exercise) } label: {
+            Image(systemName: isListening ? "stop.circle.fill" : "mic.fill")
+                .font(.system(size: isListening ? 26 : 20, weight: .semibold))
+                .foregroundStyle(Theme.action)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -8)
+        .accessibilityLabel(isListening ? "Stop listening" : "Answer by speaking")
+        .accessibilityIdentifier("microphone")
+    }
+
+    /// Only fills in the answer box. Checking it stays up to the user, so being misheard never counts.
+    private func listen(for exercise: Exercise) {
+        Speaker.shared.stop()
+        fieldFocused = false
+        heardNothing = false
+        isMicrophoneOn = false
+        isListening = true
+        listening = Task {
+            do {
+                let heard = try await ears.listen(hint: nil) { isMicrophoneOn = true }
+                let text = Spoken.written(heard.freely, accepted: exercise.accepted)
+                if !Task.isCancelled {
+                    if text.isEmpty { heardNothing = true } else { typed = text }
+                }
+            } catch {
+                if !Task.isCancelled { model.errorMessage = error.localizedDescription }
+            }
+            isListening = false
+        }
     }
 
     /// In a mixed session, each question brings the host of its own section.
@@ -268,6 +323,7 @@ struct SessionView: View {
         } else {
             answered = nil
             typed = ""
+            heardNothing = false
             fieldFocused = true
             readQuestion()
         }

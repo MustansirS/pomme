@@ -43,7 +43,9 @@ Each section comes with ready-made sessions, and you can change, delete or add y
 
 - **Your skills** shows what is weak and what is strong, with a session made from your weak spots.
 - **Sort words** lets you swipe away words you already know. Words you get right on the first try in practice join them. They come back only as an occasional check, or when you test yourself on them.
-- **Words you know** can be sorted from A to Z, grouped by gender or by one of 20 topics, and tested by kind or topic.
+- **Answer by speaking** (off until you turn it on in Settings) adds a microphone button wherever the answer is in French. It fills in the answer box and you check it yourself, so being misheard never counts against you. It goes by sound, so it can't tell "parle" from "parlent": what sounds right is written right.
+- **Speaking test** (in Settings): say 20 things, four of them deliberately wrong, and see how well your phone understands you. Both use the iPhone's own speech recognition, and only the part that works without sending anything to Apple.
+- **Words you know** can be sorted from A to Z, grouped by gender or by 21 topics, and tested by kind or topic.
 - **Example sentences** with translations show every word in use, after you answer, on the card while you sort it, and in the list of words you know.
 - **Conjugation tables** appear after a verb answer, so you see the form among the others.
 - **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
@@ -132,7 +134,7 @@ It is written in Swift 6 with SwiftUI and SwiftData.
 |---|---|
 | Add words | Add `french = english` lines in `VocabularyContent.swift` or `MoreVocabulary.swift`. Separate several right answers with ` / ` |
 | Correct a sentence, or accept more answers | Edit `Resources/more_answers.tsv`. Its first lines explain the format |
-| Correct a word's topic or gender | Edit `Resources/words.tsv`: `French\|topic\|gender\|singular of a plural`. Every new word needs a line, and the tests name any that is missing |
+| Correct a word's topics or gender | Edit `Resources/words.tsv`: `French\|topic;topic\|gender\|singular of a plural`. Every new word needs a line, and the tests name any that is missing |
 | Remove a sentence | Add its Tatoeba number to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py` |
 | Mark a word as slang | Add it in `Slang.swift` |
 | Add a theme | A name in `Theme.swift`, colours and lettering in `Looks.swift`, scene and cast in `ThemePacks.swift`. It won't build until everything required is there |
