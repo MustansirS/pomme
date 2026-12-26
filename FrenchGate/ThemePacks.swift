@@ -4,7 +4,7 @@ import SwiftUI
 /// The part of a theme that only the app needs: its home scene, its cast and what they say.
 struct ThemePack {
     enum Scene {
-        case castle(CastleColors), city, temple, monolith, passage
+        case castle(CastleColors), city, temple, monolith, passage, nailedGate
     }
 
     struct Host {
@@ -47,6 +47,7 @@ struct ThemePack {
         case .olympus: olympus
         case .eclipse: eclipse
         case .transhumans: transhumans
+        case .catKing: catKing
         }
     }
 
@@ -115,6 +116,18 @@ struct ThemePack {
         .sentences: Host(.caller, "Allô ? Raconte-moi tout.", "Hello? Tell me everything."),
         .mixed: Host(.mascot, "Un peu de tout, sans atterrir !", "A bit of everything, without landing!"),
     ], goodAndEvil: (.friend, .masked))
+
+    private static let catKing = ThemePack(scene: .nailedGate, guardian: .nailLord, castColors: .storybook, icon: "AppIcon-CatKing", hosts: [
+        .vocabulary: Host(.astronomer, "Chaque mot est une planète.", "Every word is a planet."),
+        .verbs: Host(.rook, "Au travail ! Je creuse.", "To work! I'm digging."),
+        .nouns: Host(.wanderer, "Le ou la ? Je reste de marbre.", "Le or la? I remain stony-faced."),
+        .prepositions: Host(.devil, "Dedans, dehors, en morceaux.", "Inside, outside, in pieces."),
+        .adverbs: Host(.rocketeer, "Vite ! Droit vers le ciel !", "Quick! Straight up to the sky!"),
+        .cognates: Host(.hare, "Moi, un ami ? Bien sûr…", "Me, a friend? Of course…"),
+        .grammar: Host(.shaman, "La grammaire, c'est de la magie.", "Grammar is magic."),
+        .sentences: Host(.dreamer, "J'ai rêvé d'une longue phrase.", "I dreamt of a long sentence."),
+        .mixed: Host(.mascot, "Un peu de tout. Je suis un chat.", "A bit of everything. I'm a cat."),
+    ], goodAndEvil: (.catKing, .hare))
 }
 
 private func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color { Color(red: red, green: green, blue: blue) }

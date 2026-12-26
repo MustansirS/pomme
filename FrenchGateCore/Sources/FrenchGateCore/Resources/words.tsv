@@ -1,0 +1,1091 @@
+# Every word one can sort: French|topic|gender of a noun: m, f or mf for both|singular of a plural
+bonjour|Little words
+bonsoir|Little words
+au revoir|Little words
+merci|Little words
+s'il vous plaît|Little words
+oui|Little words
+non|Little words
+pardon|Little words
+peut-être|Little words
+aujourd'hui|Time and numbers
+demain|Time and numbers
+hier|Time and numbers
+maintenant|Time and numbers
+toujours|Time and numbers
+jamais|Time and numbers
+souvent|Time and numbers
+ici|Little words
+avec|Little words
+sans|Little words
+très|Little words
+l'homme|People and family|m
+la femme|People and family|f
+l'enfant|People and family|mf
+le garçon|People and family|m
+la fille|People and family|f
+le bébé|People and family|m
+la mère|People and family|f
+le père|People and family|m
+le frère|People and family|m
+la sœur|People and family|f
+le fils|People and family|m
+le mari|People and family|m
+la grand-mère|People and family|f
+le grand-père|People and family|m
+l'oncle|People and family|m
+la tante|People and family|f
+l'ami|People and family|m
+le voisin|People and family|m
+la maison|Home|f
+la chambre|Home|f
+la cuisine|Home|f
+la salle de bain|Home|f
+le jardin|Home|m
+la porte|Home|f
+la fenêtre|Home|f
+la clé|Home|f
+la table|Home|f
+la chaise|Home|f
+le lit|Home|m
+le miroir|Home|m
+la lampe|Home|f
+l'escalier|Home|m
+le toit|Home|m
+le mur|Home|m
+le couteau|Home|m
+la fourchette|Home|f
+la cuillère|Home|f
+l'assiette|Home|f
+le pain|Food and drink|m
+le beurre|Food and drink|m
+le fromage|Food and drink|m
+le lait|Food and drink|m
+l'œuf|Food and drink|m
+la viande|Food and drink|f
+le poulet|Food and drink|m
+le poisson|Food and drink|m
+le riz|Food and drink|m
+la pomme|Food and drink|f
+la pomme de terre|Food and drink|f
+la fraise|Food and drink|f
+le citron|Food and drink|m
+le légume|Food and drink|m
+le sel|Food and drink|m
+le sucre|Food and drink|m
+l'eau|Food and drink|f
+le café|Food and drink|m
+le thé|Food and drink|m
+le vin|Food and drink|m
+la bière|Food and drink|f
+le petit-déjeuner|Food and drink|m
+la ville|Town and travel|f
+la rue|Town and travel|f
+la voiture|Town and travel|f
+le vélo|Town and travel|m
+le train|Town and travel|m
+l'avion|Town and travel|m
+le bateau|Town and travel|m
+la gare|Town and travel|f
+l'aéroport|Town and travel|m
+l'hôtel|Town and travel|m
+l'hôpital|Body and health|m
+l'école|School and work|f
+l'église|Town and travel|f
+la banque|Clothes, money and shopping|f
+le magasin|Clothes, money and shopping|m
+la boulangerie|Food and drink|f
+le marché|Clothes, money and shopping|m
+la bibliothèque|School and work|f
+le pont|Town and travel|m
+le billet|Town and travel|m
+la valise|Town and travel|f
+le soleil|Nature and environment|m
+la lune|Nature and environment|f
+l'étoile|Nature and environment|f
+le ciel|Nature and environment|m
+la pluie|Nature and environment|f
+la neige|Nature and environment|f
+le vent|Nature and environment|m
+la mer|Nature and environment|f
+la plage|Nature and environment|f
+la montagne|Nature and environment|f
+la forêt|Nature and environment|f
+l'arbre|Nature and environment|m
+la fleur|Nature and environment|f
+le chien|Animals|m
+le chat|Animals|m
+le cheval|Animals|m
+la vache|Animals|f
+l'oiseau|Animals|m
+le lapin|Animals|m
+le mouton|Animals|m
+la tête|Body and health|f
+les cheveux|Body and health|m|le cheveu
+l'œil|Body and health|m
+l'oreille|Body and health|f
+le nez|Body and health|m
+la bouche|Body and health|f
+la dent|Body and health|f
+le bras|Body and health|m
+la main|Body and health|f
+la jambe|Body and health|f
+le pied|Body and health|m
+le dos|Body and health|m
+le cœur|Body and health|m
+le médecin|Body and health|m
+le jour|Time and numbers|m
+la nuit|Time and numbers|f
+le matin|Time and numbers|m
+le soir|Time and numbers|m
+la semaine|Time and numbers|f
+le mois|Time and numbers|m
+l'heure|Time and numbers|f
+lundi|Time and numbers
+samedi|Time and numbers
+dimanche|Time and numbers
+l'été|Time and numbers|m
+l'hiver|Time and numbers|m
+deux|Time and numbers
+cinq|Time and numbers
+sept|Time and numbers
+dix|Time and numbers
+vingt|Time and numbers
+cent|Time and numbers
+grand|Describing things
+petit|Describing things
+bon|Describing things
+mauvais|Describing things
+nouveau|Describing things
+vieux|Describing things
+jeune|Describing things
+beau|Describing things
+chaud|Describing things
+froid|Describing things
+facile|Describing things
+difficile|Describing things
+heureux|Feelings
+triste|Feelings
+fatigué|Describing things
+rapide|Describing things
+cher|Clothes, money and shopping
+rouge|Describing things
+bleu|Describing things
+vert|Describing things
+jaune|Describing things
+noir|Describing things
+blanc|Describing things
+la chemise|Clothes, money and shopping|f
+le pantalon|Clothes, money and shopping|m
+la robe|Clothes, money and shopping|f
+la jupe|Clothes, money and shopping|f
+le manteau|Clothes, money and shopping|m
+les chaussures|Clothes, money and shopping|f|la chaussure
+le chapeau|Clothes, money and shopping|m
+la ceinture|Clothes, money and shopping|f
+les lunettes|Clothes, money and shopping|f|la lunette
+la taille|Clothes, money and shopping|f
+le prix|Clothes, money and shopping|m
+les soldes|Clothes, money and shopping|m|le solde
+la monnaie|Clothes, money and shopping|f
+le reçu|Clothes, money and shopping|m
+gratuit|Clothes, money and shopping
+bon marché|Clothes, money and shopping
+le travail|School and work|m
+le bureau|School and work|m
+la réunion|School and work|f
+le collègue|School and work|m
+le patron|School and work|m
+le métier|School and work|m
+l'entreprise|School and work|f
+le salaire|School and work|m
+le devoir|School and work|m
+la leçon|School and work|f
+l'élève|School and work|mf
+les vacances|Town and travel|f|la vacance
+l'emploi du temps|School and work|m
+la note|School and work|f
+content|Feelings
+en colère|Feelings
+inquiet|Feelings
+fier|Feelings
+déçu|Feelings
+surpris|Feelings
+seul|Feelings
+calme|Character and relationships
+timide|Character and relationships
+la peur|Feelings|f
+la joie|Feelings|f
+l'amour|Feelings|m
+le réchauffement climatique|Nature and environment|m
+la pollution|Nature and environment|f
+les déchets|Nature and environment|m|le déchet
+le recyclage|Nature and environment|m
+l'énergie renouvelable|Nature and environment|f
+la sécheresse|Nature and environment|f
+l'inondation|Nature and environment|f
+l'espèce menacée|Animals|f
+durable|Describing things
+gaspiller|Nature and environment
+polluer|Nature and environment
+sauvegarder|Nature and environment
+l'écran|Media and technology|m
+le clavier|Media and technology|m
+le logiciel|Media and technology|m
+le mot de passe|Media and technology|m
+le réseau social|Media and technology|m
+télécharger|Media and technology
+le journal|Media and technology|m
+les informations|Media and technology|f|l'information
+l'émission|Media and technology|f
+la publicité|Media and technology|f
+en ligne|Media and technology
+la panne|Media and technology|f
+l'amitié|Character and relationships|f
+la confiance|Character and relationships|f
+la dispute|Character and relationships|f
+le mensonge|Character and relationships|m
+le conseil|Character and relationships|m
+fidèle|Character and relationships
+têtu|Character and relationships
+bavard|Character and relationships
+égoïste|Character and relationships
+généreux|Character and relationships
+s'entendre bien|Character and relationships
+le comportement|Character and relationships|m
+le chômage|Society and politics|m
+la grève|Society and politics|f
+l'impôt|Society and politics|m
+la loi|Society and politics|f
+le droit de vote|Society and politics|m
+l'inégalité|Society and politics|f
+la citoyenneté|Society and politics|f
+le pouvoir d'achat|Society and politics|m
+la manifestation|Society and politics|f
+le sondage|Society and politics|m
+le défi|Society and politics|m
+l'enjeu|Society and politics|m
+le point de vue|Talking and ideas|m
+la preuve|Talking and ideas|f
+l'hypothèse|Talking and ideas|f
+le lien|Talking and ideas|m
+souligner|Talking and ideas
+nier|Talking and ideas
+prétendre|Talking and ideas
+remettre en question|Talking and ideas
+l'inconvénient|Talking and ideas|m
+bouleverser|Feelings
+davantage|Little words
+néanmoins|Little words
+l'aboutissement|Talking and ideas|m
+l'engouement|Feelings|m
+la désinvolture|Character and relationships|f
+le dépaysement|Town and travel|m
+épineux|Describing things
+éphémère|Describing things
+désuet|Describing things
+la mise en abyme|Arts and leisure|f
+pallier|Talking and ideas
+étayer|Talking and ideas
+d'emblée|Little words
+à bon escient|Little words
+le réveil|Home|m
+la douche|Home|f
+le savon|Home|m
+la serviette|Home|f
+le ménage|Home|m
+la vaisselle|Home|f
+la poubelle|Home|f
+le frigo|Home|m
+le four|Home|m
+le tapis|Home|m
+le rideau|Home|m
+l'oreiller|Home|m
+la couverture|Home|f
+l'étage|Home|m
+l'ascenseur|Home|m
+le loyer|Home|m
+le meuble|Home|m
+l'armoire|Home|f
+le canapé|Home|m
+le placard|Home|m
+l'ail|Food and drink|m
+l'oignon|Food and drink|m
+le champignon|Food and drink|m
+la cerise|Food and drink|f
+la pêche|Food and drink|f
+le raisin|Food and drink|m
+la poire|Food and drink|f
+le jambon|Food and drink|m
+la glace|Food and drink|f
+le miel|Food and drink|m
+la recette|Food and drink|f
+le goût|Food and drink|m
+l'addition|Food and drink|f
+le pourboire|Food and drink|m
+le serveur|Food and drink|m
+la boisson|Food and drink|f
+la bouteille|Food and drink|f
+le verre|Food and drink|m
+la tasse|Food and drink|f
+le repas|Food and drink|m
+le trottoir|Town and travel|m
+le carrefour|Town and travel|m
+le quartier|Town and travel|m
+la mairie|Town and travel|f
+la poste|Town and travel|f
+le commissariat|Town and travel|m
+l'arrêt de bus|Town and travel|m
+le quai|Town and travel|m
+le retard|Town and travel|m
+la frontière|Town and travel|f
+la carte|Town and travel|f
+le panneau|Town and travel|m
+l'étranger|People and family|m
+le séjour|Town and travel|m
+l'aller-retour|Town and travel|m
+le ventre|Body and health|m
+l'épaule|Body and health|f
+le doigt|Body and health|m
+le cou|Body and health|m
+la gorge|Body and health|f
+la peau|Body and health|f
+le sang|Body and health|m
+le rhume|Body and health|m
+la toux|Body and health|f
+la fièvre|Body and health|f
+la grippe|Body and health|f
+le médicament|Body and health|m
+l'ordonnance|Body and health|f
+la douleur|Body and health|f
+malade|Body and health
+propre|Describing things
+sale|Describing things
+plein|Describing things
+vide|Describing things
+léger|Describing things
+lourd|Describing things
+étroit|Describing things
+profond|Describing things
+dur|Describing things
+mou|Describing things
+lent|Describing things
+bruyant|Describing things
+pareil|Describing things
+libre|Describing things
+occupé|Describing things
+pressé|Describing things
+drôle|Character and relationships
+gentil|Character and relationships
+méchant|Character and relationships
+poli|Character and relationships
+bien sûr|Little words
+tout de suite|Little words
+d'accord|Little words
+tout le monde|People and family
+quelque chose|Little words
+quelqu'un|People and family
+ça suffit|Little words
+bonne chance|Little words
+avoir faim|Food and drink
+avoir soif|Food and drink
+le plafond|Home|m
+le grenier|Home|m
+l'évier|Home|m
+le voisinage|Home|m
+éteindre|Home
+l'abonnement|Home|m
+la facture|Home|f
+le robinet|Home|m
+la fuite|Home|f
+l'ampoule|Home|f
+la prise|Home|f
+le chauffage|Home|m
+le déménagement|Home|m
+le locataire|Home|m
+le propriétaire|Home|m
+l'outil|Home|m
+le marteau|Home|m
+le clou|Home|m
+l'aiguille|Home|f
+le fil|Home|m
+la lessive|Home|f
+le balai|Home|m
+l'aspirateur|Home|m
+repasser|Home
+ranger|Home
+réparer|Home
+emménager|Home
+l'ennui|Feelings|m
+la honte|Feelings|f
+la jalousie|Feelings|f
+la tristesse|Feelings|f
+le bonheur|Feelings|m
+l'espoir|Feelings|m
+le soulagement|Feelings|m
+la surprise|Feelings|f
+la colère|Feelings|f
+l'angoisse|Feelings|f
+la fierté|Feelings|f
+ému|Feelings
+gêné|Feelings
+vexé|Feelings
+ravi|Feelings
+épuisé|Feelings
+agacé|Feelings
+soulagé|Feelings
+jaloux|Feelings
+de bonne humeur|Feelings
+la piqûre|Body and health|f
+la blessure|Body and health|f
+la cicatrice|Body and health|f
+l'os|Body and health|m
+le cerveau|Body and health|m
+le poumon|Body and health|m
+le foie|Body and health|m
+la cheville|Body and health|f
+le poignet|Body and health|m
+le coude|Body and health|m
+la hanche|Body and health|f
+l'orteil|Body and health|m
+la guérison|Body and health|f
+l'infirmière|Body and health|f
+les urgences|Body and health|f|l'urgence
+enceinte|Body and health
+soigner|Body and health
+s'évanouir|Body and health
+éternuer|Body and health
+tousser|Body and health
+le régime|Body and health|m
+l'entretien d'embauche|School and work|m
+l'accueil|School and work|m
+la candidature|School and work|f
+l'apprenti|School and work|m
+le diplôme|School and work|m
+l'échec|School and work|m
+la réussite|School and work|f
+la date limite|School and work|f
+la tâche|School and work|f
+le congé|School and work|m
+la retraite|School and work|f
+l'atelier|School and work|m
+le fonctionnaire|School and work|m
+l'ouvrier|School and work|m
+le commerçant|School and work|m
+l'ingénieur|School and work|m
+l'avocat|School and work|m
+le comptable|School and work|m
+licencier|School and work
+postuler|School and work
+démissionner|School and work
+le brouillon|School and work|m
+l'embouteillage|Town and travel|m
+le péage|Town and travel|m
+l'autoroute|Town and travel|f
+le virage|Town and travel|m
+le permis de conduire|Town and travel|m
+l'essence|Town and travel|f
+le volant|Town and travel|m
+le frein|Town and travel|m
+le coffre|Town and travel|m
+le piéton|Town and travel|m
+la banlieue|Town and travel|f
+l'escale|Town and travel|f
+le décalage horaire|Town and travel|m
+l'auberge|Town and travel|f
+le guichet|Town and travel|m
+se garer|Town and travel
+doubler|Town and travel
+la correspondance|Town and travel|f
+le lieu|Town and travel|m
+se perdre|Town and travel
+l'orage|Nature and environment|m
+l'éclair|Nature and environment|m
+le tonnerre|Nature and environment|m
+le brouillard|Nature and environment|m
+la tempête|Nature and environment|f
+la vague|Nature and environment|f
+le sable|Nature and environment|m
+la colline|Nature and environment|f
+la rivière|Nature and environment|f
+la grotte|Nature and environment|f
+l'herbe|Nature and environment|f
+la racine|Nature and environment|f
+la feuille|Nature and environment|f
+l'écureuil|Animals|m
+le renard|Animals|m
+le loup|Animals|m
+l'abeille|Animals|f
+l'araignée|Animals|f
+le papillon|Animals|m
+la grenouille|Animals|f
+le canard|Animals|m
+la chèvre|Animals|f
+le surnom|Talking and ideas|m
+la rumeur|Talking and ideas|f
+la langue maternelle|Talking and ideas|f
+discuter|Talking and ideas
+conseiller|Talking and ideas
+interrompre|Talking and ideas
+l'avis|Talking and ideas|m
+le malentendu|Talking and ideas|m
+la plaisanterie|Talking and ideas|f
+le discours|Talking and ideas|m
+le paragraphe|Talking and ideas|m
+le sens|Talking and ideas|m
+le désaccord|Talking and ideas|m
+avouer|Talking and ideas
+bavarder|Talking and ideas
+chuchoter|Talking and ideas
+crier|Talking and ideas
+raconter|Talking and ideas
+remercier|Talking and ideas
+s'excuser|Talking and ideas
+se taire|Talking and ideas
+déranger|Talking and ideas
+la dette|Clothes, money and shopping|f
+la réduction|Clothes, money and shopping|f
+le portefeuille|Clothes, money and shopping|m
+le distributeur|Clothes, money and shopping|m
+l'argent liquide|Clothes, money and shopping|m
+le remboursement|Clothes, money and shopping|m
+la caisse|Clothes, money and shopping|f
+la marque|Clothes, money and shopping|f
+le rayon|Clothes, money and shopping|m
+l'étiquette|Clothes, money and shopping|f
+emprunter|Clothes, money and shopping
+prêter|Clothes, money and shopping
+dépenser|Clothes, money and shopping
+économiser|Clothes, money and shopping
+faire la queue|Clothes, money and shopping
+paresseux|Character and relationships
+courageux|Character and relationships
+maladroit|Character and relationships
+fou|Character and relationships
+sage|Character and relationships
+malin|Character and relationships
+prudent|Character and relationships
+fiable|Character and relationships
+radin|Character and relationships
+distrait|Character and relationships
+exigeant|Character and relationships
+bien élevé|Character and relationships
+de temps en temps|Little words
+n'importe quoi|Little words
+ça vaut la peine|Little words
+avoir envie de|Feelings
+avoir hâte de|Feelings
+avoir l'air|Everyday actions
+en avoir marre|Feelings
+tomber en panne|Town and travel
+être en train de|Everyday actions
+se débrouiller|Everyday actions
+faire exprès|Everyday actions
+avoir tort|Talking and ideas
+avoir raison|Talking and ideas
+tant pis|Little words
+tant mieux|Little words
+au moins|Little words
+en fait|Little words
+par hasard|Little words
+à peine|Little words
+malgré tout|Little words
+le chagrin|Feelings|m
+la méfiance|Feelings|f
+le mépris|Feelings|m
+la rancune|Feelings|f
+la pitié|Feelings|f
+l'orgueil|Feelings|m
+le remords|Feelings|m
+l'étonnement|Feelings|m
+la tendresse|Feelings|f
+l'envie|Feelings|f
+bouleversé|Feelings
+méfiant|Feelings
+comblé|Feelings
+désemparé|Feelings
+s'épanouir|Feelings
+se lasser|Feelings
+redouter|Feelings
+rassurer|Feelings
+en vouloir à|Feelings
+avoir le trac|Feelings
+l'entourage|Character and relationships|m
+la rupture|Character and relationships|f
+le soutien|Character and relationships|m
+la complicité|Character and relationships|f
+le caractère|Character and relationships|m
+lâche|Character and relationships
+hautain|Character and relationships
+naïf|Character and relationships
+rusé|Character and relationships
+attachant|Character and relationships
+bienveillant|Character and relationships
+susceptible|Character and relationships
+débrouillard|Character and relationships
+sournois|Character and relationships
+réservé|Character and relationships
+se disputer|Character and relationships
+se réconcilier|Character and relationships
+trahir|Character and relationships
+faire semblant|Character and relationships
+se moquer de|Character and relationships
+la compétence|School and work|f
+l'effectif|School and work|m
+le chiffre d'affaires|School and work|m
+le bénéfice|School and work|m
+la concurrence|School and work|f
+le fournisseur|School and work|m
+la filiale|School and work|f
+le cadre|School and work|m
+le syndicat|School and work|m
+le télétravail|School and work|m
+la carrière|School and work|f
+l'augmentation|School and work|f
+le savoir-faire|School and work|m
+le compte rendu|School and work|m
+embaucher|School and work
+gérer|School and work
+surmené|School and work
+à temps partiel|School and work
+prendre du recul|School and work
+mener à bien|School and work
+la majorité|Society and politics|f
+l'héritage|Society and politics|m
+le casier judiciaire|Society and politics|m
+le chômeur|Society and politics|m
+la garde à vue|Society and politics|f
+l'égalité|Society and politics|f
+la solidarité|Society and politics|f
+le droit|Society and politics|m
+le citoyen|Society and politics|m
+l'élection|Society and politics|f
+le maire|Society and politics|m
+le député|Society and politics|m
+la réforme|Society and politics|f
+le pouvoir|Society and politics|m
+la pauvreté|Society and politics|f
+la richesse|Society and politics|f
+le logement|Society and politics|m
+les sans-abri|Society and politics|mf|le sans-abri
+l'immigré|Society and politics|m
+la guerre|Society and politics|f
+la paix|Society and politics|f
+l'esclavage|Society and politics|m
+le préjugé|Society and politics|m
+le bien-être|Society and politics|m
+le tribunal|Society and politics|m
+le juge|Society and politics|m
+la peine|Society and politics|f
+la prison|Society and politics|f
+le témoin|Society and politics|m
+l'amende|Society and politics|f
+voter|Society and politics
+interdire|Society and politics
+l'effet de serre|Nature and environment|m
+la couche d'ozone|Nature and environment|f
+la marée noire|Nature and environment|f
+le tremblement de terre|Nature and environment|m
+l'incendie|Nature and environment|m
+la récolte|Nature and environment|f
+l'engrais|Nature and environment|m
+l'éolienne|Nature and environment|f
+le panneau solaire|Nature and environment|m
+le gaspillage|Nature and environment|m
+le tri|Nature and environment|m
+la biodiversité|Nature and environment|f
+nuisible|Describing things
+épuiser|Nature and environment
+préserver|Nature and environment
+l'actualité|Media and technology|f
+le quotidien|Media and technology|m
+la une|Media and technology|f
+le sous-titre|Media and technology|m
+l'abonné|Media and technology|m
+le fichier|Media and technology|m
+le lien hypertexte|Media and technology|m
+l'intelligence artificielle|Media and technology|f
+la vie privée|Media and technology|f
+le piratage|Media and technology|m
+la désinformation|Media and technology|f
+diffuser|Media and technology
+censurer|Media and technology
+mettre à jour|Media and technology
+en direct|Media and technology
+la remarque|Talking and ideas|f
+l'écart|Talking and ideas|m
+le recensement|Society and politics|m
+approuver|Talking and ideas
+convaincre|Talking and ideas
+insister|Talking and ideas
+exiger|Talking and ideas
+éviter|Talking and ideas
+douter|Talking and ideas
+résoudre|Talking and ideas
+aborder|Talking and ideas
+approfondir|Talking and ideas
+l'argument|Talking and ideas|m
+la démarche|Talking and ideas|f
+le raisonnement|Talking and ideas|m
+l'objectif|Talking and ideas|m
+la cause|Talking and ideas|f
+la portée|Talking and ideas|f
+la bourse|School and work|f
+le constat|Talking and ideas|m
+la tendance|Talking and ideas|f
+le compromis|Talking and ideas|m
+convaincant|Describing things
+contradictoire|Describing things
+pertinent|Describing things
+flagrant|Describing things
+inévitable|Describing things
+affirmer|Talking and ideas
+constater|Talking and ideas
+démontrer|Talking and ideas
+remettre en cause|Talking and ideas
+tenir compte de|Talking and ideas
+d'une part|Little words
+d'autre part|Little words
+en revanche|Little words
+en effet|Little words
+par conséquent|Little words
+à mon avis|Little words
+quant à|Little words
+coûter les yeux de la tête|Sayings
+poser un lapin|Sayings
+avoir le cafard|Sayings
+tomber dans les pommes|Sayings
+donner sa langue au chat|Sayings
+il pleut des cordes|Sayings
+faire la grasse matinée|Sayings
+en faire tout un plat|Sayings
+passer une nuit blanche|Sayings
+avoir un coup de foudre|Sayings
+casser les pieds à|Sayings
+mettre les pieds dans le plat|Sayings
+se mettre d'accord|Talking and ideas
+à tout prix|Little words
+au fur et à mesure|Little words
+tout à fait|Little words
+à la fois|Little words
+en vain|Little words
+d'ores et déjà|Little words
+sur le coup|Little words
+aigu|Describing things
+lisse|Describing things
+rugueux|Describing things
+fade|Describing things
+tiède|Describing things
+moelleux|Describing things
+éblouissant|Describing things
+redoutable|Describing things
+insolite|Describing things
+inouï|Describing things
+démesuré|Describing things
+dérisoire|Describing things
+banal|Describing things
+fragile|Describing things
+étanche|Describing things
+abordable|Clothes, money and shopping
+encombrant|Describing things
+répandu|Describing things
+malsain|Body and health
+ambigu|Describing things
+le foisonnement|Talking and ideas|m
+l'accalmie|Talking and ideas|f
+la mainmise|Talking and ideas|f
+le leurre|Talking and ideas|m
+l'essor|Talking and ideas|m
+le déclin|Talking and ideas|m
+la pérennité|Talking and ideas|f
+le clivage|Talking and ideas|m
+l'écueil|Talking and ideas|m
+la lacune|Talking and ideas|f
+le paroxysme|Talking and ideas|m
+la quintessence|Talking and ideas|f
+l'ampleur|Talking and ideas|f
+le sursaut|Talking and ideas|m
+l'aubaine|Talking and ideas|f
+le désarroi|Feelings|m
+la nuance|Talking and ideas|f
+anodin|Describing things
+cocasse|Describing things
+fastidieux|Describing things
+foisonnant|Describing things
+frileux|Describing things
+houleux|Describing things
+lancinant|Describing things
+opiniâtre|Character and relationships
+saugrenu|Describing things
+truculent|Describing things
+velléitaire|Character and relationships
+le postulat|Talking and ideas|m
+le bien-fondé|Talking and ideas|m
+le corollaire|Talking and ideas|m
+la gageure|Talking and ideas|f
+l'apanage|Talking and ideas|m
+la surenchère|Talking and ideas|f
+le revers de la médaille|Sayings|m
+battre en brèche|Talking and ideas
+entériner|Talking and ideas
+préconiser|Talking and ideas
+réfuter|Talking and ideas
+récuser|Talking and ideas
+mettre en exergue|Talking and ideas
+faire fi de|Talking and ideas
+se targuer de|Talking and ideas
+tergiverser|Talking and ideas
+ériger|Talking and ideas
+endiguer|Talking and ideas
+enrayer|Talking and ideas
+occulter|Talking and ideas
+exacerber|Talking and ideas
+attiser|Talking and ideas
+dissiper|Talking and ideas
+susciter|Talking and ideas
+s'avérer|Talking and ideas
+découler de|Talking and ideas
+à l'instar de|Little words
+en l'occurrence|Little words
+a fortiori|Little words
+somme toute|Little words
+force est de constater|Little words
+nonobstant|Little words
+le contribuable|Society and politics|m
+l'usager|Society and politics|m
+la précarité|Society and politics|f
+la mixité sociale|Society and politics|f
+le repli sur soi|Society and politics|m
+la laïcité|Society and politics|f
+l'hémicycle|Society and politics|m
+le scrutin|Society and politics|m
+le remaniement|Society and politics|m
+la langue de bois|Society and politics|f
+l'ingérence|Society and politics|f
+le bouc émissaire|Society and politics|m
+la mondialisation|Society and politics|f
+la délocalisation|Society and politics|f
+le lobbying|Society and politics|m
+le porte-parole|Society and politics|m
+l'octroi|Society and politics|m
+abroger|Society and politics
+destituer|Society and politics
+promulguer|Society and politics
+avoir du pain sur la planche|Sayings
+couper l'herbe sous le pied|Sayings
+se tirer une balle dans le pied|Sayings
+noyer le poisson|Sayings
+chercher midi à quatorze heures|Sayings
+avoir plusieurs cordes à son arc|Sayings
+tourner autour du pot|Sayings
+vendre la mèche|Sayings
+ne pas être dans son assiette|Sayings
+être tiré par les cheveux|Sayings
+mettre la charrue avant les bœufs|Sayings
+jeter l'éponge|Sayings
+l'échapper belle|Sayings
+prendre la mouche|Sayings
+rester lettre morte|Sayings
+battre son plein|Sayings
+tomber à pic|Sayings
+à brûle-pourpoint|Little words
+en catimini|Little words
+de fil en aiguille|Little words
+le livre|Arts and leisure|m
+le stylo|School and work|m
+le sac|Clothes, money and shopping|m
+le téléphone|Media and technology|m
+le pays|Town and travel|m
+le gâteau|Food and drink|m
+le cadeau|Clothes, money and shopping|m
+l'animal|Animals|m
+le problème|Talking and ideas|m
+le musée|Arts and leisure|m
+le château|Town and travel|m
+le jeu|Arts and leisure|m
+le cheveu|Body and health|m
+la voix|Arts and leisure|f
+le voyage|Town and travel|m
+l'image|Arts and leisure|f
+la santé|Body and health|f
+le genou|Body and health|m
+le bijou|Clothes, money and shopping|m
+le détail|Talking and ideas|m
+le festival|Arts and leisure|m
+le pneu|Town and travel|m
+le choix|Talking and ideas|m
+le manque|Talking and ideas|m
+le silence|Talking and ideas|m
+l'expérience|School and work|f
+la liberté|Society and politics|f
+la connaissance|Talking and ideas|f
+le paysage|Nature and environment|m
+le réseau|Media and technology|m
+le caillou|Nature and environment|m
+le vitrail|Arts and leisure|m
+le carnaval|Arts and leisure|m
+le bilan|School and work|m
+le squelette|Body and health|m
+l'espèce|Animals|f
+la musique|Arts and leisure|f
+le phénomène|Nature and environment|m
+l'atout|Talking and ideas|m
+le fléau|Society and politics|m
+le seuil|Talking and ideas|m
+le pétale|Nature and environment|m
+l'éloge|Talking and ideas|m
+l'apogée|Talking and ideas|m
+l'oasis|Nature and environment|f
+l'aléa|Talking and ideas|m
+le corail|Animals|m
+être|Everyday actions
+avoir|Everyday actions
+aller|Town and travel
+faire|Everyday actions
+venir|Town and travel
+pouvoir|Everyday actions
+vouloir|Everyday actions
+devoir|Everyday actions
+savoir|Talking and ideas
+connaître|Talking and ideas
+prendre|Everyday actions
+comprendre|Talking and ideas
+apprendre|School and work
+voir|Everyday actions
+dire|Talking and ideas
+lire|School and work
+écrire|School and work
+boire|Food and drink
+dormir|Body and health
+partir|Town and travel
+sortir|Town and travel
+ouvrir|Everyday actions
+parler|Talking and ideas
+aimer|Feelings
+habiter|Home
+travailler|School and work
+manger|Food and drink
+regarder|Everyday actions
+écouter|Talking and ideas
+acheter|Clothes, money and shopping
+donner|Everyday actions
+chercher|Everyday actions
+trouver|Everyday actions
+fermer|Everyday actions
+jouer|Arts and leisure
+étudier|School and work
+commencer|Everyday actions
+préférer|Feelings
+payer|Clothes, money and shopping
+arriver|Town and travel
+finir|Everyday actions
+choisir|Everyday actions
+attendre|Everyday actions
+vendre|Clothes, money and shopping
+répondre|Talking and ideas
+s'appeler|People and family
+se lever|Body and health
+se laver|Body and health
+se coucher|Body and health
+mettre|Everyday actions
+recevoir|Everyday actions
+tenir|Everyday actions
+devenir|Everyday actions
+revenir|Town and travel
+croire|Talking and ideas
+vivre|People and family
+suivre|Everyday actions
+courir|Everyday actions
+conduire|Town and travel
+servir|Food and drink
+offrir|Clothes, money and shopping
+découvrir|Everyday actions
+naître|People and family
+mourir|People and family
+rire|Feelings
+falloir|Everyday actions
+pleuvoir|Nature and environment
+entrer|Town and travel
+rester|Everyday actions
+tomber|Everyday actions
+rentrer|Town and travel
+monter|Town and travel
+descendre|Town and travel
+oublier|Talking and ideas
+aider|Character and relationships
+demander|Talking and ideas
+penser|Talking and ideas
+voyager|Town and travel
+nettoyer|Home
+essayer|Everyday actions
+envoyer|Everyday actions
+espérer|Feelings
+jeter|Everyday actions
+réussir|School and work
+grandir|People and family
+perdre|Everyday actions
+entendre|Everyday actions
+rendre|Everyday actions
+se réveiller|Body and health
+s'habiller|Clothes, money and shopping
+se reposer|Body and health
+se dépêcher|Everyday actions
+se promener|Town and travel
+permettre|Talking and ideas
+promettre|Character and relationships
+obtenir|Everyday actions
+décrire|Talking and ideas
+reconnaître|Talking and ideas
+sentir|Body and health
+mentir|Character and relationships
+sourire|Feelings
+craindre|Feelings
+peindre|Arts and leisure
+construire|Everyday actions
+traduire|Talking and ideas
+plaire|Feelings
+valoir|Clothes, money and shopping
+battre|Everyday actions
+prévenir|Talking and ideas
+changer|Everyday actions
+expliquer|Talking and ideas
+partager|Character and relationships
+répéter|Talking and ideas
+protéger|Character and relationships
+améliorer|Everyday actions
+empêcher|Talking and ideas
+réfléchir|Talking and ideas
+remplir|Everyday actions
+réagir|Everyday actions
+défendre|Character and relationships
+dépendre|Everyday actions
+se souvenir|Talking and ideas
+se tromper|Talking and ideas
+s'inquiéter|Feelings
+s'ennuyer|Feelings
+s'asseoir|Everyday actions
+se plaindre|Feelings
+maintenir|Everyday actions
+soutenir|Character and relationships
+appartenir|Everyday actions
+admettre|Talking and ideas
+poursuivre|Everyday actions
+rejoindre|Character and relationships
+ressentir|Feelings
+surprendre|Feelings
+remplacer|Everyday actions
+élever|People and family
+influencer|Character and relationships
+enrichir|Clothes, money and shopping
+investir|Clothes, money and shopping
+répandre|Everyday actions
+confondre|Talking and ideas
+se méfier|Character and relationships
+s'engager|Character and relationships
+acquérir|Everyday actions
+entreprendre|Everyday actions
+parcourir|Town and travel
+survivre|Body and health
+entraver|Everyday actions
+aboutir|Everyday actions
+fléchir|Everyday actions

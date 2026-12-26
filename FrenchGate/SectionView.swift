@@ -92,6 +92,8 @@ private struct SessionRow: View {
                         .accessibilityLabel("\(type.wordCount) questions")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(type.name).font(Theme.heading).foregroundStyle(Theme.text)
+                            // A single long word gets smaller rather than breaking in two.
+                            .lineLimit(type.name.contains(" ") ? nil : 1).minimumScaleFactor(0.7)
                         Text(details).font(Theme.caption).foregroundStyle(Theme.muted)
                     }
                     .multilineTextAlignment(.leading)

@@ -157,6 +157,8 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] Known words leave the widget and your sessions, and count as "Learned" if you have practised them. Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
 - [x] **Right first time means known.** A single word (vocabulary, nouns, and what a verb means) that you get right on the first try in any session joins the words you know. "Keep practising" undoes it. Gender, conjugations and sentences are practised as before. These words don't make the word sort harder
 - [x] "Words you know" lists them all, and any can be undone
+- [x] The list can go from newest to oldest or from A to Z, where articles, accents and "se" don't count. It can be grouped by gender or by topic. A plural has the gender of its singular and stands right after it if both are there
+- [x] Every word has one of 20 topics, and the test can ask about just one. Topics and genders are in `words.tsv`
 - [x] **Test of known words**, in "Words you know": choose nouns, verbs, adjectives or other words, how many, and the direction. Each word is asked once, those not asked for longest first. A miss takes the word off the list, unless you tap "Keep as known" right away or at the end. It earns no app time
 - [x] **Example sentences** with translations for each of the 1,193 single words: two after an answer in a session or test, one on the card while you sort a word, and one for each of the words you know. About 1,900 come from Tatoeba, matched by meaning, and about 480 are written for the app. All were read through. To change one, edit `examples.tsv` in both apps
 - [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose
@@ -209,6 +211,15 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [ ] Check it on the iPhone, widgets included
 
 `tools/ink_pictures.swift` makes the pictures and icons for both apps from the original drawings, which are not in the project.
+
+### Step 6m: Cat King, a theme with Josef Sparrow's characters
+- [x] Dark wine red: a castle gate nailed shut, under an amber moon. The nails come out as it opens. Drawn in code (`Nails.swift`)
+- [x] The cast: Astronomer (Vocabulary), Rook Knight (Verbs), walking stone (Nouns), Abstract Devil (Prepositions), Rocket Vampire (Adverbs), Cat Shaman (Grammar), Dreaming Businessman (Sentences). The Lord of Nails guards the gate
+- [x] The Cat King brings cognates, the Violent Hare brings false friends
+- [x] The mascot is the plain cat, which stands by the gate. While it is away, the cat mummy stands in
+- [x] App icon: the nailed gate, with the Lord of Nails faintly glowing in the dark behind it
+- [x] Josef Sparrow gave permission to use his characters, so the theme is there for everyone
+- [ ] Check it on the iPhone, widgets included
 
 ### Step 6g: better sentence answers
 - [x] Rules for the other correct forms of a sentence, checked by reading through what they produce

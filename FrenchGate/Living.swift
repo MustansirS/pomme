@@ -36,6 +36,7 @@ struct LivingScene: View {
             Moving(still: 3.6) { context, size, time in
                 if Theme.look.isDark { Self.twinkle(context, size, time) }
                 Self.fly(context, size, time)
+                if case .nailedGate = ThemePack.current.scene { Self.standByGate(context, size, time) }
                 if openness < 0.5 { Self.guardGate(context, size, time) }
             }
         }
@@ -46,10 +47,21 @@ struct LivingScene: View {
         // The temple's guard stands right before the dark doors, where he shows best.
         var (side, left) = (size.height * 0.27, size.height * 0.10)
         if case .temple = ThemePack.current.scene { (side, left) = (size.height * 0.38, size.height * -0.19) }
+        // The Lord of Nails is as big as his gate, and sits beside it.
+        if case .nailedGate = ThemePack.current.scene { (side, left) = (size.height * 0.556, size.height * 0.214) }
         var knight = context
         knight.translateBy(x: size.width / 2 + left, y: size.height * 0.955 - side)
         knight.scaleBy(x: side / 100, y: side / 100)
         CharacterArt.draw(ThemePack.current.guardian, knight, sway: sin(time * 1.6), blink: time.truncatingRemainder(dividingBy: 3.7) > 3.55)
+    }
+
+    /// The mascot of Cat King doesn't fly. It has always just been standing there.
+    private static func standByGate(_ context: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let side = size.height * 0.40
+        var cat = context
+        cat.translateBy(x: size.width / 2 - size.height * 0.78, y: size.height * 0.955 - side)
+        cat.scaleBy(x: side / 100, y: side / 100)
+        CharacterArt.draw(.mascot, cat, sway: sin(time * 1.6))
     }
 
     private static func twinkle(_ context: GraphicsContext, _ size: CGSize, _ time: Double) {
@@ -65,7 +77,8 @@ struct LivingScene: View {
         let lap = time / 18, part = (lap - lap.rounded(.down)) * 2
         guard part < 1 else { return }
         let returning = Int(lap.rounded(.down)) % 2 != 0
-        if Int(lap.rounded(.down)) % 3 == 2 {
+        let onlyBats = if case .nailedGate = ThemePack.current.scene { true } else { false }
+        if onlyBats || Int(lap.rounded(.down)) % 3 == 2 {
             for (i, spot) in [(0.0, 0.20), (0.09, 0.32), (-0.08, 0.36), (0.17, 0.16)].enumerated() {
                 let r = 6.0 + Double(i % 2) * 2, x = (part * 1.4 - 0.2 + spot.0) * size.width
                 let y = (spot.1 + 0.05 * sin(time * 2 + Double(i))) * size.height
@@ -96,7 +109,7 @@ struct LivingScene: View {
                     continue
                 }
                 context.fill(Bat(flap: sin(time * 13 + Double(i))).path(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)),
-                             with: .color(Theme.ink))
+                             with: .color(onlyBats ? Theme.line : Theme.ink))
             }
             return
         }

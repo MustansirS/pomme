@@ -43,15 +43,16 @@ Each section comes with ready-made sessions, and you can change, delete or add y
 
 - **Your skills** shows what is weak and what is strong, with a session made from your weak spots.
 - **Sort words** lets you swipe away words you already know. Words you get right on the first try in practice join them. They come back only as an occasional check, or when you test yourself on them.
+- **Words you know** can be sorted from A to Z, grouped by gender or by one of 20 topics, and tested by kind or topic.
 - **Example sentences** with translations show every word in use, after you answer, on the card while you sort it, and in the list of words you know.
 - **Conjugation tables** appear after a verb answer, so you see the form among the others.
 - **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
 - **Widgets** for the Lock Screen and Home Screen show a new word every ten minutes.
-- **Five themes**, each with its own scene, characters, lettering and app icon: Medieval, Cyberpunk, Greek Myths, Eclipse and Transhumans.
+- **Six themes**, each with its own scene, characters, lettering and app icon: Medieval, Cyberpunk, Greek Myths, Eclipse, Transhumans and Cat King.
 
-| Medieval | Cyberpunk | Greek Myths | Eclipse | Transhumans |
-|:-:|:-:|:-:|:-:|:-:|
-| <img src="docs/medieval.jpg" width="160" alt="The Medieval theme"> | <img src="docs/cyberpunk.jpg" width="160" alt="The Cyberpunk theme"> | <img src="docs/greek-myths.jpg" width="160" alt="The Greek Myths theme"> | <img src="docs/eclipse.jpg" width="160" alt="The Eclipse theme"> | <img src="docs/transhumans.jpg" width="160" alt="The Transhumans theme"> |
+| Medieval | Cyberpunk | Greek Myths | Eclipse | Transhumans | Cat King |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="docs/medieval.jpg" width="160" alt="The Medieval theme"> | <img src="docs/cyberpunk.jpg" width="160" alt="The Cyberpunk theme"> | <img src="docs/greek-myths.jpg" width="160" alt="The Greek Myths theme"> | <img src="docs/eclipse.jpg" width="160" alt="The Eclipse theme"> | <img src="docs/transhumans.jpg" width="160" alt="The Transhumans theme"> | <img src="docs/cat-king.jpg" width="160" alt="The Cat King theme"> |
 
 ## Install it
 
@@ -131,6 +132,7 @@ It is written in Swift 6 with SwiftUI and SwiftData.
 |---|---|
 | Add words | Add `french = english` lines in `VocabularyContent.swift` or `MoreVocabulary.swift`. Separate several right answers with ` / ` |
 | Correct a sentence, or accept more answers | Edit `Resources/more_answers.tsv`. Its first lines explain the format |
+| Correct a word's topic or gender | Edit `Resources/words.tsv`: `French\|topic\|gender\|singular of a plural`. Every new word needs a line, and the tests name any that is missing |
 | Remove a sentence | Add its Tatoeba number to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py` |
 | Mark a word as slang | Add it in `Slang.swift` |
 | Add a theme | A name in `Theme.swift`, colours and lettering in `Looks.swift`, scene and cast in `ThemePacks.swift`. It won't build until everything required is there |
@@ -163,4 +165,5 @@ The second also uses the app in three simulators at once and builds it for the i
 - Most sentences come from [Tatoeba](https://tatoeba.org), written and translated by its volunteers, under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Some were given extra accepted answers.
 - The pictures in Greek Myths were bought from the Etsy seller terrafique. **Keep this repository private** until that licence has been checked for sharing. The original files are not in it.
 - The characters in Transhumans are drawn by [Pablo Stanley](https://www.transhumans.xyz), who gave them away under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The colours were added for this app.
+- The characters in Cat King are by Josef Sparrow ([facesfilledwithflies](https://www.deviantart.com/facesfilledwithflies)), used with his permission. They remain his, all rights reserved, so ask him before using them in anything else.
 - The other drawings are drawn in code, and the remaining content was written for this app. Levels follow common CEFR practice but are a judgement.

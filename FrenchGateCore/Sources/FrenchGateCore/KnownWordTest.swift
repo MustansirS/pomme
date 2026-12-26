@@ -11,7 +11,9 @@ public enum WordKind: String, Codable, CaseIterable, Identifiable, Sendable {
 extension Entry {
     public var wordKind: WordKind {
         let french = answers(in: .french)[0], words = french.split(separator: " ")
-        if section == .nouns || french.hasPrefix("l'") || words.count > 1 && ["le", "la", "les", "un", "une", "des"].contains(words[0]) { return .nouns }
+        // An expression such as "l'échapper belle" only looks like a noun.
+        if let facts { if facts.gender != nil { return .nouns } }
+        else if section == .nouns || french.hasPrefix("l'") || words.count > 1 && ["le", "la", "les", "un", "une", "des"].contains(words[0]) { return .nouns }
         if section == .verbs || answers(in: .english)[0].hasPrefix("to ") { return .verbs }
         let isAdjective = Self.adjectiveTopics.contains(topic) && (words.count == 1 || Self.longAdjectives.contains(french)) && !Self.notAdjectives.contains(french)
         return isAdjective ? .adjectives : .other
@@ -30,23 +32,31 @@ extension Entry {
 public enum KnownWordTest {
     static let id = UUID(uuidString: "0E9B3C52-61D4-4C0B-8E5E-7A4C2F6D1B90")!
 
-    /// - Parameter kinds: which kinds to ask; empty means all of them.
-    public static func type(kinds: Set<WordKind>, count: Int, direction: SessionType.Direction) -> SessionType {
+    /// - Parameters:
+    ///   - kinds: which kinds to ask; empty means all of them.
+    ///   - topic: what the words are about; `nil` means anything.
+    public static func type(kinds: Set<WordKind>, topic: String? = nil, count: Int, direction: SessionType.Direction) -> SessionType {
         SessionType(name: "Words you know") {
             $0.id = id
             $0.wordCount = count
             $0.direction = direction
             $0.repeatMissedWords = false
             $0.unlocksApps = false
-            $0.topics = kinds.isEmpty ? nil : Set(kinds.map(\.rawValue))
+            $0.topics = kinds.isEmpty && topic == nil ? nil : Set(kinds.map(\.rawValue) + [topic].compactMap { $0 })
         }
+    }
+
+    /// Whether a word is of the chosen kinds and topic.
+    public static func asks(_ word: Entry, in type: SessionType) -> Bool {
+        let chosen = type.topics ?? [], kinds = chosen.intersection(WordKind.allCases.map(\.rawValue)), topics = chosen.subtracting(kinds)
+        return (kinds.isEmpty || kinds.contains(word.wordKind.rawValue)) && (topics.isEmpty || topics.contains(word.facts?.topic ?? ""))
     }
 
     /// The words that have gone longest without a question come first, so that tests work through all of them.
     public static func entries(for type: SessionType, marks: [String: WordMark], using generator: inout some RandomNumberGenerator) -> [Entry] {
         marks.filter(\.value.isKnown).sorted { ($0.value.checkDue, $0.key) < ($1.value.checkDue, $1.key) }
             .compactMap { Catalog.wordToKnow($0.key) }
-            .filter { type.topics?.contains($0.wordKind.rawValue) ?? true }
+            .filter { asks($0, in: type) }
             .prefix(type.wordCount).shuffled(using: &generator)
     }
 }
