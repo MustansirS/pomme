@@ -126,6 +126,17 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] Speaker button in every exercise, using the iPhone's own French voice
 - [x] "Read French aloud" setting, on by default: French questions, answers and sorted words. It respects silent mode
 
+### Step 5c: speaking
+Only whether the right words were said, not the accent. Typing stays the main way to answer.
+- [x] Speaking test in Settings: 20 things to say, each understood twice, freely and with the answer as a hint. Four are tricks that should be noticed
+- [x] Words that sound alike count as the same (`Spoken.swift`)
+- [x] Tried on the iPhone (simulators can't recognise speech): 19 of 20 freely, 18 of 20 with the hint, which turned "la livre" into "le livre". So answers are understood without a hint
+- [x] "Answer by speaking", off by default: a microphone button wherever the answer is in French (`SpokenAnswer.swift`). It fills in the answer box and never checks by itself, so being misheard never counts against you
+- [x] Stops listening once it is quiet, not only when no new words appear: "hier soir" was cut off in the test
+- [ ] Try the button on the iPhone
+- [ ] Try the speaking test on the Pixel, then decide about the button in the Android app
+- [ ] Only if the button gets used: "Listen and repeat", with the sentences already in the app
+
 ### Step 6: blocking
 - [x] Two Shortcuts actions: "Are My Apps Unlocked?" and "Start French Session"
 - [x] "Set up blocking" screen, which shows whether Shortcuts is connected
@@ -158,7 +169,7 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] **Right first time means known.** A single word (vocabulary, nouns, and what a verb means) that you get right on the first try in any session joins the words you know. "Keep practising" undoes it. Gender, conjugations and sentences are practised as before. These words don't make the word sort harder
 - [x] "Words you know" lists them all, and any can be undone
 - [x] The list can go from newest to oldest or from A to Z, where articles, accents and "se" don't count. It can be grouped by gender or by topic. A plural has the gender of its singular and stands right after it if both are there
-- [x] Every word has one of 20 topics, and the test can ask about just one. Topics and genders are in `words.tsv`
+- [x] Every word has one to three of 21 topics, and the test can ask about just one. A second topic is only for a word one would be surprised not to find there. Grouped by topic, a word stands under each of its topics, but it is counted and asked once. Topics and genders are in `words.tsv`
 - [x] **Test of known words**, in "Words you know": choose nouns, verbs, adjectives or other words, how many, and the direction. Each word is asked once, those not asked for longest first. A miss takes the word off the list, unless you tap "Keep as known" right away or at the end. It earns no app time
 - [x] **Example sentences** with translations for each of the 1,193 single words: two after an answer in a session or test, one on the card while you sort a word, and one for each of the words you know. About 1,900 come from Tatoeba, matched by meaning, and about 480 are written for the app. All were read through. To change one, edit `examples.tsv` in both apps
 - [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose

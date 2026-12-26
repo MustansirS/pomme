@@ -10,16 +10,18 @@ final class WordListTests: XCTestCase {
     func testEveryWordHasATopicAndEveryNounAGender() {
         let shown = Catalog.wordsToSort.map { $0.answers(in: .french)[0] }
         XCTAssertEqual(Set(shown), Set(WordList.facts.keys))
-        XCTAssertEqual(WordList.topics.count, 20)
+        XCTAssertEqual(WordList.topics.count, 21)
         for word in Catalog.wordsToSort {
             let french = word.answers(in: .french)[0]
+            let topics = word.facts?.topics ?? []
+            XCTAssertTrue((1...3).contains(topics.count) && Set(topics).count == topics.count, french)
             XCTAssertEqual(word.facts?.gender != nil, word.wordKind == .nouns, french)
             if french.hasPrefix("le ") { XCTAssertEqual(word.facts?.gender, .masculine, french) }
             if french.hasPrefix("la ") { XCTAssertEqual(word.facts?.gender, .feminine, french) }
             XCTAssertEqual(word.facts?.singular != nil, french.hasPrefix("les "), french)
             // Otherwise the two could never stand side by side.
             if let singular = word.facts?.singular.flatMap({ WordList.facts[$0] }) {
-                XCTAssertEqual(singular.topic, word.facts?.topic, french)
+                XCTAssertEqual(singular.topics, word.facts?.topics, french)
                 XCTAssertEqual(singular.gender, word.facts?.gender, french)
             }
         }
@@ -36,7 +38,7 @@ final class WordListTests: XCTestCase {
         let some = words("les vacances", "l'eau", "manger", "le pain", "l'élève", "l'échapper belle")
         XCTAssertEqual(arranged(some, .alphabetical, .gender), ["# Masculine nouns", "le pain", "# Feminine nouns", "l'eau", "les vacances", "# Nouns that can be both", "l'élève",
                                                                  "# Other words", "l'échapper belle", "manger"])
-        XCTAssertEqual(arranged(some, .newest, .topic), ["# Food and drink", "l'eau", "manger", "le pain", "# Sayings", "l'échapper belle", "# School and work", "l'élève", "# Town and travel", "les vacances"])
+        XCTAssertEqual(arranged(some, .newest, .topic), ["# Arts and leisure", "les vacances", "# Everyday actions", "manger", "# Food and drink", "l'eau", "manger", "le pain", "# Sayings", "l'échapper belle", "# School and work", "l'élève", "# Town and travel", "les vacances"])
     }
 
     func testAskingOnlyOneTopic() {

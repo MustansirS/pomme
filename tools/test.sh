@@ -4,9 +4,9 @@
 cd "$(dirname "$0")/.." || exit 1
 O=$1; shift; SIMS=("$@"); mkdir -p "$O"; R=$(mktemp -d "$O/run.XXXX"); START=$SECONDS
 # Slowest tests first, spread so that the three simulators finish together.
-LANES=("testLevelAndTenseControls testLeavingEarnsNothingAndFinishingUnlocksAcrossRestart testSpeakerButtonAndReadingAloud testThemesAreReadable"
+LANES=("testLevelAndTenseControls testLeavingEarnsNothingAndFinishingUnlocksAcrossRestart testSpeakerButtonAndReadingAloud testSpeakingTest testAWordStandsUnderEachOfItsTopics testThemesAreReadable"
        "testSwitchingThemes testPracticeSessionDoesNotUnlock testSortingWords testKnownWordsTest"
-       "testMixedSession testLearningWithBlockingOff testFeedbackOnSentences testWeakSpotsAreFoundAndPractised testBlockingSwitchInSettings testWordOpensFromTheWidget testSetupScreenLeadsToShortcuts testSentenceCreditIsShown")
+       "testMixedSession testAnsweringBySpeaking testLearningWithBlockingOff testFeedbackOnSentences testWeakSpotsAreFoundAndPractised testBlockingSwitchInSettings testWordOpensFromTheWidget testSetupScreenLeadsToShortcuts testSentenceCreditIsShown")
 for s in "${SIMS[@]}"; do xcrun simctl bootstatus "$s" -b >/dev/null 2>&1 & done
 (cd FrenchGateCore && swift test > "$R/logic.log" 2>&1; echo $? > "$R/logic.exit") &
 xcodebuild -project FrenchGate.xcodeproj -scheme FrenchGate -destination "id=${SIMS[0]}" -derivedDataPath "$O/dd" build-for-testing > "$R/build.log" 2>&1 \

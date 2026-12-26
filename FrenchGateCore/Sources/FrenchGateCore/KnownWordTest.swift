@@ -49,7 +49,7 @@ public enum KnownWordTest {
     /// Whether a word is of the chosen kinds and topic.
     public static func asks(_ word: Entry, in type: SessionType) -> Bool {
         let chosen = type.topics ?? [], kinds = chosen.intersection(WordKind.allCases.map(\.rawValue)), topics = chosen.subtracting(kinds)
-        return (kinds.isEmpty || kinds.contains(word.wordKind.rawValue)) && (topics.isEmpty || topics.contains(word.facts?.topic ?? ""))
+        return (kinds.isEmpty || kinds.contains(word.wordKind.rawValue)) && (topics.isEmpty || !topics.isDisjoint(with: word.facts?.topics ?? []))
     }
 
     /// The words that have gone longest without a question come first, so that tests work through all of them.

@@ -43,6 +43,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         // Starting something new also ends what came before.
         guard !synthesizer.isSpeaking else { return }
         isSpeaking = false
+        // The microphone may have taken over in the meantime.
+        guard AVAudioSession.sharedInstance().category != .record else { return }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

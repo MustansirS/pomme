@@ -37,7 +37,7 @@ final class AppModel {
     }
 
     private enum Key {
-        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", theme = "theme", level = "level", unlockType = "unlockSessionType"
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", theme = "theme", level = "level", unlockType = "unlockSessionType"
     }
 
     private let context: ModelContext
@@ -75,6 +75,8 @@ final class AppModel {
     private(set) var timeUpNoticeOn: Bool
     /// On unless the user turns it off; the speaker button is always there.
     var readsAloud: Bool { didSet { defaults.set(readsAloud, forKey: Key.readAloud) } }
+    /// Shows a microphone button wherever the answer is in French.
+    var answersBySpeaking: Bool { didSet { defaults.set(answersBySpeaking, forKey: Key.microphone) } }
     /// When the Shortcuts automation last asked whether the apps are unlocked.
     private(set) var lastGateCheck: Date?
 
@@ -98,6 +100,7 @@ final class AppModel {
         blockingOn = GateCheck.isBlockingOn(defaults)
         timeUpNoticeOn = defaults.bool(forKey: Key.timeUpNotice)
         readsAloud = defaults.object(forKey: Key.readAloud) == nil || defaults.bool(forKey: Key.readAloud)
+        answersBySpeaking = defaults.bool(forKey: Key.microphone)
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
         Theme.look = .saved(as: defaults.string(forKey: Key.theme))
         session = savedSession()

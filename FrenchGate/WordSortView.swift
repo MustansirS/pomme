@@ -217,7 +217,8 @@ struct KnownWordsView: View {
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
                             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
                     }
-                    ForEach(group.words, content: row)
+                    // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
+                    ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { row($0.word) }
                 }
             }
             .padding(.horizontal, 20)
@@ -251,7 +252,7 @@ struct KnownWordsView: View {
     /// Choosing a kind or a topic narrows down both the test and the list below it.
     private func test(_ all: [Entry], _ type: SessionType, chosen: Int) -> some View {
         let sizes = Dictionary(grouping: all, by: \.wordKind).mapValues(\.count)
-        let topics = Dictionary(grouping: all) { $0.facts?.topic ?? "" }.mapValues(\.count)
+        let topics = Dictionary(all.flatMap { $0.facts?.topics ?? [] }.map { ($0, 1) }, uniquingKeysWith: +)
         return VStack(spacing: 12) {
             SectionLabel("Test yourself")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {

@@ -52,6 +52,16 @@ struct SettingsView: View {
             }
             .listRowBackground(Theme.panel)
             SwiftUI.Section {
+                Toggle("Answer by speaking", isOn: $model.answersBySpeaking)
+                NavigationLink("Speaking test") { SpeakingTestView() }.accessibilityIdentifier("speaking-test")
+            } header: {
+                Text("Speaking")
+            } footer: {
+                Text("Adds a microphone button wherever the answer is in French. What it hears goes into the answer box, so you can correct it before you check. The test shows how well your iPhone understands you. It does so by itself, without sending anything anywhere.")
+                    .foregroundStyle(Theme.muted)
+            }
+            .listRowBackground(Theme.panel)
+            SwiftUI.Section {
                 Link("Tatoeba", destination: TatoebaContent.website)
                 Link("Licence: CC BY 2.0 FR", destination: TatoebaContent.licence)
             } header: {
