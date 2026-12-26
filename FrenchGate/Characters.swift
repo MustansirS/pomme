@@ -11,6 +11,7 @@ enum CastMember: CaseIterable {
     /// The mimic with one half of its mask lit up.
     case mimicTrue, mimicFalse
     case reader, courier, shopper, gardener, sprinter, masked, friend, tinkerers, caller, lookout
+    case astronomer, rook, wanderer, devil, rocketeer, catKing, hare, shaman, dreamer, nailLord
     /// The theme's own creature.
     case mascot
 
@@ -25,13 +26,14 @@ enum CastMember: CaseIterable {
     }
 
     /// Those with nothing to stand on.
-    var floats: Bool { [.ghost, .drone, .hermes, .drifter, .architect].contains(self) }
+    var floats: Bool { [.ghost, .drone, .hermes, .drifter, .architect, .rocketeer].contains(self) }
 
-    /// Its name in Myths.xcassets or Ink.xcassets, for those who are pictures rather than drawings.
+    /// Its name in Myths.xcassets, Ink.xcassets or Nails.xcassets, for those who are pictures rather than drawings.
     var picture: String? {
         switch self {
         case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares,
-             .reader, .courier, .shopper, .gardener, .sprinter, .masked, .friend, .tinkerers, .caller, .lookout: "\(self)"
+             .reader, .courier, .shopper, .gardener, .sprinter, .masked, .friend, .tinkerers, .caller, .lookout,
+             .astronomer, .rook, .wanderer, .devil, .rocketeer, .catKing, .hare, .shaman, .dreamer, .nailLord: "\(self)"
         default: nil
         }
     }
@@ -62,6 +64,7 @@ enum CharacterArt {
     /// `lift` 0 to 1 raises the arms, `sway` -1 to 1 rocks whatever hangs or floats, and `blink` closes the eyes.
     static func draw(_ character: CastMember, _ context: GraphicsContext, mood: CastMember.Mood = .calm,
                      lift: Double = 0, sway: Double = 0, blink: Bool = false) {
+        if case .nailedGate = ThemePack.current.scene { NailedGateView.drawGlow(context) }
         if let picture = character.picture { return drawPicture(picture, context, mood: mood, lift: lift, sway: sway) }
         if character.isAlien {
             let state = AlienArt.state(context, mood: mood, lift: lift, sway: sway, blink: blink)
@@ -102,6 +105,7 @@ enum CharacterArt {
         case .dj: dj(pen)
         case .socrates, .hercules, .aphrodite, .poseidon, .hermes, .perseus, .medusa, .hephaestus, .apollo, .ares: break
         case .reader, .courier, .shopper, .gardener, .sprinter, .masked, .friend, .tinkerers, .caller, .lookout: break
+        case .astronomer, .rook, .wanderer, .devil, .rocketeer, .catKing, .hare, .shaman, .dreamer, .nailLord: break
         case .archivist, .sentinel, .sovereign, .drifter, .runner, .mimic, .mimicTrue, .mimicFalse, .architect, .voice: break
         case .mascot:
             Theme.look.mascot.drawSitting(context, wake: mood == .sad ? 0 : 1, show: mood == .happy ? 0.6 + 0.4 * lift : 0, breath: sway)

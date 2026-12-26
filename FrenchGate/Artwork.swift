@@ -265,12 +265,13 @@ struct CornerFrame: View {
         case .meander: AnyShape(MeanderCorner())
         case .orbits: AnyShape(OrbitCorner())
         case .strokes: AnyShape(StrokeCorner())
+        case .nails: AnyShape(NailCorner())
         }
     }
 
     private func vine(_ x: CGFloat, _ y: CGFloat) -> some View {
         ornament
-            .stroke(color, style: StrokeStyle(lineWidth: corner / (style == .strokes ? 26 : 48), lineCap: .round, lineJoin: .round))
+            .stroke(color, style: StrokeStyle(lineWidth: corner / (style == .strokes ? 26 : style == .nails ? 34 : 48), lineCap: .round, lineJoin: .round))
             .frame(width: corner, height: corner)
             .scaleEffect(x: x, y: y)
     }
@@ -424,11 +425,12 @@ struct SceneView: View {
         case .temple: TempleView(openness: openness)
         case .monolith: MonolithView(openness: openness)
         case .passage: PassageView(openness: openness)
+        case .nailedGate: NailedGateView(openness: openness)
         }
     }
 }
 
-/// The current theme's app icon. Exported to Assets.xcassets as a picture, except for Greek Myths and Transhumans, whose icons are made from their pictures.
+/// The current theme's app icon. Exported to Assets.xcassets as a picture, except for Greek Myths and Transhumans, whose icons are made from their pictures, and Cat King, which has a drawing of its own.
 struct AppIconArt: View {
     var body: some View {
         ZStack {

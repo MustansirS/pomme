@@ -176,17 +176,22 @@ private struct WordFace: View {
     }
 }
 
-/// Every word marked as known, newest first.
+/// Every word marked as known, in the order and groups the user likes.
 struct KnownWordsView: View {
     @Environment(AppModel.self) private var model
     /// Empty means every kind.
     @State private var kinds: Set<WordKind> = []
+    /// `nil` means anything.
+    @State private var topic: String?
     @State private var count = 10
     @State private var direction = SessionType.Direction.englishToFrench
+    @AppStorage("knownWordsOrder", store: Storage.defaults) private var order = WordList.Order.newest
+    @AppStorage("knownWordsGrouping", store: Storage.defaults) private var grouping = WordList.Grouping.none
 
     var body: some View {
         let all = model.knownWords
-        let words = kinds.isEmpty ? all : all.filter { kinds.contains($0.wordKind) }
+        let type = KnownWordTest.type(kinds: kinds, topic: topic, count: count, direction: direction)
+        let words = all.filter { KnownWordTest.asks($0, in: type) }
         ScrollView {
             LazyVStack(spacing: 10) {
                 Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
@@ -197,28 +202,22 @@ struct KnownWordsView: View {
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 8)
                 if !all.isEmpty {
-                    test(all, chosen: words.count)
+                    test(all, type, chosen: words.count)
                     SectionLabel(words.count == 1 ? "1 word" : "\(words.count) words").padding(.top, 8)
-                }
-                ForEach(words) { word in
-                    let french = word.answers(in: .french)[0]
-                    VStack(spacing: 4) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(french).font(Theme.heading).foregroundStyle(Theme.text)
-                                Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.caption).foregroundStyle(Theme.muted)
-                            }
-                            .accessibilityElement(children: .combine)
-                            Spacer(minLength: 8)
-                            Button("Undo") { withAnimation(Motion.isStill ? nil : .default) { model.removeMark(word.id) } }
-                                .font(Theme.body)
-                                .foregroundStyle(Theme.action)
-                                .frame(minWidth: 44, minHeight: 44)
-                                .accessibilityLabel("Undo \(french)")
-                        }
-                        if let example = Catalog.examples(for: word.id).first { ExampleText(example: example) }
+                    HStack {
+                        Picker("Order", selection: $order) { ForEach(WordList.Order.allCases, id: \.self) { Text($0.rawValue) } }.accessibilityIdentifier("order")
+                        Spacer(minLength: 0)
+                        Picker("Groups", selection: $grouping) { ForEach(WordList.Grouping.allCases, id: \.self) { Text($0.rawValue) } }.accessibilityIdentifier("grouping")
                     }
-                    .panel()
+                    .tint(Theme.action)
+                }
+                ForEach(WordList.arrange(words, order: order, by: grouping)) { group in
+                    if !group.title.isEmpty {
+                        Text("\(group.title) (\(group.words.count))").font(Theme.heading).foregroundStyle(Theme.text)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
+                    }
+                    ForEach(group.words, content: row)
                 }
             }
             .padding(.horizontal, 20)
@@ -228,10 +227,31 @@ struct KnownWordsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Choosing a kind narrows down both the test and the list below it.
-    private func test(_ all: [Entry], chosen: Int) -> some View {
+    private func row(_ word: Entry) -> some View {
+        let french = word.answers(in: .french)[0]
+        return VStack(spacing: 4) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(french).font(Theme.heading).foregroundStyle(Theme.text)
+                    Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.caption).foregroundStyle(Theme.muted)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                Button("Undo") { withAnimation(Motion.isStill ? nil : .default) { model.removeMark(word.id) } }
+                    .font(Theme.body)
+                    .foregroundStyle(Theme.action)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("Undo \(french)")
+            }
+            if let example = Catalog.examples(for: word.id).first { ExampleText(example: example) }
+        }
+        .panel()
+    }
+
+    /// Choosing a kind or a topic narrows down both the test and the list below it.
+    private func test(_ all: [Entry], _ type: SessionType, chosen: Int) -> some View {
         let sizes = Dictionary(grouping: all, by: \.wordKind).mapValues(\.count)
-        let type = KnownWordTest.type(kinds: kinds, count: count, direction: direction)
+        let topics = Dictionary(grouping: all) { $0.facts?.topic ?? "" }.mapValues(\.count)
         return VStack(spacing: 12) {
             SectionLabel("Test yourself")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
@@ -241,6 +261,13 @@ struct KnownWordsView: View {
                         .accessibilityIdentifier("kind-\(kind.rawValue)")
                 }
             }
+            Picker("Topic", selection: $topic) {
+                Text("Any topic").tag(String?.none)
+                // The chosen one stays, even once its last word is gone.
+                ForEach(WordList.topics.filter { topics[$0] != nil || $0 == topic }, id: \.self) { Text("\($0) (\(topics[$0] ?? 0))").tag(String?.some($0)) }
+            }
+            .tint(Theme.action)
+            .accessibilityIdentifier("topic")
             HStack {
                 Picker("Questions", selection: $count) { ForEach([10, 20, 50], id: \.self) { Text("Up to \($0) words").tag($0) } }
                 Spacer(minLength: 0)
@@ -253,7 +280,7 @@ struct KnownWordsView: View {
             .tint(Theme.action)
             Text("A word you miss is no longer marked as known, unless you choose to keep it.")
                 .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-            Button(model.canResume(type) ? "Resume the test" : chosen == 0 ? "No words of this kind" : "Test me on \(min(count, chosen)) \(min(count, chosen) == 1 ? "word" : "words")") { model.startSession(type) }
+            Button(model.canResume(type) ? "Resume the test" : chosen == 0 ? "No such words" : "Test me on \(min(count, chosen)) \(min(count, chosen) == 1 ? "word" : "words")") { model.startSession(type) }
                 .buttonStyle(GateButtonStyle())
                 .disabled(chosen == 0)
                 .accessibilityIdentifier("start-test")

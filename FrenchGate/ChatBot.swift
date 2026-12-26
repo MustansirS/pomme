@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The creature that flies past, leads the progress bar and sits in the widget. Used by the app and the widget.
 enum Mascot: Sendable {
-    case dragon(DragonArt.Palette), chatBot(ChatBotArt.Palette), pegasus, ray(RayArt.Palette), robo
+    case dragon(DragonArt.Palette), chatBot(ChatBotArt.Palette), pegasus, ray(RayArt.Palette), robo, plainCat
 
     /// In one colour, for the Lock Screen's single tint.
     var tinted: Mascot {
@@ -12,6 +12,7 @@ enum Mascot: Sendable {
         case .pegasus: .pegasus
         case .ray: .ray(.tint)
         case .robo: .robo
+        case .plainCat: .plainCat
         }
     }
 
@@ -23,6 +24,7 @@ enum Mascot: Sendable {
         case .pegasus: PegasusArt.drawSitting(context, wake: wake, sparkle: show, breath: breath)
         case let .ray(palette): RayArt.drawSitting(context, palette: palette, wake: wake, pulse: show, breath: breath)
         case .robo: RoboArt.drawSitting(context, wake: wake, spark: show, breath: breath)
+        case .plainCat: PlainCatArt.drawSitting(context, wake: wake, wisps: show, breath: breath)
         }
     }
 
@@ -34,6 +36,7 @@ enum Mascot: Sendable {
         case .pegasus: PegasusArt.drawFlying(context, beat: beat)
         case let .ray(palette): RayArt.drawFlying(context, palette: palette, beat: beat)
         case .robo: RoboArt.drawFlying(context, beat: beat)
+        case .plainCat: PlainCatArt.drawFlying(context, beat: beat)
         }
     }
 
@@ -45,6 +48,7 @@ enum Mascot: Sendable {
         case .pegasus: [(80, 40, 15), (87, 25, 19), (92, 8, 23)]
         case .ray: [(57, 33, 13), (64, 24, 15), (71, 16, 17)]
         case .robo: [(50, 20, 15), (59, 11, 18), (71, 3, 21)]
+        case .plainCat: [(24, 44, 13), (17, 31, 15), (13, 16, 18)]
         }
     }
 }

@@ -8,6 +8,7 @@ extension Look {
         case .olympus: olympus
         case .eclipse: eclipse
         case .transhumans: transhumans
+        case .catKing: catKing
         }
     }
 
@@ -65,4 +66,13 @@ extension Look {
         onAction: rgb(0.995, 0.985, 0.960), ink: rgb(0.078, 0.071, 0.063),
         display: "Futura-CondensedExtraBold", body: .default, corners: .brushed, frame: .strokes,
         mascot: .robo, disc: [rgb(1.0, 0.788, 0.157), rgb(1.0, 0.788, 0.157)], highlight: rgb(0.725, 0.17, 0.08))
+
+    static let catKing = Look(
+        id: .catKing, name: "Cat King", summary: "A stolen crown and a gate nailed shut", isDark: true,
+        background: rgb(0.078, 0.031, 0.071), backgroundEnd: rgb(0.170, 0.055, 0.120),
+        panel: rgb(0.133, 0.055, 0.114), line: rgb(0.68, 0.27, 0.40), text: rgb(1.0, 0.925, 0.870), muted: rgb(0.83, 0.68, 0.69),
+        action: rgb(1.0, 0.76, 0.235), good: rgb(0.42, 0.88, 0.62), bad: rgb(1.0, 0.45, 0.41), accent: rgb(0.36, 0.82, 0.93),
+        onAction: rgb(0.133, 0.040, 0.090), ink: rgb(0.133, 0.040, 0.090),
+        display: "Futura-Bold", body: .default, corners: .round, frame: .nails,
+        mascot: .plainCat, disc: [rgb(1.0, 0.71, 0.18), rgb(1.0, 0.48, 0.17)])
 }

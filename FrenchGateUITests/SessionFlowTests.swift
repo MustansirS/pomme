@@ -505,6 +505,34 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertEqual(start.label, "Test me on \(size) \(size == 1 ? "word" : "words")")
         screenshot("test-2-kind")
         app.buttons["All 12"].tap()
+        // So does choosing a topic: the menu says how many words each one has.
+        app.buttons["topic"].firstMatch.tap()
+        let topic = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".+ \\([0-9]+\\)")).firstMatch
+        XCTAssertTrue(appears(topic))
+        // The menu may still be opening.
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: topic)], timeout: 5), .completed)
+        let topicSize = min(10, Int(topic.label.split(separator: "(").last!.dropLast())!)
+        screenshot("test-2-topics")
+        topic.tap()
+        XCTAssertTrue(appears(app.buttons["Test me on \(topicSize) \(topicSize == 1 ? "word" : "words")"]))
+        app.buttons["topic"].firstMatch.tap()
+        app.buttons["Any topic"].tap()
+
+        // The list can be put in order and split up.
+        app.buttons["order"].firstMatch.tap()
+        app.buttons["A to Z"].tap()
+        app.buttons["grouping"].firstMatch.tap()
+        app.buttons["By gender"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == 'group'")).firstMatch.exists)
+        app.swipeUp()
+        screenshot("test-2-by-gender")
+        app.swipeDown()
+        app.buttons["grouping"].firstMatch.tap()
+        app.buttons["By topic"].tap()
+        app.swipeUp()
+        screenshot("test-2-by-topic")
+        app.swipeDown()
+        app.swipeDown()
         start.tap()
 
         // Two misses: the first is undone at once, the second at the end.
@@ -526,8 +554,9 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Words you missed"].exists)
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == 'Kept as known'")).count, 1)
         screenshot("test-4-finished")
+        // Below longer words, the button can start out behind the bar with "Done".
+        app.swipeUp()
         let keep = app.buttons["keep-known"].firstMatch
-        scroll(to: keep)
         keep.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Kept as known'")).element(boundBy: 1).waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
@@ -562,7 +591,7 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(appears(app.buttons["theme-medieval"]))
         XCTAssertTrue(app.buttons["theme-medieval"].isSelected)
         // Ends on Cyberpunk, so that the restart has something to remember.
-        for id in ["medieval", "olympus", "eclipse", "transhumans", "cyberpunk"] {
+        for id in ["medieval", "olympus", "eclipse", "transhumans", "catKing", "cyberpunk"] {
             app.buttons["theme-\(id)"].tap()
             XCTAssertTrue(app.buttons["theme-\(id)"].isSelected)
             // The tap's own highlight fades first.
@@ -570,6 +599,8 @@ final class SessionFlowTests: XCTestCase {
             screenshot("theme-\(id)-1")
             app.swipeUp()
             screenshot("theme-\(id)-2")
+            app.buttons["Open the gate"].tap()
+            screenshot("theme-\(id)-open")
             app.swipeDown()
             app.swipeDown()
             goBack()

@@ -53,3 +53,38 @@ enum PegasusArt {
         }
     }
 }
+
+/// The mascot of Cat King: a cat with nothing special about it. While it is away, the cat mummy stands in.
+enum PlainCatArt {
+    static func drawSitting(_ context: GraphicsContext, wake: Double, wisps: Double = 0, breath: Double = 0) {
+        if wake < 1 {
+            var mummy = context
+            mummy.opacity = 1 - max(wake, 0)
+            mummy.translateBy(x: 50, y: 99)
+            mummy.rotate(by: .degrees(1.2 * breath))
+            PictureArt.draw("mummy", mummy, in: CGRect(x: -40, y: -80, width: 80, height: 80))
+        }
+        guard wake > 0 else { return }
+        var cat = context
+        cat.opacity = min(wake, 1)
+        // One wisp rises from its head, and more when it is pleased.
+        for (i, spot) in [(76.0, 34.0, 26.0), (90, 40, 20), (62, 28, 18)].enumerated() where i == 0 || wisps > 0 {
+            var wisp = cat
+            wisp.opacity = min(wake, 1) * (i == 0 ? 1 : wisps)
+            wisp.translateBy(x: spot.0, y: spot.1 + 1.5 * breath * (i.isMultiple(of: 2) ? 1 : -1))
+            wisp.scaleBy(x: i == 2 ? -1 : 1, y: 1 + 0.12 * wisps)
+            PictureArt.draw("wisp", wisp, in: CGRect(x: -10, y: -spot.2, width: 20, height: spot.2))
+        }
+        cat.translateBy(x: 46, y: 99)
+        cat.scaleBy(x: 1 - 0.006 * breath, y: 1 + 0.012 * breath)
+        PictureArt.draw("cat", cat, in: CGRect(x: -42, y: -80, width: 84, height: 80))
+    }
+
+    /// Trots, a little up and a little down.
+    static func drawFlying(_ context: GraphicsContext, beat: Double) {
+        var cat = context
+        cat.translateBy(x: 50, y: 48 - 4 * beat)
+        cat.rotate(by: .degrees(-6 * beat))
+        PictureArt.draw("cat", cat, in: CGRect(x: -48, y: -48, width: 96, height: 96))
+    }
+}
