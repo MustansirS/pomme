@@ -12,8 +12,8 @@ extension Look {
         }
     }
 
-    /// Falls back to the first theme if the name is missing or from a newer version.
-    static func saved(as name: String?) -> Look { named(name.flatMap(ThemeID.init) ?? .medieval) }
+    /// Falls back to the standard theme if the name is missing or from a newer version.
+    static func saved(as name: String?) -> Look { named(name.flatMap(ThemeID.init) ?? .standard) }
 
     private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color { Color(red: red, green: green, blue: blue) }
 

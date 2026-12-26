@@ -704,8 +704,8 @@ final class SessionFlowTests: XCTestCase {
         let themes = app.descendants(matching: .any)["themes"].firstMatch
         XCTAssertTrue(appears(themes))
         themes.tap()
-        XCTAssertTrue(appears(app.buttons["theme-medieval"]))
-        XCTAssertTrue(app.buttons["theme-medieval"].isSelected)
+        XCTAssertTrue(appears(app.buttons["theme-transhumans"]))
+        XCTAssertTrue(app.buttons["theme-transhumans"].isSelected, "until another is chosen")
         // Ends on Cyberpunk, so that the restart has something to remember.
         for id in ["medieval", "olympus", "eclipse", "transhumans", "catKing", "cyberpunk"] {
             app.buttons["theme-\(id)"].tap()

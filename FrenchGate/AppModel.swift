@@ -157,12 +157,15 @@ final class AppModel {
     func matchIconToTheme() {
         let icon = ThemePack.current.icon, app = UIApplication.shared
         guard !Storage.isTest, app.supportsAlternateIcons, app.alternateIconName != icon else { return }
+        // The icon of Transhumans before it became the main one: the same picture.
+        if icon == nil, app.alternateIconName == "AppIcon-Transhumans" { return }
         app.setAlternateIconName(icon)
     }
 
-    /// Parchment is gone. Whoever still has its icon gets the one of the theme now in use.
+    /// Parchment is gone, and the main icon used to be Medieval's. Whoever had either gets the one of the theme now in use.
     func replaceRetiredIcon() {
-        if UIApplication.shared.alternateIconName == "AppIcon-Parchment" { matchIconToTheme() }
+        let icon = UIApplication.shared.alternateIconName
+        if icon == "AppIcon-Parchment" || (icon == nil && Theme.look.id == .medieval) { matchIconToTheme() }
     }
 
     private func shareTheme() {

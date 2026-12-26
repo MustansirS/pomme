@@ -182,7 +182,8 @@ Only whether the right words were said, not the accent. Typing stays the main wa
 - [x] The widgets follow the theme. The Lock Screen allows no colour, so only the lettering changes there
 - [x] A test checks that text is readable in every theme
 - [x] Each theme has a mascot. Cyberpunk swaps the dragon for a chat-bot: a robot cat ("chat" is French for cat) on a hoverboard, which projects a hologram fish instead of breathing fire
-- [x] Parchment, the castle by day, was removed in December 2026. Phones that used it go back to Medieval, icon included
+- [x] Parchment, the castle by day, was removed in December 2026. Phones that used it go back to the standard theme, icon included
+- [x] Transhumans is the standard theme: everyone who never chose one gets it. Its icon is the main one in Assets.xcassets
 - [x] An app icon for each theme. It changes when you leave the Theme screen, because iOS shows a message each time
 
 How to add a theme: a name in `Theme.swift`, its colours, lettering and shapes in `Looks.swift`, and its scene, cast and greetings in `ThemePacks.swift`. Anything left out of the cast is borrowed from the storybook. The build fails until a theme has all its required parts.
