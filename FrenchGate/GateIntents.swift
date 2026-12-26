@@ -15,8 +15,8 @@ struct AppsUnlockedIntent: AppIntent {
 
 /// Opens French Gate at the session that earns time.
 struct StartFrenchSessionIntent: AppIntent {
-    static let title: LocalizedStringResource = "Start French Session"
-    static let description = IntentDescription("Opens French Gate and starts the session that unlocks your apps.")
+    static let title: LocalizedStringResource = "Start French Exercise"
+    static let description = IntentDescription("Opens French Gate and starts the exercise that unlocks your apps.")
     static let openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult {
@@ -28,8 +28,8 @@ struct StartFrenchSessionIntent: AppIntent {
 /// Lists both actions in Shortcuts as soon as the app is installed.
 struct GateShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: StartFrenchSessionIntent(), phrases: ["Start a \(.applicationName) session"],
-                    shortTitle: "Start French Session", systemImageName: "lock.open.fill")
+        AppShortcut(intent: StartFrenchSessionIntent(), phrases: ["Start a \(.applicationName) exercise"],
+                    shortTitle: "Start French Exercise", systemImageName: "lock.open.fill")
         AppShortcut(intent: AppsUnlockedIntent(), phrases: ["Is \(.applicationName) unlocked"],
                     shortTitle: "Are My Apps Unlocked?", systemImageName: "questionmark.circle.fill")
     }

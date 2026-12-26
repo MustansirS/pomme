@@ -11,8 +11,8 @@ struct SetupView: View {
         ("Start from blank", "Tap New Blank Automation or Create New Shortcut."),
         ("Add the question", "Search for French Gate and add Are My Apps Unlocked?"),
         ("Add an If", "Search for If and add it below. It fills itself in: If Are My Apps Unlocked? is Yes. Leave it like that."),
-        ("Send yourself here", "Search for French Gate again and add Start French Session. It lands at the bottom, so hold it and drag it up, between Otherwise and End If."),
-        ("Save and try it", "Tap Done, then open \(BlockedApp.instagram.name). You should land back here in a session."),
+        ("Send yourself here", "Search for French Gate again and add Start French Exercise. It lands at the bottom, so hold it and drag it up, between Otherwise and End If."),
+        ("Save and try it", "Tap Done, then open \(BlockedApp.instagram.name). You should land back here in an exercise."),
     ]
 
     var body: some View {

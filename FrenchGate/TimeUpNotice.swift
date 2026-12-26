@@ -15,7 +15,7 @@ enum TimeUpNotice {
         guard let left = unlock?.timeLeft(at: now), left > 1 else { return }
         let content = UNMutableNotificationContent()
         content.title = "Time is up"
-        content.body = "\(BlockedApp.allNames) are locked again. Another session earns more time."
+        content.body = "\(BlockedApp.allNames) are locked again. Another exercise earns more time."
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))

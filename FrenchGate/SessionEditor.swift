@@ -25,7 +25,7 @@ struct SessionEditor: View {
                 } footer: {
                     Text(available == 0
                          ? "Nothing matches these choices at level \(model.level.name)."
-                         : "\(available) exercises to draw from at level \(model.level.name).")
+                         : "\(available) questions to draw from at level \(model.level.name).")
                         .foregroundStyle(available == 0 ? Theme.bad : Theme.muted)
                         .accessibilityIdentifier("available")
                 }
@@ -42,7 +42,7 @@ struct SessionEditor: View {
                     unlocking
                     if !isNew {
                         FormSection {
-                            Button("Delete session", role: .destructive) { confirmingDelete = true }
+                            Button("Delete exercise", role: .destructive) { confirmingDelete = true }
                                 .foregroundStyle(Theme.bad)
                         }
                     }
@@ -50,7 +50,7 @@ struct SessionEditor: View {
                 .listRowBackground(Theme.panel)
             }
             .themedForm()
-            .navigationTitle(isNew ? "New session" : "Edit session")
+            .navigationTitle(isNew ? "New exercise" : "Edit exercise")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -63,7 +63,7 @@ struct SessionEditor: View {
                 }
             }
             .confirmationDialog("Delete \(type.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-                Button("Delete session", role: .destructive) {
+                Button("Delete exercise", role: .destructive) {
                     model.deleteType(type.id)
                     dismiss()
                 }

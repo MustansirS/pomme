@@ -17,7 +17,7 @@ struct SettingsView: View {
             if model.blockingOn {
                 SwiftUI.Section {
                     if let current = model.unlockTypeID {
-                        Picker("Session to unlock", selection: Binding(
+                        Picker("Exercise to unlock", selection: Binding(
                             get: { current }, set: { model.useForUnlocking($0) })
                         ) {
                             ForEach(model.unlockTypes) { Text("\($0.section.title): \($0.name)").tag($0.id) }

@@ -18,6 +18,8 @@ final class AppModel {
         var testedKnownWords = false
         /// `nil` when the session was practice only.
         var unlockedMinutes: Int?
+        /// Whether opening a blocked app led to this session.
+        var sentByBlockedApp = false
         /// What was right on the first try.
         var rightIDs: Set<String> = []
     }
@@ -62,6 +64,8 @@ final class AppModel {
     /// The session used when a blocked app sends the user here.
     private(set) var unlockTypeID: UUID?
     private var lastMiss: Miss?
+    /// Shortcuts tells that a blocked app was opened, but not which one.
+    private var sentByBlockedApp = false
     var errorMessage: String?
 
     /// When off, French Gate is purely a learning app and never blocks anything.
@@ -106,6 +110,8 @@ final class AppModel {
         session = savedSession()
         Self.current = self
         refresh()
+        // The app tests can't run the Shortcuts automation.
+        if Storage.isTest, UserDefaults.standard.bool(forKey: "sentByBlockedApp") { startUnlockSession() }
     }
 
     /// Call whenever the app comes to the front.
@@ -261,7 +267,7 @@ final class AppModel {
                 context.insert(try StoredSessionType(type, position: (stored.map(\.position).max() ?? -1) + 1))
             }
         } catch {
-            errorMessage = "The session could not be saved."
+            errorMessage = "The exercise could not be saved."
         }
         save()
         refresh()
@@ -284,6 +290,7 @@ final class AppModel {
     func startSession(_ type: SessionType, now: Date = Date()) {
         summary = nil
         lastMiss = nil
+        sentByBlockedApp = false
         if canResume(type, at: now) {
             isInSession = true
             return
@@ -295,7 +302,7 @@ final class AppModel {
                 type.wordCount, from: Catalog.entries(for: type, level: level), records: records(),
                 skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
         guard !entries.isEmpty else {
-            errorMessage = type.testsKnownWords ? "None of the words you know are of this kind." : "This session has no exercises at level \(level.name). Edit it to include more."
+            errorMessage = type.testsKnownWords ? "None of the words you know are of this kind." : "This exercise has no questions at level \(level.name). Edit it to include more."
             return
         }
         session = Session(type: type, entries: entries, now: now, using: &generator)
@@ -312,8 +319,9 @@ final class AppModel {
         } else if let unlockType {
             startSession(unlockType, now: now)
         } else {
-            errorMessage = "None of your sessions unlock your apps. Edit one and turn on unlocking."
+            errorMessage = "None of your exercises unlock your apps. Edit one and turn on unlocking."
         }
+        sentByBlockedApp = isInSession
     }
 
     func submit(_ answer: String, now: Date = Date()) -> Verdict? {
@@ -422,7 +430,7 @@ final class AppModel {
 
         summary = Summary(
             correct: finished.firstTryCorrect, total: finished.total, missed: finished.missed, section: finished.type.section, testedKnownWords: finished.type.testsKnownWords,
-            unlockedMinutes: earnsTime ? finished.type.unlockMinutes : nil,
+            unlockedMinutes: earnsTime ? finished.type.unlockMinutes : nil, sentByBlockedApp: sentByBlockedApp,
             rightIDs: finished.answeredIDs.subtracting(finished.missedIDs))
         discardSession()
         refresh(now: now)
