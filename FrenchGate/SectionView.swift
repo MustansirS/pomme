@@ -54,7 +54,7 @@ struct SectionView: View {
                 ForEach(model.types(in: section)) { type in
                     SessionRow(type: type) { editing = type }
                 }
-                Button("New session") {
+                Button("New exercise") {
                     editing = SessionType(name: "", section: section) {
                         if section == .cognates { $0.direction = .frenchToEnglish }
                     }

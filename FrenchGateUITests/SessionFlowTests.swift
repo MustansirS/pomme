@@ -118,8 +118,8 @@ final class SessionFlowTests: XCTestCase {
         start("Quick 5")
         finishSession()
         XCTAssertTrue(app.staticTexts["4 of 5"].exists)
-        XCTAssertTrue(app.buttons["Open Instagram"].exists)
-        XCTAssertTrue(app.buttons["Open YouTube"].exists)
+        XCTAssertTrue(app.staticTexts["Unlocked for 15 minutes"].exists)
+        XCTAssertFalse(app.staticTexts["go-back"].exists, "nobody asked for Instagram")
         XCTAssertTrue(app.staticTexts["what-happens-next"].label.contains("3 words you got right are now among the words you know. Anything else"))
         screenshot("5-finished")
 
@@ -154,7 +154,7 @@ final class SessionFlowTests: XCTestCase {
         app.buttons["Continue"].tap()
         finishSession()
         XCTAssertTrue(app.staticTexts["5 of 5"].exists)
-        XCTAssertFalse(app.buttons["Open Instagram"].exists)
+        XCTAssertFalse(app.staticTexts["go-back"].exists)
 
         // The answer is remembered, and can be taken back in Settings.
         app.buttons["Done"].tap()
@@ -218,6 +218,14 @@ final class SessionFlowTests: XCTestCase {
         screenshot("74-alternatives")
     }
 
+    func testSentByABlockedApp() {
+        app.launchArguments += ["-sentByBlockedApp", "YES"]
+        app.launch()
+        finishSession()
+        XCTAssertEqual(app.staticTexts["go-back"].label, "You can go back to Instagram or YouTube now.")
+        screenshot("51-go-back")
+    }
+
     func testBlockingSwitchInSettings() {
         app.launch()
         expectStatus("locked")
@@ -263,7 +271,7 @@ final class SessionFlowTests: XCTestCase {
         app.buttons["Level B1"].tap()
         open("verbs")
         XCTAssertTrue(appears(app.staticTexts["Level B1"]))
-        app.buttons["New session"].tap()
+        app.buttons["New exercise"].tap()
         let name = app.textFields["Name"]
         XCTAssertTrue(appears(name))
         name.tap()
@@ -427,6 +435,14 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["10 of 10"].exists)
     }
 
+    /// Taps a row of a menu that may still be opening. A long menu says its rows can't be tapped, so it goes by their place on the screen.
+    private func choose(_ row: XCUIElement) {
+        XCTAssertTrue(appears(row))
+        for _ in 0..<20 where !row.frame.midY.isFinite { Thread.sleep(forTimeInterval: 0.1) }
+        Thread.sleep(forTimeInterval: 0.5)
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     private func scroll(to element: XCUIElement) {
         for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
     }
@@ -512,27 +528,24 @@ final class SessionFlowTests: XCTestCase {
         app.buttons["topic"].firstMatch.tap()
         let topic = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".+ \\([0-9]+\\)")).firstMatch
         XCTAssertTrue(appears(topic))
-        // The menu may still be opening. A long one says its rows can't be tapped, so it goes by their place on the screen.
-        for _ in 0..<20 where !topic.frame.midY.isFinite { Thread.sleep(forTimeInterval: 0.1) }
-        Thread.sleep(forTimeInterval: 0.5)
         let topicSize = min(10, Int(topic.label.split(separator: "(").last!.dropLast())!)
         screenshot("test-2-topics")
-        topic.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        choose(topic)
         XCTAssertTrue(appears(app.buttons["Test me on \(topicSize) \(topicSize == 1 ? "word" : "words")"]))
         app.buttons["topic"].firstMatch.tap()
-        app.buttons["Any topic"].tap()
+        choose(app.buttons["Any topic"])
 
         // The list can be put in order and split up.
         app.buttons["order"].firstMatch.tap()
-        app.buttons["A to Z"].tap()
+        choose(app.buttons["A to Z"])
         app.buttons["grouping"].firstMatch.tap()
-        app.buttons["By gender"].tap()
+        choose(app.buttons["By gender"])
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == 'group'")).firstMatch.exists)
         app.swipeUp()
         screenshot("test-2-by-gender")
         app.swipeDown()
         app.buttons["grouping"].firstMatch.tap()
-        app.buttons["By topic"].tap()
+        choose(app.buttons["By topic"])
         app.swipeUp()
         screenshot("test-2-by-topic")
         app.swipeDown()
@@ -671,7 +684,7 @@ final class SessionFlowTests: XCTestCase {
         app.buttons["known-words"].tap()
         XCTAssertTrue(appears(app.buttons["grouping"].firstMatch))
         app.buttons["grouping"].firstMatch.tap()
-        app.buttons["By topic"].tap()
+        choose(app.buttons["By topic"])
         app.swipeUp()
         XCTAssertTrue(appears(app.staticTexts["Animals (1)"]))
         XCTAssertTrue(app.staticTexts["Food and drink (1)"].exists)

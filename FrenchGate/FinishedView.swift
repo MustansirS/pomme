@@ -3,9 +3,7 @@ import SwiftUI
 
 struct FinishedView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var missingApp: BlockedApp?
     @State private var gateIsUp = false
     @State private var flame = 0.0
     let summary: AppModel.Summary
@@ -34,6 +32,11 @@ struct FinishedView: View {
                             .font(Theme.body.weight(.bold))
                             .foregroundStyle(Theme.good)
                             .padding(.top, 8)
+                        if summary.sentByBlockedApp {
+                            Text("You can go back to \(BlockedApp.anyName) now.")
+                                .font(Theme.body).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                                .accessibilityIdentifier("go-back")
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -71,32 +74,16 @@ struct FinishedView: View {
             .padding(20)
         }
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 12) {
-                if summary.unlockedMinutes != nil {
-                    // The unlock was saved before this screen appeared.
-                    ForEach(BlockedApp.allCases) { app in
-                        Button("Open \(app.name)") {
-                            openURL(app.url) { opened in if !opened { missingApp = app } }
-                        }
-                        .buttonStyle(GateButtonStyle())
-                    }
-                }
-                Button("Done") { model.closeSummary() }
-                    .buttonStyle(GateButtonStyle(kind: .outlined))
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(Theme.background.opacity(0.9))
+            Button("Done") { model.closeSummary() }
+                .buttonStyle(GateButtonStyle())
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .background(Theme.background.opacity(0.9))
         }
         .background { ThemeBackground() }
         .onAppear {
             withAnimation(reduceMotion || Motion.isStill ? nil : .easeInOut(duration: 1.4).delay(0.3)) { gateIsUp = true }
             withAnimation(reduceMotion || Motion.isStill ? nil : .easeOut(duration: 0.5).delay(1.6)) { flame = 1 }
-        }
-        .alert("\(missingApp?.name ?? "The app") isn't installed", isPresented: Binding(
-            get: { missingApp != nil }, set: { if !$0 { missingApp = nil } })
-        ) {} message: {
-            Text("Your time is still unlocked.")
         }
     }
 

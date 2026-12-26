@@ -7,7 +7,7 @@ enum BlockedApp: String, CaseIterable, Identifiable {
 
     var id: Self { self }
     var name: String { rawValue }
-    var url: URL { URL(string: self == .instagram ? "instagram://" : "youtube://")! }
 
     static let allNames = allCases.map(\.name).formatted(.list(type: .and))
+    static let anyName = allCases.map(\.name).formatted(.list(type: .or))
 }

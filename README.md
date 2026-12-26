@@ -1,6 +1,6 @@
 # Pomme: French Gate for iPhone
 
-**Instagram and YouTube stay closed until you finish a short French session.** Finish one and both open for 15 minutes. You can also turn the blocking off and use the app just to learn French.
+**Instagram and YouTube stay closed until you finish a short French exercise.** Finish one and both open for 15 minutes. You can also turn the blocking off and use the app just to learn French.
 
 Everything works offline and stays on the phone: no account, no server, no tracking, no third-party code. It is a personal app, installed from Xcode with a free Apple account.
 
@@ -16,7 +16,7 @@ The Android version is [androide](https://github.com/MustansirS/androide).
 
 ### Nine sections, five levels
 
-One switch on the home screen sets the level for the whole app, from A1 to C1. You see exercises at your level and below. This is how many there are:
+One switch on the home screen sets the level for the whole app, from A1 to C1. You see questions at your level and below. This is how many there are:
 
 | Section | What you practise | A1 | A2 | B1 | B2 | C1 |
 |---|---|--:|--:|--:|--:|--:|
@@ -28,20 +28,20 @@ One switch on the home screen sets the level for the whole app, from A1 to C1. Y
 | Cognates and faux amis | Friends and false friends | 16 | 37 | 54 | 66 | 72 |
 | Grammar | 17 topics, from articles to the subjunctive | 39 | 94 | 144 | 169 | 175 |
 | Sentences | Whole sentences, both ways | 543 | 1,136 | 1,676 | 2,116 | 2,145 |
-| Mixed | Any of the above in one session | | | | | |
+| Mixed | Any of the above in one exercise | | | | | |
 
-### Sessions you can shape
+### Exercises you can shape
 
-Each section comes with ready-made sessions, and you can change, delete or add your own. A session has:
+Each section comes with ready-made exercises, and you can change, delete or add your own. An exercise has:
 
-- 1 to 50 exercises, in either direction or both
+- 1 to 50 questions, in either direction or both
 - its own topics, and for verbs its own tenses and verb groups
 - relaxed, normal or strict checking
 - 5 to 120 minutes of unlocked time, or none if it is only for practice
 
 ### The rest
 
-- **Your skills** shows what is weak and what is strong, with a session made from your weak spots.
+- **Your skills** shows what is weak and what is strong, with an exercise made from your weak spots.
 - **Sort words** lets you swipe away words you already know. Words you get right on the first try in practice join them. They come back only as an occasional check, or when you test yourself on them.
 - **Answer by speaking** (off until you turn it on in Settings) adds a microphone button wherever the answer is in French. It fills in the answer box and you check it yourself, so being misheard never counts against you. It goes by sound, so it can't tell "parle" from "parlent": what sounds right is written right.
 - **Speaking test** (in Settings): say 20 things, four of them deliberately wrong, and see how well your phone understands you. Both use the iPhone's own speech recognition, and only the part that works without sending anything to Apple.
@@ -79,14 +79,14 @@ Apple reserves real app blocking for paid developer accounts, so French Gate use
 2. Pick **App** and choose Instagram and YouTube. Tick **Is Opened**, untick **Is Closed**, and choose **Run Immediately**.
 3. Start from blank, and add French Gate's action **Are My Apps Unlocked?**
 4. Below it, add an **If**. Leave it as "If Are My Apps Unlocked? is Yes".
-5. Add French Gate's action **Start French Session**, and drag it between **Otherwise** and **End If**.
-6. Tap **Done** and open Instagram. You should land in a French session.
+5. Add French Gate's action **Start French Exercise**, and drag it between **Otherwise** and **End If**.
+6. Tap **Done** and open Instagram. You should land in a French exercise.
 
 ```mermaid
 flowchart LR
     A[You open Instagram] --> B{Are My Apps<br>Unlocked?}
     B -- Yes --> C[Instagram stays open]
-    B -- No --> D[French Gate starts a session]
+    B -- No --> D[French Gate starts an exercise]
     D -- Finished --> E[Both apps open<br>for the time you earned]
     D -- Left early --> F[Still locked. You can carry on<br>within 10 minutes]
 ```
@@ -98,8 +98,8 @@ To stop blocking for a while, use the switch in the app's settings. The automati
 - **New material** comes from your own level first.
 - **Reviews** come back after a day, then less and less often. Something counts as *learned* once you have got it right three times over at least four days, or for a single word, as soon as you get it right on the first try.
 - **Skills** such as "Imparfait" or "Nouns: Gender" get a score in which recent answers count more. They are shared: missing the imparfait in Verbs also brings up sentences that use it.
-- **Lean towards**, in the session editor, sets the mix: balanced, weak spots, new material or reviews.
-- Only the **first try** counts. Unless you turn it off, a missed exercise returns later in the same session until it is right.
+- **Lean towards**, in the exercise editor, sets the mix: balanced, weak spots, new material or reviews.
+- Only the **first try** counts. Unless you turn it off, a missed question returns later in the same exercise until it is right.
 
 ## How answers are checked
 
@@ -157,7 +157,7 @@ The second also uses the app in three simulators at once and builds it for the i
 - The gate checks when an app **opens**. If time runs out while you are already in Instagram, it closes the next time you open it.
 - Websites are not blocked, and anyone can switch the automation off. It is a nudge, not a lock.
 - Progress lives only on the phone. Deleting the app deletes it, and there is no export yet.
-- B1 and above have few exercises in some topics.
+- B1 and above have few questions in some topics.
 - There is no C2.
 
 `PLAN.md` lists what has been tried on a real iPhone and what has only been tested in the simulator.

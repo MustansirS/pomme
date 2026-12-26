@@ -5,28 +5,28 @@ Status: `[x]` done, `[~]` started, `[ ]` not started.
 
 ## What you asked for
 
-1. **Vocabulary section.** Today's sessions (Standard, Quick 5, Hard 20, Practice) all move into it.
+1. **Vocabulary section.** Today's exercises (Standard, Quick 5, Hard 20, Practice) all move into it.
 2. **New sections:** verbs, nouns, prepositions, cognates and faux amis (with English), adverbs, and as many of the basic grammar topics as possible.
 3. **Careful control in Verbs.** Choose infinitives, participles or conjugations. For conjugations, choose exactly which tenses.
 4. **Composite sections,** such as translating full sentences.
-5. **A level switch for the whole app** (A1, A2, B1 and so on). Every exercise and session scales with it.
+5. **A level switch for the whole app** (A1, A2, B1 and so on). Every question and exercise scales with it.
 
-Still true from the original brief: Instagram and YouTube unlock together after a session, the app also works purely for learning, everything stays on the phone, and it is free.
+Still true from the original brief: Instagram and YouTube unlock together after an exercise, the app also works purely for learning, everything stays on the phone, and it is free.
 
 ## How it will work
 
 ### Levels
 - One switch on Home sets your level. It applies everywhere at once.
-- Every word, verb, tense and exercise has its own level. You see your level and below, never above.
+- Every word, verb, tense and question has its own level. You see your level and below, never above.
 - New material comes from your own level first. Easier material returns when it is due for review.
 - Changing level never deletes progress.
 - If you pick tenses yourself, your choice wins, even if a tense is above your level.
 - Your own word lists have no level, so they are always available.
 
-### Sections and sessions
-- Home shows the level switch and the sections. Opening a section shows its saved sessions.
-- Any session can be edited: length, topics, direction, checking rules, unlock time.
-- Any session can be the one that unlocks Instagram and YouTube.
+### Sections and exercises
+- Home shows the level switch and the sections. Opening a section shows its saved exercises.
+- Any exercise can be edited: length, topics, direction, checking rules, unlock time.
+- Any exercise can be the one that unlocks Instagram and YouTube.
 
 ### Verbs
 
@@ -47,11 +47,11 @@ Still true from the original brief: Instagram and YouTube unlock together after 
 
 Verb answers are checked more strictly than vocabulary: `parle` is never accepted for `parlé`, even with missing accents allowed, because it is a different form.
 
-### Sessions that adapt to you
+### Exercises that adapt to you
 - Every first try is remembered, and each skill (such as "Imparfait" or "Nouns: Gender") gets a score where recent answers count more. It is judged after five answers.
 - **Your skills** on Home shows what needs work, what is getting there and what is strong, with a "Practise my weak spots" button.
 - Skills are shared: missing the imparfait in Verbs also brings up sentences that use it.
-- "Lean towards" in the session editor sets the mix:
+- "Lean towards" in the exercise editor sets the mix:
 
 | Choice | Due reviews | Weak skills | New |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Verb answers are checked more strictly than vocabulary: `parle` is never accepte
 | Cognates and faux amis | True cognates, false friends with a note on the trap |
 | Grammar | Articles, adjectives, possessives, demonstratives, negation, questions, pronouns, y and en, relative pronouns, comparisons, si clauses, subjunctive or indicative, passé composé or imparfait, connectors |
 | Sentences | Full sentence translation in either direction |
-| Mixed | Any sections you choose, combined in one session |
+| Mixed | Any sections you choose, combined in one exercise |
 
 ### Checking full sentences
 - Any correct wording counts. The app works out question forms (*Tu aimes… ?*, *Est-ce que tu aimes… ?*, *Aimes-tu… ?*), tu or vous, nous or on, ça or cela, masculine or feminine, and *je vais faire* or *je ferai*. Synonyms are written by hand, sentence by sentence.
@@ -90,10 +90,10 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 ## Steps
 
 ### Step 1: foundations
-- [x] Levels, sections and one common format for every kind of exercise
-- [x] Choose exercises by level, review date and a fair mix of topics
+- [x] Levels, sections and one common format for every kind of question
+- [x] Choose questions by level, review date and a fair mix of topics
 - [x] Home screen with level switch and sections; a screen for each section
-- [x] Existing sessions moved into Vocabulary
+- [x] Existing exercises moved into Vocabulary
 
 ### Step 2: verbs
 - [x] Conjugation rules, checked against about 100 forms written out by hand
@@ -102,7 +102,7 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 ### Step 3: content for the single-topic sections
 - [x] First version of Vocabulary, Nouns, Prepositions, Adverbs, Cognates and faux amis
 - [x] First version of Grammar (17 topics)
-- [ ] More content, mainly at B1 and above, where some topics have only a few exercises
+- [ ] More content, mainly at B1 and above, where some topics have only a few questions
 
 ### Step 4: composite sections
 - [x] Sentences, with "I was right"
@@ -110,20 +110,20 @@ For single words, only Relaxed forgives a typo. Verb and grammar forms must alwa
 - [x] About 2,000 sentences from Tatoeba (free licence, credited in Settings), each main version read through
 - [x] C1 sentences written for the app
 
-### Step 4b: sessions that adapt
-- [x] Skill scores, weak spots session, "Your skills" screen, "Lean towards" control
+### Step 4b: exercises that adapt
+- [x] Skill scores, weak spots exercise, "Your skills" screen, "Lean towards" control
 - [ ] Suggest moving up a level when most of it is strong
 
 - [x] Progress shows from the first answer: practised, to retry, on the way, learned (right three times over at least four days), and what is ready to review
 
 ### Step 5: make it yours
-- [x] Session editor (create, change, delete)
+- [x] Exercise editor (create, change, delete)
 - [ ] Your own word lists, with paste-in
 - [ ] Multiple choice as an answer style
 - [ ] Backup: export and import
 
 ### Step 5b: pronunciation
-- [x] Speaker button in every exercise, using the iPhone's own French voice
+- [x] Speaker button in every question, using the iPhone's own French voice
 - [x] "Read French aloud" setting, on by default: French questions, answers and sorted words. It respects silent mode
 
 ### Step 5c: speaking
@@ -138,9 +138,10 @@ Only whether the right words were said, not the accent. Typing stays the main wa
 - [ ] Only if the button gets used: "Listen and repeat", with the sentences already in the app
 
 ### Step 6: blocking
-- [x] Two Shortcuts actions: "Are My Apps Unlocked?" and "Start French Session"
+- [x] Two Shortcuts actions: "Are My Apps Unlocked?" and "Start French Exercise"
 - [x] "Set up blocking" screen, which shows whether Shortcuts is connected
 - [x] Optional "time is up" notification
+- [x] After an exercise, a line says you can go back to Instagram or YouTube, only if opening one of them led to it. Shortcuts doesn't tell which one
 
 ### Step 6b: word widget
 - [x] Lock Screen widget, plus small and medium Home Screen versions: shows the word and its meaning, new word every ten minutes. On the Home Screen a tap shows the next word
@@ -158,21 +159,21 @@ Only whether the right words were said, not the accent. Typing stays the main wa
 
 ### Step 6d: characters
 - [x] Every section has a host: wizard (Vocabulary), knight (Verbs), queen (Nouns), ghost (Prepositions), werewolf (Adverbs), Dracula (Cognates and faux amis), witch (Grammar), bard (Sentences), dragon (Mixed)
-- [x] The host greets you in French, watches while you think, cheers or sympathises after each answer, and joins the result. Mixed sessions bring the host of each question
+- [x] The host greets you in French, watches while you think, cheers or sympathises after each answer, and joins the result. Mixed exercises bring the host of each question
 - [x] A knight guards the castle gate while your apps are locked, and bats sometimes fly past
 
 ### Step 6e: words you already know
 - [x] 602 new general words: 100 at A2, 201 at B1, 201 at B2, 100 at C1. They are in Vocabulary practice too
 - [x] **Sort words** on Home: swipe right if you know a word, left if you don't. It starts at your level, and every second word comes from the easier levels, basic verbs included. Once you know at least 6 of the last 8 words, it moves up a level; at 2 or fewer it comes back down, but never below your own level
 - [x] Tapping the Lock Screen widget opens its word, with "I know this" and "Keep showing me". The Home Screen widget has a tick button
-- [x] Known words leave the widget and your sessions, and count as "Learned" if you have practised them. Each may return as a check question after 14 days, then every 60, at most one per session. A miss puts the word back in normal practice
-- [x] **Right first time means known.** A single word (vocabulary, nouns, and what a verb means) that you get right on the first try in any session joins the words you know. "Keep practising" undoes it. Gender, conjugations and sentences are practised as before. These words don't make the word sort harder
+- [x] Known words leave the widget and your exercises, and count as "Learned" if you have practised them. Each may return as a check question after 14 days, then every 60, at most one per exercise. A miss puts the word back in normal practice
+- [x] **Right first time means known.** A single word (vocabulary, nouns, and what a verb means) that you get right on the first try in any exercise joins the words you know. "Keep practising" undoes it. Gender, conjugations and sentences are practised as before. These words don't make the word sort harder
 - [x] "Words you know" lists them all, and any can be undone
 - [x] The list can go from newest to oldest or from A to Z, where articles, accents and "se" don't count. It can be grouped by gender or by topic. A plural has the gender of its singular and stands right after it if both are there
 - [x] Every word has one to three of 21 topics, and the test can ask about just one. A second topic is only for a word one would be surprised not to find there. Grouped by topic, a word stands under each of its topics, but it is counted and asked once. Topics and genders are in `words.tsv`
 - [x] **Test of known words**, in "Words you know": choose nouns, verbs, adjectives or other words, how many, and the direction. Each word is asked once, those not asked for longest first. A miss takes the word off the list, unless you tap "Keep as known" right away or at the end. It earns no app time
-- [x] **Example sentences** with translations for each of the 1,193 single words: two after an answer in a session or test, one on the card while you sort a word, and one for each of the words you know. About 1,900 come from Tatoeba, matched by meaning, and about 480 are written for the app. All were read through. To change one, edit `examples.tsv` in both apps
-- [x] The widget uses the same level as the word sort, so it can go above yours. Sessions stay at the level you chose
+- [x] **Example sentences** with translations for each of the 1,193 single words: two after an answer in an exercise or test, one on the card while you sort a word, and one for each of the words you know. About 1,900 come from Tatoeba, matched by meaning, and about 480 are written for the app. All were read through. To change one, edit `examples.tsv` in both apps
+- [x] The widget uses the same level as the word sort, so it can go above yours. Exercises stay at the level you chose
 - [ ] Check all of this on the iPhone
 
 ### Step 6f: themes
@@ -197,12 +198,12 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 
 ### Step 6i: friend or false friend
 - [x] In Cognates and faux amis, a good host brings cognates and an evil one brings false friends: a fairy and Dracula (Medieval), Perseus and Medusa (Greek Myths). In Cyberpunk, the android's human or machine side lights up
-- [x] Sessions with both kinds, Mixed ones included, show the host only after the answer, so it gives nothing away
-- [x] New starter session: Cognates only. It is added once to apps already in use
+- [x] Exercises with both kinds, Mixed ones included, show the host only after the answer, so it gives nothing away
+- [x] New starter exercise: Cognates only. It is added once to apps already in use
 - [ ] Check it on the iPhone
 
 ### Step 6j: verb groups
-- [x] The session editor has **Verb groups** near the top: group 1 (-er), group 2 (-ir), group 3 (irregular, and regular -re) and reflexive. Reflexive verbs follow the chosen groups, unless nothing else is chosen
+- [x] The exercise editor has **Verb groups** near the top: group 1 (-er), group 2 (-ir), group 3 (irregular, and regular -re) and reflexive. Reflexive verbs follow the chosen groups, unless nothing else is chosen
 - [x] Verb questions show the group on a small tag, with the verb's ending in the same colour. When the French infinitive is the answer, the tag waits until it is in
 - [ ] Check it on the iPhone
 
@@ -237,7 +238,7 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 - [x] About 1,650 sentences given more accepted answers by hand, and mistakes in the originals removed
 - [x] Wrong words marked, "Almost perfect" for a slip, "Other ways to say it"
 - [x] "I was right" is remembered, with a list in Settings
-- [x] Relaxed, Normal and Strict in the session editor
+- [x] Relaxed, Normal and Strict in the exercise editor
 - [x] Every tense shown after a conjugation
 - [x] Slang words marked as slang, in the answers and in the other ways to say it (list in `Slang.swift`)
 - [x] English answers: phrases of time and place may stand first or last, "during" and "in" are both right for *pendant* where both are natural, and 420 more answers from Tatoeba, read through one by one
@@ -253,7 +254,7 @@ To correct a sentence or add answers, edit `more_answers.tsv`; the first lines e
 
 ## How much content there is
 
-Exercises available at each level (each level includes the ones below it).
+Questions available at each level (each level includes the ones below it).
 
 | Section | A1 | A2 | B1 | B2 | C1 |
 |---|---|---|---|---|---|
@@ -268,7 +269,7 @@ Exercises available at each level (each level includes the ones below it).
 
 ### Later
 - [ ] C2, which is not in the level switch yet because it has no content
-- [ ] Listening exercises (hear it, type it), using the iPhone's built-in French voice
+- [ ] Listening questions (hear it, type it), using the iPhone's built-in French voice
 - [ ] Real blocking with the paid Apple developer account, only if you ask
 
 ## Decisions to confirm
