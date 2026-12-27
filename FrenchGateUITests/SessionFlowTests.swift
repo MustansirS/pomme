@@ -484,8 +484,10 @@ final class SessionFlowTests: XCTestCase {
 
         // The list shows them all, and any can be undone.
         app.buttons["known-words"].tap()
-        XCTAssertTrue(appears(app.buttons["Undo \(first)"]) || app.buttons["Undo \(second)"].exists)
+        XCTAssertTrue(appears(app.staticTexts["Words you know"]))
         screenshot("sort-3-list")
+        // On a small screen it is further down.
+        scroll(to: app.buttons["Undo \(second)"].firstMatch)
         app.buttons["Undo \(second)"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Undo \(second)"].waitForNonExistence(timeout: 5))
         goBack()
@@ -498,6 +500,39 @@ final class SessionFlowTests: XCTestCase {
         scroll(to: row)
         XCTAssertTrue(row.label.contains("7 marked as known"), row.label)
         screenshot("sort-4-home")
+    }
+
+    func testSortingOneLevel() {
+        app.launchArguments += ["-knownLevel", "5"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Level A1"], within: 20))
+        scroll(to: app.buttons["sort"])
+        app.buttons["sort"].tap()
+        let note = app.staticTexts["sort-level"], b1 = app.buttons["Only B1 words"], c1 = app.buttons["Only C1 words"]
+        XCTAssertTrue(appears(app.staticTexts["word"]))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "selected == true")).firstMatch.exists, "none is chosen at first")
+        XCTAssertEqual(note.label, "Level A1")
+        b1.tap()
+        XCTAssertTrue(b1.isSelected)
+        XCTAssertEqual(note.label, "Only B1 words. Tap B1 again for all levels")
+        screenshot("sort-level-b1")
+        b1.tap()
+        XCTAssertFalse(b1.isSelected)
+
+        // The last word of a level, and then the level again.
+        c1.tap()
+        XCTAssertTrue(c1.isSelected)
+        app.buttons["I know it"].tap()
+        for again in [false, true] {
+            if again { c1.tap() }
+            XCTAssertTrue(appears(app.alerts["No more C1 words to sort"]))
+            XCTAssertTrue(app.alerts.staticTexts["You already know all the words in our word bank that you should probably know at this level."].exists)
+            if again { screenshot("sort-level-done") }
+            app.alerts.buttons["OK"].tap()
+            XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
+            XCTAssertFalse(c1.isSelected)
+            XCTAssertTrue(app.staticTexts["word"].exists, "words of other levels go on")
+        }
     }
 
     func testKnownWordsTest() {

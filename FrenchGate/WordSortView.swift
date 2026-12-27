@@ -15,17 +15,25 @@ struct WordSortView: View {
     @State private var isLeaving = false
     @State private var history: [Sorted] = []
     @State private var levelChange: String?
+    /// On the smallest iPhones, everything moves closer together.
+    @State private var isShort = false
 
     private var isStill: Bool { reduceMotion || Motion.isStill }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: isShort ? 9 : 16) {
             VStack(spacing: 4) {
                 Text("Do you know it?").font(Theme.title).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
-                Text(levelChange ?? word?.level.map { "Level \($0.name)" } ?? "")
+                Text(levelNote)
                     .font(Theme.caption).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("sort-level")
+            }
+            HStack(spacing: 8) {
+                ForEach(Catalog.levels) { level in
+                    ChoiceButton(text: level.name, isChosen: level == model.sortOnly) { choose(level) }
+                        .accessibilityLabel("Only \(level.name) words")
+                }
             }
             Spacer(minLength: 0)
             if let word {
@@ -54,12 +62,17 @@ struct WordSortView: View {
             .accessibilityIdentifier("known-words")
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 16)
+        .padding(.bottom, isShort ? 8 : 16)
+        .frame(minHeight: 0, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self) { $0.size.height < 620 } action: { isShort = $0 }
         .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("Undo", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty || isLeaving)
         }
+        .alert("No more \(model.finishedLevel?.level.name ?? "") words to sort", isPresented: Binding(
+            get: { model.finishedLevel != nil }, set: { if !$0 { model.finishedLevel = nil } })
+        ) {} message: { Text(model.finishedLevel?.note ?? "") }
         // A word marked elsewhere meanwhile, such as in the list, must not be offered again.
         .onAppear { if word.map({ model.marks[$0.id] != nil }) ?? true { word = model.nextWordToSort() } }
         .onDisappear {
@@ -82,7 +95,7 @@ struct WordSortView: View {
         }
             .padding(.horizontal, 30)
             // Much the same height for every word.
-            .frame(maxWidth: .infinity, minHeight: 270)
+            .frame(maxWidth: .infinity, minHeight: isShort ? 200 : 270)
             .background(Theme.panel, in: PlateCorners())
             .overlay { CornerFrame(corner: 72) }
             .overlay(alignment: offset.width > 0 ? .topLeading : .topTrailing) {
@@ -113,6 +126,19 @@ struct WordSortView: View {
             .transition(isStill ? .identity : .scale(scale: 0.9).combined(with: .opacity))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("sort-card")
+    }
+
+    private var levelNote: String {
+        if let only = model.sortOnly { return "Only \(only.name) words. Tap \(only.name) again for all levels" }
+        return levelChange ?? word?.level.map { "Level \($0.name)" } ?? ""
+    }
+
+    /// Choosing the chosen level again goes back to all levels.
+    private func choose(_ level: Level) {
+        guard !isLeaving else { return }
+        model.sortOnly = level == model.sortOnly ? nil : level
+        levelChange = nil
+        show(model.nextWordToSort())
     }
 
     private var tally: String {

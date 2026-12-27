@@ -30,6 +30,11 @@ final class AppModel {
         let becameKnown: Bool
     }
 
+    struct FinishedLevel: Equatable {
+        let level: Level
+        let note: String
+    }
+
     private struct Miss {
         let exercise: Exercise
         let typed: String
@@ -39,7 +44,7 @@ final class AppModel {
     }
 
     private enum Key {
-        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", theme = "theme", level = "level", unlockType = "unlockSessionType"
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType"
     }
 
     private let context: ModelContext
@@ -98,6 +103,11 @@ final class AppModel {
         }
     }
 
+    /// The one level whose words the user wants to sort. `nil` leaves the choice to `WordSorter`.
+    var sortOnly: Level? { didSet { defaults.set(sortOnly?.rawValue, forKey: Key.sortOnly) } }
+    /// Set when the chosen level has no words left to sort.
+    var finishedLevel: FinishedLevel?
+
     init(context: ModelContext, gate: any Gate) {
         self.context = context
         self.gate = gate
@@ -106,12 +116,17 @@ final class AppModel {
         readsAloud = defaults.object(forKey: Key.readAloud) == nil || defaults.bool(forKey: Key.readAloud)
         answersBySpeaking = defaults.bool(forKey: Key.microphone)
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
+        sortOnly = Level(rawValue: defaults.integer(forKey: Key.sortOnly))
         Theme.look = .saved(as: defaults.string(forKey: Key.theme))
         session = savedSession()
         Self.current = self
         refresh()
         // The app tests can't run the Shortcuts automation.
         if Storage.isTest, UserDefaults.standard.bool(forKey: "sentByBlockedApp") { startUnlockSession() }
+        // Nor can they sort a whole level, so all but one of its words can be known from the start.
+        if Storage.isTest, let known = Level(rawValue: UserDefaults.standard.integer(forKey: "knownLevel")) {
+            for word in WordSorter.unsorted(at: known, marks: marks, records: [:]).dropFirst() { mark(word.id, isKnown: true) }
+        }
     }
 
     /// Call whenever the app comes to the front.
@@ -184,9 +199,16 @@ final class AppModel {
     /// Where the word sort is now; the widget uses the same level.
     var sortLevel: Level { WordSorter.level(from: level, marks: marks) }
 
+    /// Once the chosen level has none left, it is no longer chosen, and words come as if it never had been.
     func nextWordToSort() -> Entry? {
+        let records = records()
+        if let only = sortOnly {
+            if let word = WordSorter.unsorted(at: only, marks: marks, records: records).randomElement() { return word }
+            finishedLevel = FinishedLevel(level: only, note: WordSorter.finishedNote(for: only, marks: marks, records: records))
+            sortOnly = nil
+        }
         var generator = SystemRandomNumberGenerator()
-        return WordSorter.next(level: sortLevel, marks: marks, records: records(), using: &generator)
+        return WordSorter.next(level: sortLevel, marks: marks, records: records, using: &generator)
     }
 
     func mark(_ id: String, isKnown: Bool, now: Date = Date()) {
