@@ -19,8 +19,8 @@ extension Exercise {
             default: return accepted[0]
             }
         }
-        // Some gaps are rightly left empty, and the user writes "rien" to say so.
-        let filler = instruction.contains("\"rien\"") && accepted[0] == "rien" ? "" : accepted[0]
+        // Some gaps are rightly left empty, which the answer "rien" stands for.
+        let filler = !choices.isEmpty && accepted[0] == "rien" ? "" : accepted[0]
         return prompt
             .replacing(/\([^)]*\)/, with: "")
             .replacing("___", with: filler)

@@ -67,7 +67,7 @@ enum PrepositionContent {
         B2 | Il a agi ___ son père. (contrary to) | He acted contrary to his father. | contrairement à
         C1 | ___ de vos résultats, nous acceptons. (in view of) | In view of your results, we accept. | compte tenu / au vu
         C1 | Il a parlé ___ de tous. (on behalf of) | He spoke on behalf of everyone. | au nom
-        # Verbs with à or de :: À, de, or nothing? Write "rien" for nothing
+        # Verbs with à or de :: À, de or nothing?
         A2 | Il commence ___ pleuvoir. | It is starting to rain. | !à | commencer à
         A2 | J'ai fini ___ travailler. | I have finished working. | de | finir de
         A2 | Tu veux ___ manger ? | Do you want to eat? | rien | vouloir takes the infinitive directly.

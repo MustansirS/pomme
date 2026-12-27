@@ -43,6 +43,15 @@ struct SettingsView: View {
                 .listRowBackground(Theme.panel)
             }
             SwiftUI.Section {
+                Toggle("Show à and de after verbs", isOn: $model.showsVerbLinks)
+            } header: {
+                Text("Verbs")
+            } footer: {
+                Text("Adds what a verb takes in brackets, as in “penser (– / à / de)”. A dash means that nothing can go there too. After you answer, you also see what each one means. Verbs whose meaning changes are always explained.")
+                    .foregroundStyle(Theme.muted)
+            }
+            .listRowBackground(Theme.panel)
+            SwiftUI.Section {
                 Toggle("Read French aloud", isOn: $model.readsAloud)
             } header: {
                 Text("Pronunciation")

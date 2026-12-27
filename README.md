@@ -21,7 +21,7 @@ One switch on the home screen sets the level for the whole app, from A1 to C1. Y
 | Section | What you practise | A1 | A2 | B1 | B2 | C1 |
 |---|---|--:|--:|--:|--:|--:|
 | Vocabulary | Words by theme | 142 | 318 | 555 | 780 | 892 |
-| Verbs | Infinitives, participles, 14 tenses | 876 | 3,880 | 7,633 | 11,649 | 13,193 |
+| Verbs | Infinitives, participles, 14 tenses, and whether *à*, *de* or nothing follows | 898 | 3,944 | 7,759 | 11,798 | 13,351 |
 | Nouns | Gender, plurals, meanings | 78 | 141 | 186 | 222 | 240 |
 | Prepositions | Place, time, countries, *à* and *de* | 25 | 47 | 64 | 72 | 75 |
 | Adverbs | Meaning, forming, placing | 12 | 33 | 52 | 61 | 66 |
@@ -48,6 +48,7 @@ Each section comes with ready-made exercises, and you can change, delete or add 
 - **Words you're learning** lists what you said you don't know or haven't got right yet, and lets you practise just those. They also come sooner in your normal exercises.
 - **Words you know** can be sorted from A to Z, grouped by gender or by 21 topics, and tested by kind, level or topic. You can also go through them like when sorting, and swipe away those you forgot.
 - **Example sentences** with translations show every word in use, after you answer, on the card while you sort it, and in the list of words you know.
+- **What follows a verb** is explained whenever its meaning depends on it: *penser à* is to have in mind, *penser de* to have an opinion. A switch in Settings, off at first, also shows it in brackets after every verb, as in *penser (– / à / de)*.
 - **Conjugation tables** appear after a verb answer, so you see the form among the others.
 - **French read aloud** in the iPhone's own voice. It respects silent mode. For a better voice, download a French one in the iPhone's settings, under Accessibility.
 - **Widgets** for the Lock Screen and Home Screen show a new word every ten minutes.
