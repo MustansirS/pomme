@@ -411,6 +411,8 @@ struct KnownWordsView: View {
     @Environment(AppModel.self) private var model
     /// Empty means every kind.
     @State private var kinds: Set<WordKind> = []
+    /// Empty means every level.
+    @State private var levels: Set<Level> = []
     /// `nil` means anything.
     @State private var topic: String?
     @State private var count = 10
@@ -420,7 +422,7 @@ struct KnownWordsView: View {
 
     var body: some View {
         let all = model.knownWords
-        let type = KnownWordTest.type(kinds: kinds, topic: topic, count: count, direction: direction)
+        let type = KnownWordTest.type(kinds: kinds, levels: levels, topic: topic, count: count, direction: direction)
         let words = all.filter { KnownWordTest.asks($0, in: type) }
         ScrollView {
             LazyVStack(spacing: 10) {
@@ -460,7 +462,7 @@ struct KnownWordsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Choosing a kind or a topic narrows down both the test and the list below it.
+    /// Choosing a kind, a level or a topic narrows down both the test and the list below it.
     private func test(_ all: [Entry], _ type: SessionType, chosen: Int) -> some View {
         let sizes = Dictionary(grouping: all, by: \.wordKind).mapValues(\.count)
         let topics = Dictionary(all.flatMap { $0.facts?.topics ?? [] }.map { ($0, 1) }, uniquingKeysWith: +)
@@ -471,6 +473,12 @@ struct KnownWordsView: View {
                 ForEach(WordKind.allCases) { kind in
                     ChoiceButton(text: "\(kind.name) \(sizes[kind] ?? 0)", isChosen: kinds.contains(kind)) { kinds.formSymmetricDifference([kind]) }
                         .accessibilityIdentifier("kind-\(kind.rawValue)")
+                }
+            }
+            HStack(spacing: 8) {
+                ForEach(Catalog.levels) { level in
+                    ChoiceButton(text: level.name, isChosen: levels.contains(level)) { levels.formSymmetricDifference([level]) }
+                        .accessibilityLabel("Level \(level.name)")
                 }
             }
             Picker("Topic", selection: $topic) {

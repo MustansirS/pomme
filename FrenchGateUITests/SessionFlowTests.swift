@@ -660,6 +660,17 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertEqual(start.label, "Test me on \(size) \(size == 1 ? "word" : "words")")
         screenshot("test-2-kind")
         app.buttons["All 12"].tap()
+        // So does choosing a level. The words here are of A1 and harder ones, never of C1.
+        let a1 = app.buttons["Level A1"], c1 = app.buttons["Level C1"]
+        c1.tap()
+        XCTAssertTrue(c1.isSelected)
+        XCTAssertEqual(start.label, "No such words")
+        a1.tap()
+        XCTAssertTrue(start.label.hasPrefix("Test me on"), "more than one can be chosen")
+        screenshot("test-2-level")
+        a1.tap()
+        c1.tap()
+        XCTAssertEqual(start.label, "Test me on 10 words")
         // So does choosing a topic: the menu says how many words each one has.
         app.buttons["topic"].firstMatch.tap()
         let topic = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".+ \\([0-9]+\\)")).firstMatch
