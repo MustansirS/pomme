@@ -45,7 +45,7 @@ final class AppModel {
     }
 
     private enum Key {
-        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType"
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", verbLinks = "showsVerbLinks", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType"
     }
 
     private let context: ModelContext
@@ -89,6 +89,8 @@ final class AppModel {
     var readsAloud: Bool { didSet { defaults.set(readsAloud, forKey: Key.readAloud) } }
     /// Shows a microphone button wherever the answer is in French.
     var answersBySpeaking: Bool { didSet { defaults.set(answersBySpeaking, forKey: Key.microphone) } }
+    /// Shows what a verb takes in brackets after it, as in "penser (à / de)".
+    var showsVerbLinks: Bool { didSet { defaults.set(showsVerbLinks, forKey: Key.verbLinks) } }
     /// When the Shortcuts automation last asked whether the apps are unlocked.
     private(set) var lastGateCheck: Date?
 
@@ -118,6 +120,7 @@ final class AppModel {
         timeUpNoticeOn = defaults.bool(forKey: Key.timeUpNotice)
         readsAloud = defaults.object(forKey: Key.readAloud) == nil || defaults.bool(forKey: Key.readAloud)
         answersBySpeaking = defaults.bool(forKey: Key.microphone)
+        showsVerbLinks = defaults.bool(forKey: Key.verbLinks)
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
         sortOnly = Level(rawValue: defaults.integer(forKey: Key.sortOnly))
         Theme.look = .saved(as: defaults.string(forKey: Key.theme))

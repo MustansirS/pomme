@@ -56,6 +56,53 @@ struct ExampleText: View {
     }
 }
 
+extension AttributedString {
+    /// A French word, with what it takes in quiet brackets if it is a verb and the user wants that.
+    init(verb french: String, showsLinks: Bool, linkFont: Font) {
+        self.init(french)
+        guard showsLinks, let verb = VerbLinks.of(french), verb.infinitive == french, let brackets = verb.inBrackets else { return }
+        append(brackets: brackets, font: linkFont)
+    }
+
+    mutating func append(brackets: String, font: Font) {
+        // The brackets stay in one piece when the line is full.
+        var part = AttributedString(" " + brackets.replacing(" ", with: "\u{A0}"))
+        part.font = font
+        part.foregroundColor = Theme.muted
+        self += part
+    }
+}
+
+/// What a verb takes and what it then means, one line for each.
+struct VerbLinksPanel: View {
+    let verb: VerbLinks
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("After “\(verb.infinitive)”").font(Theme.heading).foregroundStyle(Theme.muted)
+            ForEach(verb.uses, id: \.self) { use in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(use.pieces.reduce(into: AttributedString()) { text, piece in
+                        var part = AttributedString(piece.text)
+                        if piece.isLink {
+                            part.foregroundColor = Theme.highlight
+                            part.font = Theme.body.bold()
+                        }
+                        text += part
+                    }).font(Theme.body).foregroundStyle(Theme.text)
+                    Text(use.meaning).font(Theme.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            if let tip = verb.tip { Text(tip).font(Theme.caption).foregroundStyle(Theme.text) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("verb-links")
+    }
+}
+
 /// One of several options side by side.
 struct ChoiceButton: View {
     let text: String

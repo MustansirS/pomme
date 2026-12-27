@@ -2,7 +2,7 @@ import Foundation
 
 public struct VerbOptions: Codable, Hashable, Sendable {
     public enum Practice: String, Codable, CaseIterable, Identifiable, Sendable {
-        case infinitives, pastParticiples, presentParticiples, conjugations
+        case infinitives, pastParticiples, presentParticiples, conjugations, links
         public var id: Self { self }
         public var name: String {
             switch self {
@@ -10,11 +10,12 @@ public struct VerbOptions: Codable, Hashable, Sendable {
             case .pastParticiples: "Past participles"
             case .presentParticiples: "Present participles"
             case .conjugations: "Conjugations"
+            case .links: "À, de or nothing?"
             }
         }
         var level: Level {
             switch self {
-            case .infinitives, .conjugations: .a1
+            case .infinitives, .conjugations, .links: .a1
             case .pastParticiples: .a2
             case .presentParticiples: .b1
             }
@@ -254,6 +255,7 @@ public enum VerbCatalog {
     /// Read from the id, because there are far too many conjugations to list them all.
     static func skills(forExercise id: String) -> [String] {
         let parts = id.split(separator: "/").map(String.init)
+        if parts.count >= 3, parts[2] == "link" { return [VerbLinks.skill] }
         guard parts.count >= 3, let verb = byInfinitive[parts[1]] else { return [] }
         switch parts[2] {
         case "meaning": return ["Verb meanings"]
@@ -301,6 +303,7 @@ public enum VerbCatalog {
     static func entries(_ options: VerbOptions, level: Level) -> [Entry] {
         let tenses = options.activeTenses(at: level)
         let practice = options.practice
+        let links = practice.contains(.links) ? VerbLinks.entries(options.kinds, level: level) : []
         return verbs.filter { $0.level <= level && $0.belongs(to: options.kinds) }.flatMap { verb -> [Entry] in
             var result: [Entry] = []
             if practice.contains(.infinitives) { result.append(infinitive(verb)) }
@@ -314,7 +317,7 @@ public enum VerbCatalog {
                 for tense in tenses { result += conjugations(verb, tense, tenseIsChosen: options.tenses != nil) }
             }
             return result
-        }
+        } + links
     }
 
     static func infinitive(_ verb: Verb) -> Entry {

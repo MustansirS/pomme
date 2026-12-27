@@ -304,6 +304,7 @@ struct RecallView: View {
 
 /// A word with its meaning and a speaker button.
 private struct WordFace: View {
+    @Environment(AppModel.self) private var model
     let word: Entry
     /// While there is one, it stands in for the meaning.
     var show: (() -> Void)?
@@ -311,7 +312,7 @@ private struct WordFace: View {
     var body: some View {
         VStack(spacing: 8) {
             let french = word.answers(in: .french)[0]
-            Text(french)
+            Text(AttributedString(verb: french, showsLinks: model.showsVerbLinks, linkFont: Theme.body))
                 .font(french.count > 16 ? Theme.title : Theme.hero)
                 .foregroundStyle(Theme.text)
                 .minimumScaleFactor(0.6)
@@ -335,6 +336,7 @@ private struct WordFace: View {
 
 /// A word in a list, with its meaning, an example and something to do with it.
 private struct WordRow: View {
+    @Environment(AppModel.self) private var model
     let word: Entry
     let action: String
     let perform: () -> Void
@@ -344,7 +346,7 @@ private struct WordRow: View {
         VStack(spacing: 4) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(french).font(Theme.heading).foregroundStyle(Theme.text)
+                    Text(AttributedString(verb: french, showsLinks: model.showsVerbLinks, linkFont: Theme.caption)).font(Theme.heading).foregroundStyle(Theme.text)
                     Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.caption).foregroundStyle(Theme.muted)
                 }
                 .accessibilityElement(children: .combine)

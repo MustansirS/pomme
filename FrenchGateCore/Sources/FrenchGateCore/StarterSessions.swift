@@ -11,6 +11,7 @@ extension SessionType {
             SessionType(name: "Conjugations", section: .verbs),
             SessionType(name: "Infinitives", section: .verbs) { $0.verbs.practice = [.infinitives] },
             SessionType(name: "Participles", section: .verbs) { $0.verbs.practice = [.pastParticiples, .presentParticiples] },
+            verbLinks,
             SessionType(name: "All about nouns", section: .nouns),
             SessionType(name: "Le or la?", section: .nouns) { $0.topics = [NounContent.genderTopic] },
             SessionType(name: "All prepositions", section: .prepositions),
@@ -27,6 +28,10 @@ extension SessionType {
             SessionType(name: "A bit of everything", section: .mixed) { $0.direction = .mixed },
             weakSpots,
         ]
+    }
+
+    public static var verbLinks: SessionType {
+        SessionType(name: "À, de or nothing?", section: .verbs) { $0.verbs.practice = [.links] }
     }
 
     public static var cognatesOnly: SessionType {

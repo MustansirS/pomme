@@ -50,6 +50,12 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(appears(app.staticTexts["prompt"]))
         let prompt = app.staticTexts["prompt"].label, instruction = app.staticTexts["instruction"].label
         let exercise = exercises.first { $0.prompt == prompt && $0.instruction == instruction }!
+        if !exercise.choices.isEmpty {
+            let choice = wrongly ? exercise.choices.first { $0 != exercise.accepted[0] }! : exercise.accepted[0]
+            app.buttons["choice-\(choice)"].tap()
+            XCTAssertTrue(appears(app.buttons["Continue"]))
+            return exercise
+        }
         let field = app.descendants(matching: .any)["answer"].firstMatch
         field.tap()
         let answer = wrongly ? "zut" : change(exercise.accepted[0])
@@ -81,6 +87,54 @@ final class SessionFlowTests: XCTestCase {
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
+    }
+
+    func testWhatFollowsAVerb() {
+        app.launchArguments += ["-blockingOn", "NO", "-level", "5"]
+        app.launch()
+        let panel = app.descendants(matching: .any)["verb-links"].firstMatch
+        open("verbs")
+        for _ in 0..<4 where !app.buttons["session-À, de or nothing?"].isHittable { app.swipeUp() }
+        start("À, de or nothing?")
+        XCTAssertFalse(app.buttons["Check"].exists, "a tap is the answer")
+        screenshot("81-choices")
+        XCTAssertFalse(panel.exists)
+        answerCurrentWord()
+        XCTAssertTrue(appears(panel))
+        XCTAssertTrue(app.descendants(matching: .any)["feedback"].firstMatch.label.contains("Correct"))
+        screenshot("82-choice-right")
+        app.buttons["Continue"].tap()
+        answerCurrentWord(wrongly: true)
+        XCTAssertFalse(app.buttons["I was right"].exists)
+        screenshot("83-choice-wrong")
+        app.buttons["Continue"].tap()
+        app.buttons["Leave"].tap()
+        goBack()
+
+        // Brackets show only once they are switched on.
+        let gear = app.buttons["Settings"]
+        for _ in 0..<6 where !gear.isHittable { app.swipeDown() }
+        gear.tap()
+        let toggle = app.switches["Show à and de after verbs"]
+        for _ in 0..<4 where !toggle.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertEqual(toggle.value as? String, "0")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        screenshot("84-verb-setting")
+        goBack()
+        open("verbs")
+        start("Conjugations")
+        // Most verbs take something, so one turns up soon.
+        for _ in 0..<9 where !app.staticTexts["prompt"].label.contains("(") {
+            app.buttons["I don't know"].tap()
+            app.buttons["Continue"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["prompt"].label.contains("("), app.staticTexts["prompt"].label)
+        screenshot("85-brackets")
+        app.buttons["I don't know"].tap()
+        for _ in 0..<4 where !(panel.exists && panel.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(panel.exists)
+        screenshot("86-explained")
     }
 
     func testLeavingEarnsNothingAndFinishingUnlocksAcrossRestart() {

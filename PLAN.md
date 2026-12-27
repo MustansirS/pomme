@@ -253,6 +253,14 @@ To add pictures from another pack: `swift tools/add_pictures.swift FOLDER CATALO
 
 To correct a sentence or add answers, edit `more_answers.tsv`; the first lines explain the format.
 
+### Step 6h: what follows a verb
+- [x] "À, de or nothing?" in Verbs: 158 questions, and 119 verbs explained, answered with a tap. The older ones in Prepositions use the same buttons
+- [x] A panel after the answer shows what the verb takes and what it then means. It always comes for a verb whose meaning changes or that takes two linking words, in sentences too if the linking word is there
+- [x] Settings, off by default: "Show à and de after verbs" puts them in brackets after a verb, in exercises, on the sort cards and in the word lists. It never shows before a question that asks for them
+- [ ] Check it on the iPhone
+
+To add a verb or a question, edit `verb_links.tsv`; the first lines explain the format. *Le*, *les* and vowels after the gap are avoided, because the answer would be "au", "du" or "d'".
+
 ### Step 7: your iPhone
 - [x] Installed on the iPhone (free account: press ▶ in Xcode again every 7 days)
 - [ ] Set up the automation and test the full loop on the phone
@@ -264,7 +272,7 @@ Questions available at each level (each level includes the ones below it).
 | Section | A1 | A2 | B1 | B2 | C1 |
 |---|---|---|---|---|---|
 | Vocabulary | 142 | 318 | 555 | 780 | 892 |
-| Verbs | 876 | 3,880 | 7,633 | 11,649 | 13,193 |
+| Verbs | 898 | 3,944 | 7,759 | 11,798 | 13,351 |
 | Nouns | 78 | 141 | 186 | 222 | 240 |
 | Prepositions | 25 | 47 | 64 | 72 | 75 |
 | Adverbs | 12 | 33 | 52 | 61 | 66 |

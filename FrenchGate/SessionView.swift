@@ -89,38 +89,7 @@ struct SessionView: View {
                                 .transition(.opacity)
                             }
                         }
-                        HStack(alignment: .top, spacing: 8) {
-                            TextField("Your answer", text: $typed,
-                                      prompt: Text("Your answer").foregroundStyle(Theme.muted), axis: .vertical)
-                                .lineLimit(1...4)
-                                .font(.system(.title3, design: Theme.look.body))
-                                // Once checked, the same text is drawn on top with the wrong words marked.
-                                .foregroundStyle(answered?.comparison == nil ? Theme.text : .clear)
-                                .tint(Theme.action)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .submitLabel(.done)
-                                .focused($fieldFocused)
-                                .disabled(answered != nil || isListening)
-                                // A field that can grow treats Return as a new line, so it is caught here.
-                                .onChange(of: typed) { _, text in
-                                    guard text.contains("\n") else { return }
-                                    typed = text.replacing("\n", with: "")
-                                    check(typed)
-                                }
-                                .accessibilityIdentifier("answer")
-                                .overlay(alignment: .topLeading) {
-                                    if let pieces = answered?.comparison?.typed {
-                                        Text(pieces.marked(in: Theme.bad, strikesOut: true))
-                                            .font(.system(.title3, design: Theme.look.body))
-                                            .foregroundStyle(Theme.text)
-                                            .accessibilityHidden(true)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity)
-                            if answered == nil, model.answersBySpeaking, exercise.answerLanguage == .french { microphone(for: exercise) }
-                        }
-                        .panel(edge: fieldEdge)
+                        if exercise.choices.isEmpty { answerField(for: exercise) } else { choices(for: exercise) }
                         if answered == nil, isListening || heardNothing {
                             Text(!isListening ? "I heard nothing. Try again, or type it." : isMicrophoneOn ? "Listening… Tap the button when you are done." : "Getting ready…")
                                 .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
@@ -134,10 +103,15 @@ struct SessionView: View {
                                 if answered.verdict.isCorrect { StarBurst(host: answered.host).frame(width: 190, height: 130).offset(x: -65) }
                             }
                         if let change = model.changedWord { ChangedWord(change: change) }
+                        let isChoice = !answered.exercise.choices.isEmpty
+                        let verb = VerbLinks.of(answered.exercise, answer: answered.matched).flatMap { $0.needsExplaining || isChoice || model.showsVerbLinks ? $0 : nil }
+                        if isChoice, let verb { VerbLinksPanel(verb: verb) }
                         let others = alternatives(answered)
                         if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
                         ExamplesPanel(examples: Catalog.examples(for: answered.exercise.id))
                         if answered.showsWholeTense { TensePanel(tables: answered.tables.filter { $0.isAsked || $0.tense == .present }) }
+                        // Forms and examples are nearer to what was asked, so this comes after them.
+                        if !isChoice, let verb { VerbLinksPanel(verb: verb) }
                         HostView(host: answered.host, mood: answered.verdict.isCorrect ? .happy : .sad)
                             .frame(width: 130, height: 130)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -152,14 +126,16 @@ struct SessionView: View {
                     if answered != nil {
                         Button("Continue", action: next)
                             .buttonStyle(GateButtonStyle())
-                        if model.canOverrule, !typed.isEmpty {
+                        if model.canOverrule, !typed.isEmpty, answered?.exercise.choices.isEmpty == true {
                             Button("I was right", action: overrule)
                                 .buttonStyle(GateButtonStyle(kind: .outlined))
                         }
                     } else {
-                        Button("Check") { check(typed) }
-                            .buttonStyle(GateButtonStyle())
-                            .disabled(isListening || typed.trimmingCharacters(in: .whitespaces).isEmpty)
+                        if exercise?.choices.isEmpty != false {
+                            Button("Check") { check(typed) }
+                                .buttonStyle(GateButtonStyle())
+                                .disabled(isListening || typed.trimmingCharacters(in: .whitespaces).isEmpty)
+                        }
                         Button("I don't know") { submit("") }
                             .buttonStyle(GateButtonStyle(kind: .outlined))
                             .disabled(isListening)
@@ -196,6 +172,69 @@ struct SessionView: View {
             Speaker.shared.stop()
             ears.stop()
             listening?.cancel()
+        }
+    }
+
+    private func answerField(for exercise: Exercise) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            TextField("Your answer", text: $typed,
+                      prompt: Text("Your answer").foregroundStyle(Theme.muted), axis: .vertical)
+                .lineLimit(1...4)
+                .font(.system(.title3, design: Theme.look.body))
+                // Once checked, the same text is drawn on top with the wrong words marked.
+                .foregroundStyle(answered?.comparison == nil ? Theme.text : .clear)
+                .tint(Theme.action)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .focused($fieldFocused)
+                // It is new after a question with choices.
+                .onAppear { if answered == nil { fieldFocused = true } }
+                .disabled(answered != nil || isListening)
+                // A field that can grow treats Return as a new line, so it is caught here.
+                .onChange(of: typed) { _, text in
+                    guard text.contains("\n") else { return }
+                    typed = text.replacing("\n", with: "")
+                    check(typed)
+                }
+                .accessibilityIdentifier("answer")
+                .overlay(alignment: .topLeading) {
+                    if let pieces = answered?.comparison?.typed {
+                        Text(pieces.marked(in: Theme.bad, strikesOut: true))
+                            .font(.system(.title3, design: Theme.look.body))
+                            .foregroundStyle(Theme.text)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            if answered == nil, model.answersBySpeaking, exercise.answerLanguage == .french { microphone(for: exercise) }
+        }
+        .panel(edge: fieldEdge)
+    }
+
+    /// Three buttons instead of a text field. A tap is the answer.
+    private func choices(for exercise: Exercise) -> some View {
+        HStack(spacing: 10) {
+            ForEach(exercise.choices, id: \.self) { choice in
+                let isRight = answered != nil && exercise.accepted.contains(choice), isMissed = answered?.typed == choice && !isRight
+                Button { submit(choice) } label: {
+                    Text(choice == "rien" ? "nothing" : choice)
+                        .font(choice == "rien" ? Theme.heading : Theme.title)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .foregroundStyle(isRight || isMissed ? Theme.onAction : Theme.text)
+                        .background(isRight ? Theme.good : isMissed ? Theme.bad : Theme.panel, in: PlateCorners())
+                        .overlay { PlateCorners().strokeBorder(isRight || isMissed ? .clear : Theme.line, lineWidth: 1.5) }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(answered == nil || isRight || isMissed ? 1 : 0.4)
+                // Disabling them would wash out the colours.
+                .allowsHitTesting(answered == nil)
+                .accessibilityIdentifier("choice-\(choice)")
+            }
         }
     }
 
@@ -249,7 +288,7 @@ struct SessionView: View {
 
     /// The verb whose group to point out. An infinitive that is still to be found stays secret.
     private func shownVerb(of exercise: Exercise) -> Verb? {
-        guard let verb = VerbCatalog.verb(ofExercise: exercise.id) else { return nil }
+        guard exercise.choices.isEmpty, let verb = VerbCatalog.verb(ofExercise: exercise.id) else { return nil }
         return answered != nil || exercise.prompt.contains(verb.infinitive) ? verb : nil
     }
 
@@ -260,6 +299,10 @@ struct SessionView: View {
         var text = AttributedString(exercise.prompt)
         if let verb = shownVerb(of: exercise), exercise.prompt.hasSuffix(verb.infinitive), let ending = text.range(of: verb.ending, options: .backwards) {
             text[ending].foregroundColor = color(of: verb)
+        }
+        if model.showsVerbLinks, !exercise.isSentence, exercise.choices.isEmpty, let links = VerbLinks.of(exercise, answer: ""),
+           exercise.prompt.hasSuffix(links.infinitive), let brackets = links.inBrackets {
+            text.append(brackets: brackets, font: Theme.body)
         }
         return text
     }
@@ -588,6 +631,11 @@ private struct FeedbackView: View {
     private var explanation: some View {
         VStack(alignment: .leading, spacing: 6) {
             switch verdict {
+            case _ where !exercise.choices.isEmpty:
+                Label(verdict.isCorrect ? "Correct" : "Not quite", systemImage: verdict.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .font(Theme.heading).foregroundStyle(verdict.isCorrect ? Theme.good : Theme.bad)
+                Text(completed).font(Theme.title)
+                if exercise.completed.link.isEmpty { Text("Nothing goes in between.").foregroundStyle(Theme.muted) }
             case let .correct(spelling, slips):
                 Label(isOwnAnswer ? "Counted as right" : slips.isEmpty ? "Correct" : "Almost perfect", systemImage: "checkmark.circle.fill")
                     .font(Theme.heading).foregroundStyle(Theme.good)
@@ -618,6 +666,13 @@ private struct FeedbackView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("feedback")
+    }
+
+    private var completed: AttributedString {
+        let parts = exercise.completed
+        var link = AttributedString(parts.link)
+        link.foregroundColor = Theme.good
+        return AttributedString(parts.before) + link + AttributedString(parts.after)
     }
 
     private func answer(_ text: String) -> some View {
