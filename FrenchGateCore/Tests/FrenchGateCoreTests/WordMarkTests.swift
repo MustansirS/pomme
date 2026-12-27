@@ -72,6 +72,22 @@ final class WordMarkTests: XCTestCase {
         XCTAssertEqual(WordSorter.level(from: .a2, marks: marks), .a2)
     }
 
+    func testRememberingAndForgettingAKnownWord() {
+        let mark = WordMark(isKnown: true, date: start), now = start + 86_400
+        XCTAssertEqual(WordMark.recalled(mark, remembers: true, at: now), WordMark(isKnown: true, date: start, checkDue: now + 60 * 86_400))
+        XCTAssertEqual(WordMark.recalled(mark, remembers: false, at: now), WordMark(isKnown: false, date: now, fromPractice: true))
+        let known = marks(ids(.b1).prefix(3).map { ($0, true) })
+        let type = KnownWordTest.type(kinds: [], count: 1, direction: .mixed), order = KnownWordTest.inOrder(for: type, marks: known).map(\.id)
+        XCTAssertEqual(order, Array(ids(.b1).prefix(3)), "all of them, whatever the size of a test")
+        // The next time, the ones just remembered come last.
+        let later = known.merging([order[0]: WordMark.recalled(known[order[0]], remembers: true, at: now)!]) { $1 }
+        XCTAssertEqual(KnownWordTest.inOrder(for: type, marks: later).map(\.id), [order[1], order[2], order[0]])
+        // Forgetting many doesn't lower the level of the word sort.
+        let up = marks(ids(.a2).prefix(8).map { ($0, true) })
+        let forgotten = Dictionary(uniqueKeysWithValues: ids(.b1).prefix(20).map { ($0, WordMark.recalled(mark, remembers: false, at: now)!) })
+        XCTAssertEqual(WordSorter.level(from: .a2, marks: up.merging(forgotten) { $1 }), .b1)
+    }
+
     func testSortGetsHarderAndEasier() {
         let a2 = ids(.a2), b1 = ids(.b1)
         XCTAssertEqual(WordSorter.level(from: .a2, marks: [:]), .a2)
@@ -113,6 +129,32 @@ final class WordMarkTests: XCTestCase {
         let most = known.merging(some.filter { !$0.value.isKnown }) { $1 }
         XCTAssertEqual(WordSorter.unsorted(at: .a1, marks: most, records: [:]), [])
         XCTAssertEqual(WordSorter.finishedNote(for: .a1, marks: most, records: [:]), "You've sorted all the A1 words in our word bank. You are still learning 1 of them.")
+    }
+
+    func testWordsStillToLearn() {
+        let a1 = ids(.a1), b1 = ids(.b1), record = { (step: Int, days: Double) in ReviewRecord(step: step, due: self.start, lastSeen: self.start + days * 86_400) }
+        // Said not to be known, known, practised, learned, and said not to be known at another level.
+        let some = marks([(a1[0], false), (a1[1], true), (b1[0], false)]), records = [a1[2]: record(0, 1), a1[3]: record(5, 1), a1[1]: record(1, 1)]
+        XCTAssertEqual(LearningWords.list(marks: some, records: records).map(\.id), [a1[2], b1[0], a1[0]], "the latest first")
+        XCTAssertEqual(LearningWords.list(level: .a1, marks: some, records: records).map(\.id), [a1[2], a1[0]])
+
+        var type = LearningWords.type(level: .a1)
+        XCTAssertTrue(type.practisesLearningWords && !type.unlocksApps && !type.testsKnownWords)
+        XCTAssertEqual(Set(LearningWords.entries(for: type, marks: some, records: records, using: &generator).map(\.id)), [a1[0], a1[2]])
+        type.wordCount = 1
+        XCTAssertEqual(LearningWords.entries(for: type, marks: some, records: records, using: &generator).map(\.id), [a1[0]], "not practised yet")
+    }
+
+    func testExercisesMakeRoomForWordsSaidNotToBeKnown() {
+        let words = VocabularyContent.entries.filter { $0.level ?? .a1 <= .b1 }
+        // Easy words, which would otherwise come after all the harder ones.
+        let unknown = marks(words.filter { $0.level == .a1 }.prefix(20).map { ($0.id, false) })
+        let picked = { (records: [String: ReviewRecord]) in
+            EntrySelector.select(10, from: words, records: records, marks: unknown, now: self.start + 86_400, using: &self.generator).filter { unknown[$0.id] != nil }.map(\.id)
+        }
+        XCTAssertEqual(Set(picked([:])), Set(unknown.sorted { $0.value.date < $1.value.date }.prefix(5).map(\.key)), "half, the longest waiting first")
+        let due = words.filter { $0.level == .b1 }.prefix(10).map { ($0.id, ReviewRecord(step: 1, due: start, lastSeen: start)) }
+        XCTAssertEqual(picked(Dictionary(uniqueKeysWithValues: due)).count, 3, "reviews keep their half")
     }
 
     func testBasicWordsAndVerbsCanBeSortedAtAnyLevel() throws {

@@ -492,7 +492,7 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["Undo \(second)"].waitForNonExistence(timeout: 5))
         goBack()
         XCTAssertTrue(appears(app.buttons["known-words"]))
-        XCTAssertTrue(app.buttons["known-words"].label.contains("7 marked as known"))
+        XCTAssertTrue(app.buttons["known-words"].label.contains("7 words"))
 
         // It is all still there after a restart.
         app.terminate()
@@ -533,6 +533,107 @@ final class SessionFlowTests: XCTestCase {
             XCTAssertFalse(c1.isSelected)
             XCTAssertTrue(app.staticTexts["word"].exists, "words of other levels go on")
         }
+    }
+
+    func testWordsStillToLearn() {
+        app.launchArguments += ["-knownLevel", "5"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Level A1"], within: 20))
+        scroll(to: app.buttons["sort"])
+        app.buttons["sort"].tap()
+        XCTAssertTrue(appears(app.staticTexts["word"]))
+        app.buttons["I don't"].tap()
+        XCTAssertTrue(appears(app.staticTexts["This time: 0 known, 1 to learn"]))
+        app.buttons["Only C1 words"].tap()
+        let hard = app.staticTexts["word"].label
+        app.buttons["I don't"].tap()
+        XCTAssertTrue(appears(app.alerts["No more C1 words to sort"]))
+        XCTAssertTrue(app.alerts.staticTexts["You've sorted all the C1 words in our word bank. You are still learning 1 of them."].exists)
+        screenshot("learning-1-message")
+        app.alerts.buttons["Show them"].tap()
+
+        // Only that level's, then all of them.
+        let practise = app.buttons["practise"], c1 = app.buttons["Only C1 words"]
+        XCTAssertTrue(appears(practise))
+        XCTAssertTrue(c1.isSelected)
+        XCTAssertEqual(practise.label, "Practise this word")
+        XCTAssertTrue(app.buttons["I know it now \(hard)"].exists)
+        c1.tap()
+        XCTAssertEqual(practise.label, "Practise these 2 words")
+        screenshot("learning-2-list")
+        practise.tap()
+        for _ in 0..<2 {
+            answerCurrentWord()
+            app.buttons["Continue"].tap()
+        }
+        XCTAssertTrue(appears(app.staticTexts["2 of 2"]))
+        XCTAssertTrue(app.staticTexts["what-happens-next"].label.contains("2 words you got right are now among the words you know"))
+        app.buttons["Done"].tap()
+
+        // Another one, known after all.
+        scroll(to: app.buttons["sort"])
+        app.buttons["sort"].tap()
+        XCTAssertTrue(appears(app.staticTexts["word"]))
+        XCTAssertTrue(app.buttons["learning-words"].label.contains("0 words"), app.buttons["learning-words"].label)
+        let last = app.staticTexts["word"].label
+        app.buttons["I don't"].tap()
+        XCTAssertTrue(appears(app.staticTexts["This time: 0 known, 1 to learn"]))
+        screenshot("learning-3-sort")
+        app.buttons["learning-words"].tap()
+        XCTAssertTrue(appears(app.buttons["I know it now \(last)"]))
+        app.buttons["I know it now \(last)"].tap()
+        XCTAssertTrue(app.buttons["practise"].waitForNonExistence(timeout: 5))
+    }
+
+    func testGoingThroughKnownWords() {
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        scroll(to: app.buttons["sort"])
+        app.buttons["sort"].tap()
+        XCTAssertTrue(appears(app.staticTexts["word"]))
+        for count in 1...3 {
+            app.buttons["I know it"].tap()
+            XCTAssertTrue(appears(app.staticTexts["This time: \(count) known, 0 to learn"]))
+        }
+        app.buttons["known-words"].tap()
+        let start = app.buttons["recall"]
+        XCTAssertTrue(appears(start))
+        scroll(to: start)
+        XCTAssertEqual(start.label, "Go through all 3 words")
+        screenshot("recall-1-choose")
+        start.tap()
+
+        let word = app.staticTexts["word"], place = app.staticTexts["recall-place"], card = app.otherElements["sort-card"].firstMatch
+        XCTAssertTrue(appears(app.staticTexts["Do you remember it?"]))
+        XCTAssertEqual(place.label, "1 of 3")
+        screenshot("recall-2-card")
+        // The meaning waits for a tap.
+        let meaning = app.staticTexts["meaning"], hint = app.buttons["Tap to see the meaning"]
+        XCTAssertTrue(hint.exists)
+        XCTAssertFalse(meaning.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["example"].exists)
+        card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        XCTAssertTrue(appears(meaning))
+        XCTAssertFalse(hint.exists)
+        screenshot("recall-2-shown")
+        card.swipeRight(velocity: .fast)
+        XCTAssertTrue(appears(app.staticTexts["This time: 1 remembered, 0 forgotten"]))
+        XCTAssertEqual(place.label, "2 of 3")
+        XCTAssertTrue(hint.exists, "hidden again for the next word")
+        let forgotten = word.label
+        card.swipeLeft(velocity: .fast)
+        XCTAssertTrue(appears(app.staticTexts["This time: 1 remembered, 1 forgotten"]))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(appears(app.staticTexts["This time: 1 remembered, 0 forgotten"]))
+        XCTAssertEqual(word.label, forgotten)
+        app.buttons["I forgot"].tap()
+        XCTAssertTrue(appears(app.staticTexts["This time: 1 remembered, 1 forgotten"]))
+        app.buttons["I remember"].tap()
+        XCTAssertTrue(appears(app.staticTexts["Those were all of them."]))
+        screenshot("recall-3-done")
+        goBack()
+        XCTAssertTrue(appears(app.buttons["Go through all 2 words"]))
+        XCTAssertFalse(app.buttons["Undo \(forgotten)"].exists)
     }
 
     func testKnownWordsTest() {

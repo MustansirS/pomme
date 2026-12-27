@@ -91,6 +91,9 @@ public enum EntrySelector {
         let isStrong = { (entry: Entry) in entry.skills.first.map { skills.standing($0) == .strong } ?? false }
         let new = inOrder(unseen.filter { !isStrong($0) }, using: &generator) + inOrder(unseen.filter(isStrong), using: &generator)
 
+        // What the user said they don't know, the longest waiting first.
+        let asked = unseen.filter { marks[$0.id] != nil }.sorted { marks[$0.id]!.date < marks[$1.id]!.date }
+
         let count = max(0, count)
         var chosen: [Entry] = [], taken = Set<String>()
         func take(_ limit: Int, from source: [Entry]) {
@@ -105,6 +108,8 @@ public enum EntrySelector {
         take(1, from: checks)
         take(dueShare, from: due)
         take(weakShare, from: weak)
+        // Up to half of what reviews and weak skills leave.
+        take((count - chosen.count + 1) / 2, from: asked)
         take(count - dueShare - weakShare, from: new)
         for source in [due, weak, new, early, known] { take(count, from: source) }
         return chosen.shuffled(using: &generator)
