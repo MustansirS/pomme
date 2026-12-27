@@ -33,6 +33,7 @@ final class AppModel {
     struct FinishedLevel: Equatable {
         let level: Level
         let note: String
+        let isLearningSome: Bool
     }
 
     private struct Miss {
@@ -58,6 +59,8 @@ final class AppModel {
     private(set) var unlock: Unlock?
     private(set) var progress = LearningProgress()
     private(set) var marks: [String: WordMark] = [:]
+    /// Said not to be known, or met in an exercise, and not known since. The latest first.
+    private(set) var learningWords: [Entry] = []
     /// A word opened from the Lock Screen widget.
     var openedWord: Entry?
     private(set) var changedWord: WordChange?
@@ -139,6 +142,7 @@ final class AppModel {
         takeOverWidgetMarks()
         ownAnswers = (try? context.fetch(FetchDescriptor<StoredOwnAnswer>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
         let records = records()
+        learningWords = LearningWords.list(marks: marks, records: records)
         let practised = records.filter { marks[$0.key]?.isKnown != true }
         progress = LearningProgress(records: practised.values, known: records.count - practised.count, now: now)
         updateWidget(records: records, now: now)
@@ -204,7 +208,8 @@ final class AppModel {
         let records = records()
         if let only = sortOnly {
             if let word = WordSorter.unsorted(at: only, marks: marks, records: records).randomElement() { return word }
-            finishedLevel = FinishedLevel(level: only, note: WordSorter.finishedNote(for: only, marks: marks, records: records))
+            finishedLevel = FinishedLevel(level: only, note: WordSorter.finishedNote(for: only, marks: marks, records: records),
+                                          isLearningSome: !LearningWords.list(level: only, marks: marks, records: records).isEmpty)
             sortOnly = nil
         }
         var generator = SystemRandomNumberGenerator()
@@ -219,6 +224,31 @@ final class AppModel {
     /// Back to normal practice, as if it had never been marked.
     func removeMark(_ id: String) {
         setMark(nil, for: id)
+        save()
+    }
+
+    /// What the user said about a known word, and how things were before.
+    struct Recalled {
+        let word: Entry
+        let remembers: Bool
+        fileprivate let mark: WordMark?
+        fileprivate let record: ReviewRecord?
+    }
+
+    func wordsToRecall(_ type: SessionType) -> [Entry] { KnownWordTest.inOrder(for: type, marks: marks) }
+
+    /// A forgotten word returns to practice and to the widget.
+    func recall(_ word: Entry, remembers: Bool, now: Date = Date()) -> Recalled {
+        let before = Recalled(word: word, remembers: remembers, mark: marks[word.id], record: storedReview(word.id)?.record)
+        setMark(WordMark.recalled(before.mark, remembers: remembers, at: now), for: word.id)
+        if !remembers, let record = before.record { setRecord(ReviewRecord.updated(record, correct: false, at: now), for: word.id) }
+        save()
+        return before
+    }
+
+    func undo(_ recalled: Recalled) {
+        setMark(recalled.mark, for: recalled.word.id)
+        if let record = recalled.record { setRecord(record, for: recalled.word.id) }
         save()
     }
 
@@ -323,6 +353,8 @@ final class AppModel {
         var generator = SystemRandomNumberGenerator()
         let entries = type.testsKnownWords
             ? KnownWordTest.entries(for: type, marks: marks, using: &generator)
+            : type.practisesLearningWords
+            ? LearningWords.entries(for: type, marks: marks, records: records(), using: &generator)
             : EntrySelector.select(
                 type.wordCount, from: Catalog.entries(for: type, level: level), records: records(),
                 skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
@@ -491,6 +523,7 @@ final class AppModel {
 
     private func save() {
         do { try context.save() } catch { errorMessage = "Your progress could not be saved." }
+        learningWords = LearningWords.list(marks: marks, records: records())
     }
 
     private func savedSession() -> Session? {

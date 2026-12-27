@@ -9,7 +9,7 @@ public struct WordMark: Codable, Hashable, Sendable {
     public let date: Date
     /// When a known word may come back as a check question.
     public private(set) var checkDue: Date
-    /// Whether a right answer in practice made the word known, rather than the user saying so.
+    /// Whether the mark comes from practice or from going through the known words, rather than from sorting.
     public let fromPractice: Bool
 
     public init(isKnown: Bool, date: Date, checkDue: Date? = nil, fromPractice: Bool = false) {
@@ -27,6 +27,12 @@ public struct WordMark: Codable, Hashable, Sendable {
         guard correct else { return nil }
         mark.checkDue = now + laterChecks
         return mark
+    }
+
+    /// The mark after the user looked at a known word again and said whether they still remember it.
+    /// Forgetting one doesn't make the word sort easier.
+    public static func recalled(_ old: WordMark?, remembers: Bool, at now: Date) -> WordMark? {
+        remembers ? updated(old, isWord: true, correct: true, at: now) : WordMark(isKnown: false, date: now, fromPractice: true)
     }
 }
 
@@ -76,7 +82,7 @@ public enum WordSorter {
 
     /// Why a level has nothing left to sort. Only someone who knows all its words is told so.
     public static func finishedNote(for level: Level, marks: [String: WordMark], records: [String: ReviewRecord]) -> String {
-        let toLearn = Catalog.wordsToSort.filter { $0.level ?? .a1 == level && marks[$0.id]?.isKnown != true && records[$0.id]?.isLearned != true }.count
+        let toLearn = LearningWords.list(level: level, marks: marks, records: records).count
         return toLearn == 0
             ? "You already know all the words in our word bank that you should probably know at this level."
             : "You've sorted all the \(level.name) words in our word bank. You are still learning \(toLearn) of them."

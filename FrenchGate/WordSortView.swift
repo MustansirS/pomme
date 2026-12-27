@@ -17,6 +17,8 @@ struct WordSortView: View {
     @State private var levelChange: String?
     /// On the smallest iPhones, everything moves closer together.
     @State private var isShort = false
+    /// Opens the words of this level still to learn.
+    @State private var shownLevel: Level?
 
     private var isStill: Bool { reduceMotion || Motion.isStill }
 
@@ -37,7 +39,8 @@ struct WordSortView: View {
             }
             Spacer(minLength: 0)
             if let word {
-                card(word).layoutPriority(1)
+                SwipeCard(word: word, right: "I know it", left: "I don't", isShort: isShort, isLeaving: isLeaving, offset: $offset) { sort(isKnown: $0) }
+                    .layoutPriority(1)
             } else {
                 SittingMascot(wake: 1, flame: 1).frame(height: 170)
                 Text("You've sorted every word there is.").font(Theme.body).foregroundStyle(Theme.muted)
@@ -55,11 +58,13 @@ struct WordSortView: View {
                     Button("I know it") { sort(isKnown: true) }.buttonStyle(GateButtonStyle())
                 }
             }
-            NavigationLink { KnownWordsView() } label: {
-                LinkRow(title: "Words you know", details: model.knownWords.isEmpty ? "None marked yet" : "\(model.knownWords.count) marked as known. Test yourself")
+            HStack(spacing: 12) {
+                NavigationLink { KnownWordsView() } label: { LinkRow(title: "Known", details: Self.size(model.knownWords)) }
+                    .accessibilityIdentifier("known-words")
+                NavigationLink { LearningWordsView() } label: { LinkRow(title: "Learning", details: Self.size(model.learningWords)) }
+                    .accessibilityIdentifier("learning-words")
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("known-words")
         }
         .padding(.horizontal, 20)
         .padding(.bottom, isShort ? 8 : 16)
@@ -72,7 +77,11 @@ struct WordSortView: View {
         }
         .alert("No more \(model.finishedLevel?.level.name ?? "") words to sort", isPresented: Binding(
             get: { model.finishedLevel != nil }, set: { if !$0 { model.finishedLevel = nil } })
-        ) {} message: { Text(model.finishedLevel?.note ?? "") }
+        ) {
+            if let finished = model.finishedLevel, finished.isLearningSome { Button("Show them") { shownLevel = finished.level } }
+            Button("OK", role: .cancel) {}
+        } message: { Text(model.finishedLevel?.note ?? "") }
+        .navigationDestination(item: $shownLevel) { LearningWordsView(level: $0) }
         // A word marked elsewhere meanwhile, such as in the list, must not be offered again.
         .onAppear { if word.map({ model.marks[$0.id] != nil }) ?? true { word = model.nextWordToSort() } }
         .onDisappear {
@@ -84,49 +93,7 @@ struct WordSortView: View {
         }
     }
 
-    private func card(_ word: Entry) -> some View {
-        let pull = min(1, abs(offset.width) / 110)
-        return VStack(spacing: 0) {
-            WordFace(word: word)
-            // The shorter one, so that the card fits on a small screen.
-            if let example = Catalog.examples(for: word.id).min(by: { $0.french.count < $1.french.count }) {
-                ExampleText(example: example, alignment: .center).padding(.bottom, 24)
-            }
-        }
-            .padding(.horizontal, 30)
-            // Much the same height for every word.
-            .frame(maxWidth: .infinity, minHeight: isShort ? 200 : 270)
-            .background(Theme.panel, in: PlateCorners())
-            .overlay { CornerFrame(corner: 72) }
-            .overlay(alignment: offset.width > 0 ? .topLeading : .topTrailing) {
-                Text(offset.width > 0 ? "I know it" : "I don't")
-                    .font(Theme.heading)
-                    .foregroundStyle(Theme.onAction)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(offset.width > 0 ? Theme.good : Theme.bad, in: Capsule())
-                    .padding(14)
-                    .opacity(pull)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
-            .offset(x: offset.width, y: offset.height * 0.3)
-            .rotationEffect(.degrees(offset.width / 22))
-            .gesture(DragGesture()
-                .onChanged { if !isLeaving { offset = $0.translation } }
-                .onEnded { drag in
-                    let end = abs(drag.predictedEndTranslation.width) > abs(drag.translation.width) ? drag.predictedEndTranslation.width : drag.translation.width
-                    // A quick flick counts too, as long as it is clearly sideways.
-                    if abs(end) > 130, abs(drag.translation.width) > 30, end * drag.translation.width > 0 {
-                        sort(isKnown: end > 0)
-                    } else {
-                        withAnimation(isStill ? nil : .spring(duration: 0.35)) { offset = .zero }
-                    }
-                })
-            .id(word.id)
-            .transition(isStill ? .identity : .scale(scale: 0.9).combined(with: .opacity))
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("sort-card")
-    }
+    private static func size(_ words: [Entry]) -> String { words.count == 1 ? "1 word" : "\(words.count) words" }
 
     private var levelNote: String {
         if let only = model.sortOnly { return "Only \(only.name) words. Tap \(only.name) again for all levels" }
@@ -180,9 +147,166 @@ struct WordSortView: View {
     }
 }
 
+/// A word to swipe right or left.
+private struct SwipeCard: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let word: Entry
+    let right: String, left: String
+    let isShort: Bool, isLeaving: Bool
+    @Binding var offset: CGSize
+    /// Shows the meaning and the example only after a tap.
+    var asksFirst = false
+    let decide: (Bool) -> Void
+    @State private var shownID: String?
+
+    private var isShown: Bool { !asksFirst || shownID == word.id }
+    private var isStill: Bool { reduceMotion || Motion.isStill }
+
+    var body: some View {
+        let pull = min(1, abs(offset.width) / 110)
+        return VStack(spacing: 0) {
+            WordFace(word: word, show: isShown ? nil : { shownID = word.id })
+            // The shorter one, so that the card fits on a small screen.
+            if let example = Catalog.examples(for: word.id).min(by: { $0.french.count < $1.french.count }) {
+                let text = ExampleText(example: example, alignment: .center).padding(.bottom, 24)
+                if isShown { text } else { text.hidden() }
+            }
+        }
+            .padding(.horizontal, 30)
+            // Much the same height for every word.
+            .frame(maxWidth: .infinity, minHeight: isShort ? 200 : 270)
+            .background(Theme.panel, in: PlateCorners())
+            .overlay { CornerFrame(corner: 72) }
+            .overlay(alignment: offset.width > 0 ? .topLeading : .topTrailing) {
+                Text(offset.width > 0 ? right : left)
+                    .font(Theme.heading)
+                    .foregroundStyle(Theme.onAction)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(offset.width > 0 ? Theme.good : Theme.bad, in: Capsule())
+                    .padding(14)
+                    .opacity(pull)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { if asksFirst { shownID = word.id } }
+            .offset(x: offset.width, y: offset.height * 0.3)
+            .rotationEffect(.degrees(offset.width / 22))
+            .gesture(DragGesture()
+                .onChanged { if !isLeaving { offset = $0.translation } }
+                .onEnded { drag in
+                    let end = abs(drag.predictedEndTranslation.width) > abs(drag.translation.width) ? drag.predictedEndTranslation.width : drag.translation.width
+                    // A quick flick counts too, as long as it is clearly sideways.
+                    if abs(end) > 130, abs(drag.translation.width) > 30, end * drag.translation.width > 0 {
+                        decide(end > 0)
+                    } else {
+                        withAnimation(isStill ? nil : .spring(duration: 0.35)) { offset = .zero }
+                    }
+                })
+            .id(word.id)
+            .transition(isStill ? .identity : .scale(scale: 0.9).combined(with: .opacity))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("sort-card")
+    }
+}
+
+/// Goes through the known words, one card at a time: does the user still remember them?
+struct RecallView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Which known words to go through.
+    let type: SessionType
+    /// Set once, as forgotten words leave the list of known ones.
+    @State private var words: [Entry]?
+    @State private var history: [AppModel.Recalled] = []
+    @State private var offset = CGSize.zero
+    @State private var isLeaving = false
+    @State private var isShort = false
+
+    private var isStill: Bool { reduceMotion || Motion.isStill }
+    private var word: Entry? { words.flatMap { $0.indices.contains(history.count) ? $0[history.count] : nil } }
+
+    var body: some View {
+        VStack(spacing: isShort ? 9 : 16) {
+            VStack(spacing: 4) {
+                Text("Do you remember it?").font(Theme.title).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
+                Text(word == nil ? "" : "\(history.count + 1) of \(words?.count ?? 0)")
+                    .font(Theme.caption).foregroundStyle(Theme.muted)
+                    .accessibilityIdentifier("recall-place")
+            }
+            Spacer(minLength: 0)
+            if let word {
+                SwipeCard(word: word, right: "I remember", left: "I forgot", isShort: isShort, isLeaving: isLeaving, offset: $offset, asksFirst: true) { recall($0) }
+                    .layoutPriority(1)
+            } else if words != nil {
+                SittingMascot(wake: 1, flame: 1).frame(height: 170)
+                Text("Those were all of them.").font(Theme.body).foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 0)
+            Text(tally)
+                .font(Theme.caption).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+                .lineLimit(2, reservesSpace: true)
+                .accessibilityIdentifier("tally")
+            if word != nil {
+                HStack(spacing: 12) {
+                    Button("I forgot") { recall(false) }.buttonStyle(GateButtonStyle(kind: .outlined))
+                    Button("I remember") { recall(true) }.buttonStyle(GateButtonStyle())
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, isShort ? 8 : 16)
+        .frame(minHeight: 0, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self) { $0.size.height < 620 } action: { isShort = $0 }
+        .background { ThemeBackground() }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("Undo", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty || isLeaving)
+        }
+        .onAppear { if words == nil { words = model.wordsToRecall(type) } }
+        .onDisappear {
+            Speaker.shared.stop()
+            model.refresh()
+        }
+        .onChange(of: word?.id) {
+            if model.readsAloud, let word { Speaker.shared.say(word.answers(in: .french)[0], wasAsked: false) }
+        }
+    }
+
+    private var tally: String {
+        guard !history.isEmpty else { return "Swipe right if you remember it, left if you forgot it. Stop whenever you like." }
+        let remembered = history.filter(\.remembers).count
+        return "This time: \(remembered) remembered, \(history.count - remembered) forgotten"
+    }
+
+    private func recall(_ remembers: Bool) {
+        guard let word, !isLeaving else { return }
+        isLeaving = true
+        withAnimation(isStill ? nil : .easeIn(duration: 0.2)) {
+            offset = CGSize(width: remembers ? 600 : -600, height: offset.height)
+        } completion: {
+            move { history.append(model.recall(word, remembers: remembers)) }
+            isLeaving = false
+        }
+    }
+
+    private func undo() {
+        guard let last = history.last else { return }
+        model.undo(last)
+        move { history.removeLast() }
+    }
+
+    private func move(_ change: () -> Void) {
+        offset = .zero
+        withAnimation(isStill ? nil : .easeOut(duration: 0.2), change)
+    }
+}
+
 /// A word with its meaning and a speaker button.
 private struct WordFace: View {
     let word: Entry
+    /// While there is one, it stands in for the meaning.
+    var show: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 8) {
@@ -192,13 +316,93 @@ private struct WordFace: View {
                 .foregroundStyle(Theme.text)
                 .minimumScaleFactor(0.6)
                 .accessibilityIdentifier("word")
-            Text(word.answers(in: .english).prefix(2).joined(separator: " / "))
-                .font(Theme.body)
-                .foregroundStyle(Theme.action)
+            let meaning = Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.body).foregroundStyle(Theme.action)
+            if let show {
+                // The meaning keeps its place, so that nothing moves when it appears.
+                ZStack {
+                    meaning.hidden()
+                    Button("Tap to see the meaning", action: show).font(Theme.caption).foregroundStyle(Theme.muted)
+                }
+            } else {
+                meaning.accessibilityIdentifier("meaning")
+            }
             SpeakerButton(text: french)
         }
         .multilineTextAlignment(.center)
         .padding(.vertical, 20)
+    }
+}
+
+/// A word in a list, with its meaning, an example and something to do with it.
+private struct WordRow: View {
+    let word: Entry
+    let action: String
+    let perform: () -> Void
+
+    var body: some View {
+        let french = word.answers(in: .french)[0]
+        VStack(spacing: 4) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(french).font(Theme.heading).foregroundStyle(Theme.text)
+                    Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.caption).foregroundStyle(Theme.muted)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                Button(action) { withAnimation(Motion.isStill ? nil : .default, perform) }
+                    .font(Theme.body)
+                    .foregroundStyle(Theme.action)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("\(action) \(french)")
+            }
+            if let example = Catalog.examples(for: word.id).first { ExampleText(example: example) }
+        }
+        .panel()
+    }
+}
+
+/// The words still to learn, of all levels or of one.
+struct LearningWordsView: View {
+    @Environment(AppModel.self) private var model
+    /// `nil` means every level.
+    @State var level: Level?
+
+    var body: some View {
+        let all = model.learningWords
+        let words = all.filter { level == nil || $0.level ?? .a1 == level }
+        let type = LearningWords.type(level: level), count = min(words.count, type.wordCount)
+        ScrollView {
+            LazyVStack(spacing: 10) {
+                Text("Words you're learning").font(Theme.hero).foregroundStyle(Theme.text).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                Text(all.isEmpty
+                    ? "Words you say you don't know, or meet in an exercise without knowing them yet, are listed here."
+                    : "You said you don't know these, or met them in an exercise. Get one right first time, and it joins the words you know.")
+                    .font(Theme.caption).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 8)
+                if !all.isEmpty {
+                    HStack(spacing: 8) {
+                        ForEach(Catalog.levels) { one in
+                            ChoiceButton(text: one.name, isChosen: one == level) { level = one == level ? nil : one }
+                                .accessibilityLabel("Only \(one.name) words")
+                        }
+                    }
+                    Button(model.canResume(type) ? "Resume the exercise" : count == 0 ? "No such words" : count == 1 ? "Practise this word"
+                        : words.count > count ? "Practise \(count) of these words" : "Practise these \(count) words") { model.startSession(type) }
+                        .buttonStyle(GateButtonStyle())
+                        .disabled(count == 0)
+                        .accessibilityIdentifier("practise")
+                    SectionLabel(words.count == 1 ? "1 word" : "\(words.count) words").padding(.top, 8)
+                }
+                ForEach(words) { word in
+                    WordRow(word: word, action: "I know it now") { model.mark(word.id, isKnown: true) }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background { ThemeBackground() }
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -244,7 +448,9 @@ struct KnownWordsView: View {
                             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
                     }
                     // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
-                    ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { row($0.word) }
+                    ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { word in
+                        WordRow(word: word.word, action: "Undo") { model.removeMark(word.word.id) }
+                    }
                 }
             }
             .padding(.horizontal, 20)
@@ -252,27 +458,6 @@ struct KnownWordsView: View {
         }
         .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func row(_ word: Entry) -> some View {
-        let french = word.answers(in: .french)[0]
-        return VStack(spacing: 4) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(french).font(Theme.heading).foregroundStyle(Theme.text)
-                    Text(word.answers(in: .english).prefix(2).joined(separator: " / ")).font(Theme.caption).foregroundStyle(Theme.muted)
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 8)
-                Button("Undo") { withAnimation(Motion.isStill ? nil : .default) { model.removeMark(word.id) } }
-                    .font(Theme.body)
-                    .foregroundStyle(Theme.action)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel("Undo \(french)")
-            }
-            if let example = Catalog.examples(for: word.id).first { ExampleText(example: example) }
-        }
-        .panel()
     }
 
     /// Choosing a kind or a topic narrows down both the test and the list below it.
@@ -311,6 +496,12 @@ struct KnownWordsView: View {
                 .buttonStyle(GateButtonStyle())
                 .disabled(chosen == 0)
                 .accessibilityIdentifier("start-test")
+            NavigationLink { RecallView(type: type) } label: { Text(chosen == 1 ? "Go through 1 word" : "Go through all \(chosen) words") }
+                .buttonStyle(GateButtonStyle(kind: .outlined))
+                .disabled(chosen == 0)
+                .accessibilityIdentifier("recall")
+            Text("Going through them is like sorting: swipe right if you still remember a word. What you forgot goes back to your practice.")
+                .font(Theme.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
         }
         .panel()
     }

@@ -54,10 +54,14 @@ public enum KnownWordTest {
 
     /// The words that have gone longest without a question come first, so that tests work through all of them.
     public static func entries(for type: SessionType, marks: [String: WordMark], using generator: inout some RandomNumberGenerator) -> [Entry] {
+        inOrder(for: type, marks: marks).prefix(type.wordCount).shuffled(using: &generator)
+    }
+
+    /// Every known word of the chosen kinds and topic, the one longest without a question first.
+    public static func inOrder(for type: SessionType, marks: [String: WordMark]) -> [Entry] {
         marks.filter(\.value.isKnown).sorted { ($0.value.checkDue, $0.key) < ($1.value.checkDue, $1.key) }
             .compactMap { Catalog.wordToKnow($0.key) }
             .filter { asks($0, in: type) }
-            .prefix(type.wordCount).shuffled(using: &generator)
     }
 }
 
