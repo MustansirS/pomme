@@ -102,6 +102,19 @@ final class WordMarkTests: XCTestCase {
         XCTAssertTrue(levels.prefix(15).enumerated().allSatisfy { $0.offset.isMultiple(of: 2) || $0.element < .b1 }, "\(levels.prefix(15))")
     }
 
+    func testOneLevelCanBeSortedOnItsOwn() {
+        let a1 = Catalog.wordsToSort.filter { $0.level ?? .a1 == .a1 }.map(\.id)
+        let some = marks([(a1[0], true), (a1[1], false)]), records = [a1[2]: ReviewRecord(step: 0, due: start, lastSeen: start)]
+        XCTAssertEqual(WordSorter.unsorted(at: .a1, marks: some, records: records).map(\.id), Array(a1.dropFirst(3)))
+        XCTAssertEqual(Catalog.levels.flatMap { WordSorter.unsorted(at: $0, marks: [:], records: [:]) }.count, Catalog.wordsToSort.count)
+
+        let known = marks(a1.map { ($0, true) })
+        XCTAssertEqual(WordSorter.finishedNote(for: .a1, marks: known, records: [:]), "You already know all the words in our word bank that you should probably know at this level.")
+        let most = known.merging(some.filter { !$0.value.isKnown }) { $1 }
+        XCTAssertEqual(WordSorter.unsorted(at: .a1, marks: most, records: [:]), [])
+        XCTAssertEqual(WordSorter.finishedNote(for: .a1, marks: most, records: [:]), "You've sorted all the A1 words in our word bank. You are still learning 1 of them.")
+    }
+
     func testBasicWordsAndVerbsCanBeSortedAtAnyLevel() throws {
         for french in ["bonjour", "avoir", "se laver"] {
             let word = try XCTUnwrap(Catalog.wordsToSort.first { $0.answers(in: .french).contains(french) }, french)

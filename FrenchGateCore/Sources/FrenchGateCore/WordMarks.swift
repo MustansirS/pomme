@@ -68,4 +68,17 @@ public enum WordSorter {
         let order = left.keys.filter { $0 >= level }.sorted() + left.keys.filter { $0 < level }.sorted(by: >)
         return order.first.flatMap { left[$0]?.randomElement(using: &generator) }
     }
+
+    /// The words of one level not yet sorted or practised, for a user who chose that level.
+    public static func unsorted(at level: Level, marks: [String: WordMark], records: [String: ReviewRecord]) -> [Entry] {
+        Catalog.wordsToSort.filter { $0.level ?? .a1 == level && marks[$0.id] == nil && records[$0.id] == nil }
+    }
+
+    /// Why a level has nothing left to sort. Only someone who knows all its words is told so.
+    public static func finishedNote(for level: Level, marks: [String: WordMark], records: [String: ReviewRecord]) -> String {
+        let toLearn = Catalog.wordsToSort.filter { $0.level ?? .a1 == level && marks[$0.id]?.isKnown != true && records[$0.id]?.isLearned != true }.count
+        return toLearn == 0
+            ? "You already know all the words in our word bank that you should probably know at this level."
+            : "You've sorted all the \(level.name) words in our word bank. You are still learning \(toLearn) of them."
+    }
 }
