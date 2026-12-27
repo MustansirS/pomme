@@ -69,7 +69,7 @@ Verb answers are checked more strictly than vocabulary: `parle` is never accepte
 | Prepositions | Place, time, countries and cities, à and de contractions, verbs with à or de |
 | Adverbs | Common adverbs, forming adverbs with -ment, placement |
 | Cognates and faux amis | True cognates, false friends with a note on the trap |
-| Grammar | Articles, adjectives, possessives, demonstratives, negation, questions, pronouns, y and en, relative pronouns, comparisons, si clauses, subjunctive or indicative, passé composé or imparfait, connectors |
+| Grammar | Articles, de or du, à or au, adjectives, possessives, demonstratives, negation, questions, pronouns, y and en, relative pronouns, comparisons, si clauses, subjunctive or indicative, passé composé or imparfait, connectors |
 | Sentences | Full sentence translation in either direction |
 | Mixed | Any sections you choose, combined in one exercise |
 
@@ -261,6 +261,16 @@ To correct a sentence or add answers, edit `more_answers.tsv`; the first lines e
 
 To add a verb or a question, edit `verb_links.tsv`; the first lines explain the format. *Le*, *les* and vowels after the gap are avoided, because the answer would be "au", "du" or "d'".
 
+### Step 6i: de or du, à or au?
+- [x] Two topics in Grammar, "De, du or des?" and "À, au or aux?": 130 questions, answered with a tap. Before a vowel the buttons are d', de l' and des, so that they give nothing away
+- [x] Each question belongs to one of 18 rules. The rule is shown after the answer, with an example and one to compare it with
+- [x] A guide with all the rules, at the top of Grammar
+- [x] 122 of the questions are real sentences from Tatoeba, written by native speakers; the number of each is at the end of its line. The other 8 are written for the app, because no short one was found
+- [x] The rules were checked against [Tex's French Grammar](https://www.laits.utexas.edu/tex/gr/det4.html), the [Académie française](https://www.dictionnaire-academie.fr/article/QDL064), the [OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/23514/la-grammaire/les-determinants/determinants-indefinis/de-dans-une-phrase-negative) and [French Today](https://www.frenchtoday.com/?p=646). The explanations are in our own words
+- [ ] Check it on the iPhone
+
+To add a rule or a question, edit `article_rules.tsv`; the first lines explain the format.
+
 ### Step 7: your iPhone
 - [x] Installed on the iPhone (free account: press ▶ in Xcode again every 7 days)
 - [ ] Set up the automation and test the full loop on the phone
@@ -277,7 +287,7 @@ Questions available at each level (each level includes the ones below it).
 | Prepositions | 25 | 47 | 64 | 72 | 75 |
 | Adverbs | 12 | 33 | 52 | 61 | 66 |
 | Cognates and faux amis | 16 | 37 | 54 | 66 | 72 |
-| Grammar | 39 | 94 | 144 | 169 | 175 |
+| Grammar | 65 | 186 | 272 | 299 | 305 |
 | Sentences | 543 | 1,136 | 1,676 | 2,116 | 2,145 |
 
 ### Later
@@ -287,4 +297,4 @@ Questions available at each level (each level includes the ones below it).
 
 ## Decisions to confirm
 - The built-in words can't be edited in the app, so that I can add and correct content without touching your progress. Your own lists can be.
-- Most sentences come from Tatoeba. To change them, add numbers to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py`. All other French content is written by me, not taken from a textbook. The levels follow common CEFR practice but are my judgement. If something looks wrong, tell me.
+- Most sentences come from Tatoeba, and so do most questions in "De or du, à or au?". To change them, add numbers to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py`. All other French content is written by me, not taken from a textbook. The levels follow common CEFR practice but are my judgement. If something looks wrong, tell me.

@@ -103,6 +103,75 @@ struct VerbLinksPanel: View {
     }
 }
 
+extension MarkedText {
+    /// With the marked words in colour.
+    var shown: AttributedString {
+        pieces.reduce(into: AttributedString()) { text, piece in
+            var part = AttributedString(piece.text)
+            if piece.isMarked {
+                part.foregroundColor = Theme.highlight
+                part.inlinePresentationIntent = .stronglyEmphasized
+            }
+            text += part
+        }
+    }
+}
+
+/// Why "de" or "à" stands alone, or why it doesn't.
+struct ArticleRulePanel: View {
+    let rule: ArticleRule
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(rule.title).font(Theme.heading).foregroundStyle(Theme.muted)
+            Text(rule.text.shown).font(Theme.body).foregroundStyle(Theme.text)
+            example(rule.example)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Compare").font(Theme.caption.bold()).foregroundStyle(Theme.muted)
+                example(rule.contrast)
+            }
+            .padding(.top, 2)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("article-rule")
+    }
+
+    private func example(_ example: ArticleRule.Example) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(example.french.shown).font(Theme.body).foregroundStyle(Theme.text)
+            Text(example.english).font(Theme.caption).foregroundStyle(Theme.muted)
+        }
+    }
+}
+
+/// Every rule, to read before or after practising.
+struct ArticleGuideView: View {
+    @State private var topic = ArticleRules.topics[0]
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 14) {
+                Text("De or du, à or au?").font(Theme.hero).foregroundStyle(Theme.text).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                HStack(spacing: 8) {
+                    ForEach(ArticleRules.topics) { one in ChoiceButton(text: one.name, isChosen: one == topic) { topic = one } }
+                }
+                Text(topic.summary.shown).font(Theme.body).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("guide-summary")
+                ForEach(topic.rules) { ArticleRulePanel(rule: $0) }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background { ThemeBackground() }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 /// One of several options side by side.
 struct ChoiceButton: View {
     let text: String

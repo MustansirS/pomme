@@ -1,0 +1,190 @@
+# When "de" and "à" stand alone, and when they join an article.
+# "@ " starts a topic: name|instruction|the idea in short. "= " starts a rule: title|explanation, then its examples:
+# "+ " one that follows the rule and "- " one to compare it with, French|English. "> " is a question: level|sentence|English|answer / answer|number of the sentence at tatoeba.org (none: written for the app)
+# Words between stars are shown in colour. Aspirated h and "y" after a gap are avoided, as the app offers "d'" and "de l'" before h.
+@ De, du or des?|Just de, or with an article?|*De* alone names a kind or an amount. With an article it points at something particular, or means “some”. *De* + le is always *du*, and *de* + les is always *des*.
+= Some of something|When English says “some”, or could say it, French uses *du*, *de la*, *de l'* or *des*. You can't leave it out.
++ Je mange *du* pain.|I am eating bread.
+- Je mange un morceau *de* pain.|I am eating a piece of bread.
+> A1|Je veux ___ lait.|I want some milk.|du|1504741
+> A1|Veux-tu ___ soupe ?|Do you want some soup?|de la|9543711
+> A1|Je veux ___ eau.|I want some water.|de l'|14411
+> A1|J'achète ___ fleurs.|I buy flowers.|des|8718717
+> A1|As-tu ___ frères ?|Do you have any brothers?|des|538583
+> A1|J'aime faire ___ sport.|I like playing sports.|du|6203847
+> A2|J'ai ___ fièvre.|I have a fever.|de la|10707867
+> A2|Il a eu ___ chance.|He was lucky.|de la|3072796
+> A2|Elle fait ___ bruit.|She makes noise.|du|5983957
+= After an amount|After a word for how much or how many, *de* stands alone: beaucoup, trop, assez, peu, un kilo, un verre, une bouteille.
++ beaucoup *de* pommes|a lot of apples
+- *des* pommes|some apples
+> A1|Tu as beaucoup ___ livres.|You have many books.|de|2464471
+> A1|Je voudrais deux kilos ___ pommes.|I'd like two kilos of apples.|de|2797826
+> A1|Je veux un peu ___ eau.|I want a little water.|d'|2798198
+> A1|Tu bois trop ___ café.|You drink too much coffee.|de|332483
+> A2|Veux-tu un verre ___ eau ?|Would you like a glass of water?|d'|4036080
+> A2|Ils ont assez ___ temps.|They've got enough time.|de|2168774
+> A2|Donne-moi une bouteille ___ vin.|Give me a bottle of wine.|de|134934
+> A2|Elle a peu ___ amies.|She has few friends.|d'|2948078
+> A2|Combien ___ argent veux-tu ?|How much money do you want?|d'|474863
+= Part of a particular whole|When the amount is taken from one particular thing or group, the article comes back. *La plupart* always has it.
++ la moitié *du* gâteau|half of the cake
+- une part *de* gâteau|a slice of cake
+> B1|La moitié ___ pommes sont pourries.|Half of the apples are rotten.|des|13773
+> B1|La plupart ___ gens pensent ça.|Most people think so.|des|182070
+> B1|Ce n'est qu'une partie ___ vérité.|That's only part of the truth.|de la|5524453
+> B1|Où est le reste ___ équipe ?|Where's the rest of the team?|de l'|6936883
+> B1|Ils ont démoli une partie ___ mur.|They broke down part of the wall.|du|11171630
+> B1|Beaucoup ___ livres que tu m'as donnés sont en anglais. (of those books)|Many of the books you gave me are in English.|des
+= After ne … pas|After a negative, “some” and “a” become just *de*. The same goes for plus and jamais.
++ Je n'ai pas *de* pain.|I don't have any bread.
+- J'ai *du* pain.|I have some bread.
+> A2|Il n'y a plus ___ lait.|There isn't any milk left.|de|339586
+> A2|Ils ne mangent pas ___ viande.|They don't eat meat.|de|2185038
+> A2|Elle n'a pas ___ argent.|She has no money.|d'|11803194
+> A2|Je ne bois jamais ___ café.|I never drink coffee.|de|6737089
+> A2|Je n'ai pas ___ vélo.|I don't have a bicycle.|de|1578548
+> A2|Je n'ai pas ___ amis.|I don't have any friends.|d'|478654
+= When the article stays|After être, a negative changes nothing: you say what something is not, rather than that there is none. The article also stays when you contrast two things, and after ne … que, which means “only”.
++ Ce n'est pas *du* café, je ne bois que *du* thé.|It isn't coffee, I only drink tea.
+- Il n'y a pas *de* café.|There isn't any coffee.
+> B1|Ce n'est pas ___ musique.|This isn't music.|de la|6926793
+> B1|Ce n'est pas ___ sucre.|This isn't sugar.|du|6845502
+> B1|Ce n'est pas ___ amour.|That's not love.|de l'|4854036
+> B1|Ce ne sont pas ___ médecins.|They aren't doctors.|des|5594650
+> B1|La vache ne boit pas ___ lait, mais de l'eau.|The cow doesn't drink milk, but water.|du|1473126
+> B1|Ce que je veux, ce n'est pas ___ thé mais du café.|What I want isn't tea, but coffee.|du|1617518
+> B1|Je ne bois que ___ eau.|I only drink water.|de l'|3645662
+> B1|Je ne mange que ___ légumes.|I only eat vegetables.|des|11383377
+= Of the, from the|When *de* is followed by “the”, the two join: *du*, *de la*, *de l'*, *des*.
++ le livre *du* professeur|the teacher's book
+- un livre *de* français|a French book
+> A1|Quel est le nom ___ restaurant ?|What is the name of the restaurant?|du|5007729
+> A1|Le chat ___ voisin ronronne.|The neighbour's cat is purring.|du|5210795
+> A1|C'est la fin ___ année.|It's the end of the year.|de l'|5963303
+> A2|La porte ___ frigo est ouverte.|The refrigerator door is open.|du|9558757
+> A2|Elle est sortie ___ lit.|She got out of bed.|du|11728023
+> A2|Le prix ___ viande a chuté.|The price of meat dropped.|de la|11153600
+> A2|Le prix ___ œufs augmente.|The price of eggs is going up.|des|4667705
+> A2|Le prix ___ essence augmente.|The petrol price is going up.|de l'|937517
+> A2|J'oublie toujours le nom ___ gens.|I'm always forgetting people's names.|des|2028853
+= Before names, mon, ce and un|These words take the place of the article, so *de* stays alone.
++ la voiture *de* Paul, la voiture *de* mon père|Paul's car, my father's car
+- la voiture *du* voisin|the neighbour's car
+> A1|Je viens ___ Boston.|I come from Boston.|de|4321606
+> A1|C'est la maison ___ mon père.|That's my father's house.|de|2302895
+> A2|C'est la maison ___ Anne.|It is Anne's house.|d'
+> A2|Je parle ___ ma sœur.|I'm talking about my sister.|de|8219353
+> A2|Je connais le père ___ cette fille.|I know this girl's father.|de|7646705
+> B1|Je viens ___ une grande famille.|I come from a large family.|d'|7373137
+= What kind of thing|When the second word only says what kind of thing it is, *de* stands alone. English often puts that word first: a train ticket.
++ un billet *de* train|a train ticket
+- l'heure *du* train|the time of the train
+> A1|C'est du jus ___ pomme.|This is apple juice.|de|12317476
+> A2|Je suis professeur ___ anglais.|I am an English teacher.|d'|5574641
+> A2|Où est ton billet ___ avion ?|Where's your plane ticket?|d'|6587527
+> A2|J'ai perdu ma carte ___ crédit.|I lost my credit card.|de|5377454
+> A2|Il y a un match ___ tennis demain.|There will be a tennis match tomorrow.|de|12425698
+> A2|La salle ___ bains est en haut.|The bathroom is upstairs.|de|3259037
+> B1|La salle ___ attente est vide.|The waiting room is empty.|d'|7094577
+= When the verb brings its own de|Avoir besoin de, avoir envie de, manquer de, être plein de: with “some”, only their *de* is left. A particular thing, or a whole kind in general, keeps its article.
++ J'ai besoin *d'*argent.|I need money.
+- J'ai besoin *de l'*argent que tu me dois.|I need the money you owe me.
+> A2|J'ai besoin ___ sucre.|I need sugar.|de|1060651
+> A2|Ils ont besoin ___ amis.|They need friends.|d'|8703548
+> B1|J'ai envie ___ pizza ce soir.|I feel like having some pizza tonight.|de|335291
+> B1|Le riz manque ___ sel.|The rice needs more salt.|de|6326526
+> B1|Il est plein ___ énergie.|He is full of energy.|d'|336475
+> B2|Les rues sont couvertes ___ neige.|The streets are covered with snow.|de|8475193
+> B1|As-tu besoin ___ livre ?|Do you need the book?|du|11473519
+> B1|J'ai vraiment besoin ___ argent.|I really need the money.|de l'|2392003
+> B1|J'ai besoin ___ livres que je t'ai prêtés.|I need the books I lent you.|des
+> B1|As-tu peur ___ noir ?|Are you afraid of the dark?|du|955045
+> B1|Il a peur ___ mer.|He's afraid of the sea.|de la|131745
+> B2|J'ai peur ___ araignées. (all of them)|I'm afraid of spiders.|des|1181208
+= Before a plural adjective|When an adjective comes before a plural noun, careful French says *de* instead of des. In everyday speech you will hear des too, so both count here. Before “autres” it is always *d'*.
++ *de* belles fleurs|beautiful flowers
+- *des* fleurs rouges|red flowers
+> B1|Tu as ___ bonnes idées.|You have good ideas.|de / des|10549620
+> B1|Il apprend ___ nouveaux mots.|He is learning new words.|de / des|6767089
+> B1|Avez-vous ___ autres questions ?|Have you any further questions?|d'|8606
+> B1|J'ai ___ autres plans.|I have other plans.|d'|5906511
+= From a country|Feminine countries, most of which end in e, take *de* alone. Masculine ones take *du* and plural ones *des*. Before a vowel it is *d'* for both.
++ Elle vient *de* France.|She comes from France.
+- Elle vient *du* Canada.|She comes from Canada.
+> A2|Je viens ___ Japon.|I come from Japan.|du|129684
+> A2|Elle arrive ___ Canada.|She is arriving from Canada.|du
+> A2|Il vient ___ Suisse.|He comes from Switzerland.|de|10873573
+> A2|Ça vient ___ France ?|Is this from France?|de|4737225
+> A2|Je viens ___ Espagne.|I come from Spain.|d'|6461123
+> A2|Il revient ___ États-Unis.|He is coming back from the United States.|des
+@ À, au or aux?|Just à, or with an article?|*À* followed by “the” is *au*, *à la*, *à l'* or *aux*. *À* + le is always *au*, and *à* + les is always *aux*. *À* stands alone before names, before words like mon or un, and when it says what something is for.
+= To the, at the|When *à* is followed by “the”, the two join: *au*, *à la*, *à l'*, *aux*.
++ Je vais *au* marché.|I am going to the market.
+- Je vais *à* Paris.|I am going to Paris.
+> A1|On va ___ marché.|We're going to the market.|au|8030982
+> A1|Allons ___ plage.|Let's go to the beach.|à la|628165
+> A1|Je vais ___ école.|I'll go to school.|à l'|4594414
+> A1|Je suis ___ restaurant.|I'm at the restaurant.|au|2620600
+> A1|J'étais ___ gare.|I was at the station.|à la|7695781
+> A2|Je suis ___ aéroport.|I'm at the airport.|à l'|4165423
+> A2|Donnez de l'eau ___ chien.|Give the dog some water.|au|6818061
+> A2|J'adore parler ___ gens.|I love talking to people.|aux|11166638
+> A2|Pense ___ enfants !|Think about the children!|aux|477385
+> B1|Je n'ai pas pensé ___ conséquences.|I didn't think of the consequences.|aux|2291433
+= Before names, mon, ce and un|These words take the place of the article, so *à* stays alone. Cities are names too.
++ Je parle *à* Marie, *à* ma sœur.|I am talking to Marie, to my sister.
+- Je parle *à la* voisine.|I am talking to the neighbour.
+> A1|Je vis ___ Tokyo.|I live in Tokyo.|à|14429
+> A1|Parle ___ tes amis.|Talk to your friends.|à|9159576
+> A1|Elle écrit ___ Paul.|She is writing to Paul.|à
+> A2|Obéis ___ ton père.|Obey your father.|à|7811506
+> A2|Elle a écrit ___ un ami.|She wrote to a friend.|à|1495540
+> B1|Il s'habitue ___ cette situation.|He's getting used to this situation.|à|8453734
+= To or in a country|Masculine countries take *au* and plural ones *aux*. Feminine countries take en instead, without an article.
++ Il habite *au* Portugal.|He lives in Portugal.
+- Il habite *en* Italie.|He lives in Italy.
+> A2|L'anglais est parlé ___ Canada.|English is spoken in Canada.|au|10975
+> A2|Tokyo est ___ Japon.|Tokyo is in Japan.|au|8730438
+> A2|Il veut aller ___ États-Unis.|He wants to go to the United States.|aux|722073
+> A2|Nous allons ___ Pays-Bas.|We are going to the Netherlands.|aux
+= What it is flavoured with|For a flavour, or an ingredient that was added, *à* takes the article. What a thing is mostly made of takes *de* alone.
++ une glace *à la* fraise|a strawberry ice cream
+- une confiture *de* fraises|a strawberry jam, which is mostly strawberries
+> A2|Un thé ___ citron, s'il vous plaît.|A tea with lemon, please.|au|14191
+> A2|Tu aimes la glace ___ chocolat ?|Do you like chocolate ice cream?|au|10625135
+> A2|Ma femme adore la tarte ___ pommes.|My wife loves apple pie.|aux|4247960
+> A2|J'aime la pizza ___ fromage.|I love cheese pizza.|au|7553258
+> A2|Aimes-tu la soupe ___ tomate ?|Do you like tomato soup?|à la|9982109
+> A2|Je mange une glace ___ vanille.|I'm eating vanilla ice cream.|à la|7851474
+> B1|Elle n'aime pas la soupe ___ oignon.|She doesn't like onion soup.|à l'|9130417
+= What it is for|When the second word says what something is for, *à* stands alone.
++ une tasse *à* café|a coffee cup
+- une tasse *de* café|a cup of coffee
+> A2|N'oublie pas ta brosse ___ dents !|Don't forget your toothbrush.|à|3668023
+> A2|Où est la salle ___ manger ?|Where's the dining room?|à|3628028
+> B1|C'est une tasse ___ café. (made for it)|It is a coffee cup.|à
+> B1|Tu as cassé la machine ___ laver.|You broke the washing machine.|à|1818733
+> B1|Où sont les cuillères ___ café ? (made for it)|Where are the coffee spoons?|à|11448535
+> B1|Tu dois faire attention avec le verre ___ vin. (made for it)|You must be careful with the wine glass.|à|5496418
+= Games and aches|Jouer à and avoir mal à are followed by “the” in French, even where English has none.
++ jouer *aux* cartes, avoir mal *au* dos|to play cards, to have a sore back
+- jouer *à* cache-cache|to play hide-and-seek, which is a name
+> A2|J'ai joué ___ football.|I played football.|au|457626
+> A2|On a joué ___ cartes hier soir.|We played cards last night.|aux|7849252
+> A2|Sais-tu jouer ___ échecs ?|Can you play chess?|aux|1577493
+> A2|J'ai mal ___ tête.|I have a headache.|à la|10505605
+> A2|Elle a mal ___ dos.|She has a sore back.|au|3272699
+> A2|J'ai mal ___ estomac.|My stomach hurts.|à l'|333021
+> A2|J'ai encore mal ___ pieds.|My feet still hurt.|aux|10599310
+= Set phrases|Clock times and many short phrases have *à* alone: à midi, à pied, à vélo, à droite, à table. Others keep the article, so learn each one whole.
++ *à* pied, *à* droite, *à* midi|on foot, on the right, at noon
+- *à la* maison, *à la* main, *à l'*heure|at home, by hand, on time
+> A1|Je dîne ___ sept heures.|I dine at seven.|à|8571264
+> A1|J'étais ___ maison.|I was at home.|à la|1300809
+> A2|J'irai ___ pied.|I will go on foot.|à|1578185
+> A2|Tournez ___ gauche.|Turn to the left.|à|1135001
+> A2|Il vient ___ midi.|He comes at noon.|à|6324163
+> A2|Nous étions ___ heure.|We were on time.|à l'|7696225
+> A2|Il est arrivé ___ temps.|He arrived in time.|à|1410182
+> B1|Ce pull est fait ___ main.|This sweater is made by hand.|à la|6456003

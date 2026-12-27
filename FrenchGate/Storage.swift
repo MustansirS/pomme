@@ -147,6 +147,13 @@ enum Storage {
             context.insert(try StoredSessionType(new, position: (stored.map(\.position).max() ?? -1) + 1))
             try context.save()
         }
+        try once("addedDeOrDu") {
+            let stored = try context.fetch(FetchDescriptor<StoredSessionType>()), new = SessionType.deOrDu
+            let types = stored.compactMap { try? JSONDecoder().decode(SessionType.self, from: $0.settings) }
+            guard !types.contains(where: { $0.section == new.section && $0.topics == new.topics }) else { return }
+            context.insert(try StoredSessionType(new, position: (stored.map(\.position).max() ?? -1) + 1))
+            try context.save()
+        }
         try once("renamedGenderSession") {
             for stored in try context.fetch(FetchDescriptor<StoredSessionType>()) {
                 guard var type = try? JSONDecoder().decode(SessionType.self, from: stored.settings), type.name == "Un or une?" else { continue }

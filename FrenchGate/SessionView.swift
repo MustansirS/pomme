@@ -106,6 +106,7 @@ struct SessionView: View {
                         let isChoice = !answered.exercise.choices.isEmpty
                         let verb = VerbLinks.of(answered.exercise, answer: answered.matched).flatMap { $0.needsExplaining || isChoice || model.showsVerbLinks ? $0 : nil }
                         if isChoice, let verb { VerbLinksPanel(verb: verb) }
+                        if let rule = ArticleRule.of(answered.exercise) { ArticleRulePanel(rule: rule) }
                         let others = alternatives(answered)
                         if !others.isEmpty { AlternativesPanel(alternatives: others, isSentence: answered.exercise.isSentence) }
                         ExamplesPanel(examples: Catalog.examples(for: answered.exercise.id))
@@ -212,9 +213,9 @@ struct SessionView: View {
         .panel(edge: fieldEdge)
     }
 
-    /// Three buttons instead of a text field. A tap is the answer.
+    /// A few buttons instead of a text field. A tap is the answer.
     private func choices(for exercise: Exercise) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: exercise.choices.count > 3 ? 7 : 10) {
             ForEach(exercise.choices, id: \.self) { choice in
                 let isRight = answered != nil && exercise.accepted.contains(choice), isMissed = answered?.typed == choice && !isRight
                 Button { submit(choice) } label: {
@@ -635,7 +636,7 @@ private struct FeedbackView: View {
                 Label(verdict.isCorrect ? "Correct" : "Not quite", systemImage: verdict.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .font(Theme.heading).foregroundStyle(verdict.isCorrect ? Theme.good : Theme.bad)
                 Text(completed).font(Theme.title)
-                if exercise.completed.link.isEmpty { Text("Nothing goes in between.").foregroundStyle(Theme.muted) }
+                if exercise.completed().link.isEmpty { Text("Nothing goes in between.").foregroundStyle(Theme.muted) }
             case let .correct(spelling, slips):
                 Label(isOwnAnswer ? "Counted as right" : slips.isEmpty ? "Correct" : "Almost perfect", systemImage: "checkmark.circle.fill")
                     .font(Theme.heading).foregroundStyle(Theme.good)
@@ -669,8 +670,10 @@ private struct FeedbackView: View {
     }
 
     private var completed: AttributedString {
-        let parts = exercise.completed
-        var link = AttributedString(parts.link)
+        // Of two right answers, the one that was tapped.
+        let parts = if case let .correct(spelling, _) = verdict { exercise.completed(with: spelling) } else { exercise.completed() }
+        // "à la" stays on one line.
+        var link = AttributedString(parts.link.replacing(" ", with: "\u{A0}"))
         link.foregroundColor = Theme.good
         return AttributedString(parts.before) + link + AttributedString(parts.after)
     }
