@@ -79,6 +79,14 @@ final class WordMarkTests: XCTestCase {
         let known = marks(ids(.b1).prefix(3).map { ($0, true) })
         let type = KnownWordTest.type(kinds: [], count: 1, direction: .mixed), order = KnownWordTest.inOrder(for: type, marks: known).map(\.id)
         XCTAssertEqual(order, Array(ids(.b1).prefix(3)), "all of them, whatever the size of a test")
+        // Of some levels, alone or with a kind.
+        let mixed = marks([(ids(.a1)[0], true), (ids(.a2)[0], true), (ids(.b1)[0], true)])
+        let of = { (kinds: Set<WordKind>, levels: Set<Level>) in
+            KnownWordTest.inOrder(for: KnownWordTest.type(kinds: kinds, levels: levels, count: 10, direction: .mixed), marks: mixed).map(\.id)
+        }
+        XCTAssertEqual(of([], [.a1, .b1]), [ids(.a1)[0], ids(.b1)[0]])
+        XCTAssertEqual(of([Catalog.wordToKnow(ids(.a2)[0])!.wordKind], [.a2]), [ids(.a2)[0]])
+        XCTAssertEqual(of([], [.c1]), [])
         // The next time, the ones just remembered come last.
         let later = known.merging([order[0]: WordMark.recalled(known[order[0]], remembers: true, at: now)!]) { $1 }
         XCTAssertEqual(KnownWordTest.inOrder(for: type, marks: later).map(\.id), [order[1], order[2], order[0]])

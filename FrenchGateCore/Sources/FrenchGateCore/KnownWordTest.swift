@@ -34,22 +34,26 @@ public enum KnownWordTest {
 
     /// - Parameters:
     ///   - kinds: which kinds to ask; empty means all of them.
+    ///   - levels: words of which levels to ask; empty means all of them.
     ///   - topic: what the words are about; `nil` means anything.
-    public static func type(kinds: Set<WordKind>, topic: String? = nil, count: Int, direction: SessionType.Direction) -> SessionType {
+    public static func type(kinds: Set<WordKind>, levels: Set<Level> = [], topic: String? = nil, count: Int, direction: SessionType.Direction) -> SessionType {
         SessionType(name: "Words you know") {
             $0.id = id
             $0.wordCount = count
             $0.direction = direction
             $0.repeatMissedWords = false
             $0.unlocksApps = false
-            $0.topics = kinds.isEmpty && topic == nil ? nil : Set(kinds.map(\.rawValue) + [topic].compactMap { $0 })
+            let chosen = Set(kinds.map(\.rawValue) + levels.map(\.name) + [topic].compactMap { $0 })
+            $0.topics = chosen.isEmpty ? nil : chosen
         }
     }
 
-    /// Whether a word is of the chosen kinds and topic.
+    /// Whether a word is of the chosen kinds, levels and topic.
     public static func asks(_ word: Entry, in type: SessionType) -> Bool {
-        let chosen = type.topics ?? [], kinds = chosen.intersection(WordKind.allCases.map(\.rawValue)), topics = chosen.subtracting(kinds)
-        return (kinds.isEmpty || kinds.contains(word.wordKind.rawValue)) && (topics.isEmpty || !topics.isDisjoint(with: word.facts?.topics ?? []))
+        let chosen = type.topics ?? [], kinds = chosen.intersection(WordKind.allCases.map(\.rawValue))
+        let levels = chosen.intersection(Level.allCases.map(\.name)), topics = chosen.subtracting(kinds).subtracting(levels)
+        return (kinds.isEmpty || kinds.contains(word.wordKind.rawValue)) && (levels.isEmpty || levels.contains((word.level ?? .a1).name))
+            && (topics.isEmpty || !topics.isDisjoint(with: word.facts?.topics ?? []))
     }
 
     /// The words that have gone longest without a question come first, so that tests work through all of them.
@@ -57,7 +61,7 @@ public enum KnownWordTest {
         inOrder(for: type, marks: marks).prefix(type.wordCount).shuffled(using: &generator)
     }
 
-    /// Every known word of the chosen kinds and topic, the one longest without a question first.
+    /// Every known word of the chosen kinds, levels and topic, the one longest without a question first.
     public static func inOrder(for type: SessionType, marks: [String: WordMark]) -> [Entry] {
         marks.filter(\.value.isKnown).sorted { ($0.value.checkDue, $0.key) < ($1.value.checkDue, $1.key) }
             .compactMap { Catalog.wordToKnow($0.key) }
