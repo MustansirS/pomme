@@ -52,10 +52,11 @@ final class VerbLinkTests: XCTestCase {
 
     func testAnswersAreTappedAndTheSentenceIsCompleted() throws {
         func question(_ start: String) throws -> Exercise { try XCTUnwrap(everything.map { $0.exercise(toFrench: true) }.first { $0.prompt.hasPrefix(start) }) }
+        func sentence(_ exercise: Exercise) -> String { let c = exercise.completed(); return c.before + c.link + c.after }
         let radio = try question("J'écoute"), meal = try question("Je viens")
         XCTAssertEqual(radio.answerToSay(), "J'écoute la radio.")
-        XCTAssertEqual(radio.completed.before + radio.completed.link + radio.completed.after, "J'écoute la radio.")
-        XCTAssertEqual(meal.completed.before + meal.completed.link + meal.completed.after, "Je viens de manger.")
+        XCTAssertEqual(sentence(radio), "J'écoute la radio.")
+        XCTAssertEqual(sentence(meal), "Je viens de manger.")
         XCTAssertEqual(meal.choices, ["à", "de", "rien"])
         for entry in PrepositionContent.entries {
             XCTAssertEqual(entry.exercise(toFrench: true).choices.isEmpty, entry.topic != "Verbs with à or de", entry.id)

@@ -23,6 +23,7 @@ extension SessionType {
                 $0.topics = [CognateContent.falseFriendTopic]
             },
             SessionType(name: "All grammar", section: .grammar),
+            deOrDu,
             SessionType(name: "Into French", section: .sentences) { $0.wordCount = 5 },
             SessionType(name: "Into English", section: .sentences) { $0.wordCount = 5; $0.direction = .frenchToEnglish },
             SessionType(name: "A bit of everything", section: .mixed) { $0.direction = .mixed },

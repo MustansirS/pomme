@@ -37,7 +37,7 @@ public enum Catalog {
         case .prepositions: PrepositionContent.entries
         case .adverbs: AdverbContent.entries
         case .cognates: CognateContent.entries
-        case .grammar: GrammarContent.entries
+        case .grammar: GrammarContent.entries + ArticleRules.entries
         case .sentences: SentenceContent.entries
         case .verbs, .mixed: []
         }

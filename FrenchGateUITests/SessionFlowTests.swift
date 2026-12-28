@@ -89,6 +89,33 @@ final class SessionFlowTests: XCTestCase {
         add(shot)
     }
 
+    func testDeOrDu() {
+        app.launchArguments += ["-blockingOn", "NO", "-level", "2"]
+        app.launch()
+        open("grammar")
+        app.buttons["article-guide"].tap()
+        let rule = app.descendants(matching: .any)["article-rule"].firstMatch
+        XCTAssertTrue(appears(rule))
+        XCTAssertTrue(rule.label.contains("Some of something"), rule.label)
+        screenshot("91-guide-de")
+        app.buttons["À, au or aux?"].tap()
+        XCTAssertTrue(rule.label.contains("To the, at the"), rule.label)
+        screenshot("92-guide-a")
+        goBack()
+
+        start("De or du, à or au?")
+        screenshot("93-article-choices")
+        XCTAssertFalse(rule.exists)
+        for wrongly in [false, true] {
+            let exercise = answerCurrentWord(wrongly: wrongly)
+            XCTAssertTrue(appears(rule))
+            XCTAssertTrue(rule.label.contains(ArticleRule.of(exercise)!.title), rule.label)
+            XCTAssertFalse(app.descendants(matching: .any)["verb-links"].exists)
+            screenshot(wrongly ? "95-article-wrong" : "94-article-right")
+            app.buttons["Continue"].tap()
+        }
+    }
+
     func testWhatFollowsAVerb() {
         app.launchArguments += ["-blockingOn", "NO", "-level", "5"]
         app.launch()
@@ -124,10 +151,15 @@ final class SessionFlowTests: XCTestCase {
         goBack()
         open("verbs")
         start("Conjugations")
-        // Most verbs take something, so one turns up soon.
-        for _ in 0..<9 where !app.staticTexts["prompt"].label.contains("(") {
-            app.buttons["I don't know"].tap()
-            app.buttons["Continue"].tap()
+        // The verbs are drawn at random, so one that takes something may need a few exercises to turn up.
+        for i in 1...36 where !app.staticTexts["prompt"].label.contains("(") {
+            if i.isMultiple(of: 9) {
+                app.buttons["Leave"].tap()
+                start("Conjugations")
+            } else {
+                app.buttons["I don't know"].tap()
+                app.buttons["Continue"].tap()
+            }
         }
         XCTAssertTrue(app.staticTexts["prompt"].label.contains("("), app.staticTexts["prompt"].label)
         screenshot("85-brackets")
@@ -492,9 +524,16 @@ final class SessionFlowTests: XCTestCase {
     /// Taps a row of a menu that may still be opening. A long menu says its rows can't be tapped, so it goes by their place on the screen.
     private func choose(_ row: XCUIElement) {
         XCTAssertTrue(appears(row))
-        for _ in 0..<20 where !row.frame.midY.isFinite { Thread.sleep(forTimeInterval: 0.1) }
-        Thread.sleep(forTimeInterval: 0.5)
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        // Its place is unknown while the menu moves, so wait until it is known and stays the same, and don't ask again.
+        var place = CGRect.null
+        for _ in 0..<30 {
+            let now = row.frame
+            if now == place, now.midX.isFinite, now.midY.isFinite { break }
+            place = now
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        guard place.midX.isFinite, place.midY.isFinite else { return XCTFail("the menu never opened") }
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap()
     }
 
     private func scroll(to element: XCUIElement) {

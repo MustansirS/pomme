@@ -52,7 +52,7 @@ public struct VerbLinks: Identifiable, Sendable {
         if exercise.isTranslatedSentence { return inSentence(exercise.answerLanguage == .french ? answer : exercise.prompt) }
         let parts = exercise.id.components(separatedBy: "/")
         if parts[0] == "verb" || parts[0] == "word" { return of(parts[1]) }
-        return exercise.choices.isEmpty ? nil : inSentence(exercise.answerToSay())
+        return exercise.asksForVerbLink ? inSentence(exercise.answerToSay()) : nil
     }
 
     static func inSentence(_ french: String) -> VerbLinks? {
@@ -124,16 +124,4 @@ public struct VerbLinks: Identifiable, Sendable {
         }
         return (verbs, entries)
     }()
-}
-
-extension Exercise {
-    /// The answers to tap instead of typing one. Usually there are none.
-    public var choices: [String] { prompt.contains("___") && instruction.hasPrefix("À, de") ? ["à", "de", "rien"] : [] }
-
-    /// The whole sentence, with the word that went into the gap in the middle. Only for questions with choices.
-    public var completed: (before: String, link: String, after: String) {
-        let parts = prompt.replacing(/\ *\([^)]*\)/, with: "").components(separatedBy: "___")
-        guard accepted[0] == "rien" else { return (parts[0], accepted[0], parts[1]) }
-        return (parts[0], "", parts[1].trimmingCharacters(in: .whitespaces))
-    }
 }

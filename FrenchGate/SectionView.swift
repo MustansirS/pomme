@@ -51,6 +51,11 @@ struct SectionView: View {
                 .padding(.vertical, 18)
                 .overlay { CornerFrame(corner: 56) }
 
+                if section == .grammar {
+                    NavigationLink { ArticleGuideView() } label: { LinkRow(title: "De or du, à or au?", details: "The rules, with examples") }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("article-guide")
+                }
                 ForEach(model.types(in: section)) { type in
                     SessionRow(type: type) { editing = type }
                 }
