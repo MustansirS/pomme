@@ -940,6 +940,33 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Food and drink (1)"].exists)
     }
 
+    func testWhatsNew() {
+        let news = app.buttons["close-news"]
+        app.launchArguments += ["-sentByBlockedApp", "YES", "-seenVersion", "1.0.0"]
+        app.launch()
+        XCTAssertTrue(appears(app.staticTexts["prompt"], within: 10))
+        XCTAssertFalse(news.exists, "never during an exercise")
+        app.buttons["Leave"].tap()
+        XCTAssertTrue(appears(news))
+        XCTAssertTrue(app.staticTexts["Version \(WhatsNew.version)"].exists)
+        Thread.sleep(forTimeInterval: 0.6)
+        screenshot("whats-new")
+        news.tap()
+        XCTAssertTrue(news.waitForNonExistence(timeout: 5))
+
+        // Only once, and never for a new user, whose version is the current one from the start.
+        app.launchArguments.removeLast(4)
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        XCTAssertFalse(news.waitForExistence(timeout: 1))
+        app.buttons["Settings"].tap()
+        let link = app.descendants(matching: .any)["whats-new-link"].firstMatch
+        for _ in 0..<8 where !(link.exists && link.isHittable) { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(appears(app.staticTexts[WhatsNew.releases[0].changes[0].title]))
+        screenshot("whats-new-again")
+    }
+
     func testSwitchingThemes() {
         app.launch()
         XCTAssertTrue(appears(app.buttons["Settings"], within: 10))

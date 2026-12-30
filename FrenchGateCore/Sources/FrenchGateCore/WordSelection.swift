@@ -61,9 +61,11 @@ public enum EntrySelector {
     /// Words the user marked as known stay out, except for one check question now and then,
     /// or when nothing else is left.
     /// The chosen entries come back in random order. A small pool gives a shorter session.
+    /// - Parameter level: the user's own. New material is a mix around it, and at most one question in ten is above it.
     public static func select(
         _ count: Int,
         from entries: [Entry],
+        level: Level = .c2,
         records: [String: ReviewRecord],
         skills: SkillReport = SkillReport(),
         focus: SessionType.Focus = .balanced,
@@ -85,20 +87,25 @@ public enum EntrySelector {
         // Weak skills take turns, weakest first. Fresh examples come before ones already seen.
         let weakSkills = skills.skills(.weak).map(\.skill)
         let weak = weakSkills.isEmpty ? [] : roundRobin(weakSkills.map { skill in
-            inOrder(unseen.filter { $0.skills.contains(skill) }, using: &generator) + early.filter { $0.skills.contains(skill) }
+            inOrder(unseen.filter { $0.skills.contains(skill) }, level, using: &generator) + early.filter { $0.skills.contains(skill) }
         })
         // What is already strong can wait: its reviews keep it alive.
         let isStrong = { (entry: Entry) in entry.skills.first.map { skills.standing($0) == .strong } ?? false }
-        let new = inOrder(unseen.filter { !isStrong($0) }, using: &generator) + inOrder(unseen.filter(isStrong), using: &generator)
+        let new = inOrder(unseen.filter { !isStrong($0) }, level, using: &generator) + inOrder(unseen.filter(isStrong), level, using: &generator)
 
         // What the user said they don't know, the longest waiting first.
         let asked = unseen.filter { marks[$0.id] != nil }.sorted { marks[$0.id]!.date < marks[$1.id]!.date }
 
         let count = max(0, count)
-        var chosen: [Entry] = [], taken = Set<String>()
+        var chosen: [Entry] = [], taken = Set<String>(), harder = (count + 9) / 10
         func take(_ limit: Int, from source: [Entry]) {
             var left = min(limit, count - chosen.count)
-            for entry in source where left > 0 && taken.insert(entry.id).inserted {
+            for entry in source where left > 0 && !taken.contains(entry.id) {
+                if difficulty(entry) > level {
+                    guard harder > 0 else { continue }
+                    harder -= 1
+                }
+                taken.insert(entry.id)
                 chosen.append(entry)
                 left -= 1
             }
@@ -115,15 +122,52 @@ public enum EntrySelector {
         return chosen.shuffled(using: &generator)
     }
 
-    /// The highest level first, taking turns between sections and strands,
+    /// A verb counts by its own level, even in a harder tense: "que j'aie" is still practice of "avoir".
+    /// What follows a verb has a level of its own: "tenir" is easy, "tenir à" less so.
+    /// The user's own words have no level and always fit.
+    static func difficulty(_ entry: Entry) -> Level {
+        let verb = entry.id.contains("/link/") ? nil : VerbCatalog.verb(ofExercise: entry.id)
+        return verb?.level ?? entry.level ?? .a1
+    }
+
+    /// A mix of levels, taking turns between sections and strands,
     /// so 5,000 conjugations cannot crowd out 80 participles.
-    private static func inOrder(_ entries: [Entry], using generator: inout some RandomNumberGenerator) -> [Entry] {
+    private static func inOrder(_ entries: [Entry], _ level: Level, using generator: inout some RandomNumberGenerator) -> [Entry] {
         let sections = Dictionary(grouping: entries, by: \.section).values.map { section in
-            Dictionary(grouping: section) { $0.level ?? .c2 }.sorted { $0.key > $1.key }.flatMap { level in
-                takeTurns(Dictionary(grouping: level.value, by: \.strand).values.map { $0.shuffled(using: &generator) }, using: &generator)
+            let levels = Dictionary(grouping: section) { $0.level == nil ? level : difficulty($0) }.sorted { $0.key < $1.key }.map { part in
+                (part.key, takeTurns(Dictionary(grouping: part.value, by: \.strand).values.map { shuffled($0, using: &generator) }, using: &generator))
             }
+            return mixed(levels, around: level, using: &generator)
         }
         return takeTurns(sections, using: &generator)
+    }
+
+    /// About half from the user's own level and one in twenty from above it. The levels below share the rest.
+    private static func mixed(_ levels: [(level: Level, entries: [Entry])], around own: Level, using generator: inout some RandomNumberGenerator) -> [Entry] {
+        let below = Double(max(levels.count { $0.level < own }, 1))
+        var left = levels.map { part in
+            (weight: part.level == own ? 0.5 : part.level > own ? 0.05 : 0.45 / below, entries: part.entries[...])
+        }
+        var result: [Entry] = []
+        while !left.isEmpty {
+            var place = Double.random(in: 0..<left.reduce(0) { $0 + $1.weight }, using: &generator)
+            let index = left.firstIndex { part in
+                place -= part.weight
+                return place < 0
+            } ?? left.count - 1
+            result.append(left[index].entries.removeFirst())
+            if left[index].entries.isEmpty { left.remove(at: index) }
+        }
+        return result
+    }
+
+    /// In random order, with the most useful verbs more often near the front.
+    private static func shuffled(_ entries: [Entry], using generator: inout some RandomNumberGenerator) -> [Entry] {
+        guard entries.first?.section == .verbs else { return entries.shuffled(using: &generator) }
+        return entries.map { entry in
+            let weight = VerbCatalog.verb(ofExercise: entry.id).map(VerbCatalog.weight) ?? 1
+            return (entry, -log(Double.random(in: 0..<1, using: &generator)) / weight)
+        }.sorted { $0.1 < $1.1 }.map { $0.0 }
     }
 
     private static func takeTurns(_ groups: [[Entry]], using generator: inout some RandomNumberGenerator) -> [Entry] {

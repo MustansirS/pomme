@@ -1,7 +1,9 @@
-# Runs every test on GitHub's Macs, for each pull request and after each merge.
+# Makes a release after each merge that brings a new version.
+# The tests are off for now, because GitHub is short of Macs: they only run when started by hand (Actions > Tests > Run workflow).
+# To bring them back, add "pull_request:" below, take out both "if: github.event_name == 'workflow_dispatch'",
+# and give the release "needs: [logic, app]".
 name: Tests
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,6 +22,7 @@ env:
 jobs:
   logic:
     name: Logic tests and iPhone build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -34,6 +37,7 @@ jobs:
 
   app:
     name: App tests (${{ matrix.lane }})
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
@@ -57,3 +61,24 @@ jobs:
           name: app-tests-${{ matrix.lane }}
           path: ${{ runner.temp }}/results/run.*
           retention-days: 7
+
+  # A merge that brings a new version, with its notes in whats_new.md, becomes a release.
+  release:
+    name: Release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      NOTES: FrenchGateCore/Sources/FrenchGateCore/Resources/whats_new.md
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          version=$(head -1 "$NOTES" | sed 's/^# *//')
+          if gh release view "v$version" >/dev/null 2>&1; then echo "Version $version is out already."; exit 0; fi
+          awk '/^# /{n++; next} n == 1' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "French Gate $version" --notes-file "$RUNNER_TEMP/notes.md"

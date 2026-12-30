@@ -155,14 +155,14 @@ final class WordMarkTests: XCTestCase {
 
     func testExercisesMakeRoomForWordsSaidNotToBeKnown() {
         let words = VocabularyContent.entries.filter { $0.level ?? .a1 <= .b1 }
-        // Easy words, which would otherwise come after all the harder ones.
+        // Easy words, a few of which can also turn up as part of the usual mix.
         let unknown = marks(words.filter { $0.level == .a1 }.prefix(20).map { ($0.id, false) })
         let picked = { (records: [String: ReviewRecord]) in
             EntrySelector.select(10, from: words, records: records, marks: unknown, now: self.start + 86_400, using: &self.generator).filter { unknown[$0.id] != nil }.map(\.id)
         }
-        XCTAssertEqual(Set(picked([:])), Set(unknown.sorted { $0.value.date < $1.value.date }.prefix(5).map(\.key)), "half, the longest waiting first")
+        XCTAssertTrue(Set(picked([:])).isSuperset(of: unknown.sorted { $0.value.date < $1.value.date }.prefix(5).map(\.key)), "half, the longest waiting first")
         let due = words.filter { $0.level == .b1 }.prefix(10).map { ($0.id, ReviewRecord(step: 1, due: start, lastSeen: start)) }
-        XCTAssertEqual(picked(Dictionary(uniqueKeysWithValues: due)).count, 3, "reviews keep their half")
+        XCTAssertTrue((3...5).contains(picked(Dictionary(uniqueKeysWithValues: due)).count), "reviews keep their half")
     }
 
     func testBasicWordsAndVerbsCanBeSortedAtAnyLevel() throws {

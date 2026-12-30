@@ -64,6 +64,8 @@ final class AppModel {
     /// A word opened from the Lock Screen widget.
     var openedWord: Entry?
     private(set) var changedWord: WordChange?
+    /// What changed since the version used before. Empty once the user has seen it.
+    private(set) var news = WhatsNew.since(Storage.defaults.string(forKey: Storage.seenVersion) ?? WhatsNew.firstVersion)
     /// Answers the user has added with "I was right", newest first.
     private(set) var ownAnswers: [StoredOwnAnswer] = []
     private(set) var streak = 0
@@ -313,6 +315,11 @@ final class AppModel {
         defaults.set(id.uuidString, forKey: Key.unlockType)
     }
 
+    func readNews() {
+        defaults.set(WhatsNew.version, forKey: Storage.seenVersion)
+        news = []
+    }
+
     /// How many different exercises a session can draw on at the current level.
     func exerciseCount(_ type: SessionType) -> Int { Catalog.entries(for: type, level: level).count }
 
@@ -359,7 +366,7 @@ final class AppModel {
             : type.practisesLearningWords
             ? LearningWords.entries(for: type, marks: marks, records: records(), using: &generator)
             : EntrySelector.select(
-                type.wordCount, from: Catalog.entries(for: type, level: level), records: records(),
+                type.wordCount, from: Catalog.entries(for: type, level: level, looksAhead: true), level: level, records: records(),
                 skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
         guard !entries.isEmpty else {
             errorMessage = type.testsKnownWords ? "None of the words you know are of this kind." : "This exercise has no questions at level \(level.name). Edit it to include more."

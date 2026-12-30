@@ -79,6 +79,11 @@ struct SettingsView: View {
                 Text(TatoebaContent.credit).foregroundStyle(Theme.muted)
             }
             .listRowBackground(Theme.panel)
+            SwiftUI.Section {
+                NavigationLink { WhatsNewView() } label: { LabeledContent("What's new", value: "Version \(WhatsNew.version)") }
+                    .accessibilityIdentifier("whats-new-link")
+            }
+            .listRowBackground(Theme.panel)
         }
         .themedForm()
         .navigationTitle("Settings")

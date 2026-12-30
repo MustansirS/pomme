@@ -6,14 +6,17 @@ public enum Catalog {
     public static let levels: [Level] = [.a1, .a2, .b1, .b2, .c1]
 
     /// What a session can draw on.
-    /// - Parameter ownWords: words from the user's own lists; they belong to Vocabulary.
-    public static func entries(for type: SessionType, level: Level, ownWords: [Entry] = []) -> [Entry] {
+    /// - Parameters:
+    ///   - ownWords: words from the user's own lists; they belong to Vocabulary.
+    ///   - looksAhead: also what the next level adds, for the rare harder question. Verbs keep the tenses of `level`.
+    public static func entries(for type: SessionType, level: Level, ownWords: [Entry] = [], looksAhead: Bool = false) -> [Entry] {
+        let limit = looksAhead ? levels.first { $0 > level } ?? level : level
         if type.section == .mixed {
             return Section.withContent.filter(type.mixedSections.contains).flatMap {
-                entries(in: $0, verbs: type.verbs, level: level, ownWords: ownWords)
+                entries(in: $0, verbs: type.verbs, level: level, limit: limit, ownWords: ownWords)
             }
         }
-        let all = entries(in: type.section, verbs: type.verbs, level: level, ownWords: ownWords)
+        let all = entries(in: type.section, verbs: type.verbs, level: level, limit: limit, ownWords: ownWords)
         // Verbs have their own, finer controls.
         guard type.section != .verbs, let topics = type.topics else { return all }
         return all.filter { topics.contains($0.topic) }
@@ -25,9 +28,9 @@ public enum Catalog {
         return builtIn(section).filter { $0.level ?? .a1 <= level }.map(\.topic).filter { seen.insert($0).inserted }
     }
 
-    private static func entries(in section: Section, verbs: VerbOptions, level: Level, ownWords: [Entry]) -> [Entry] {
-        if section == .verbs { return VerbCatalog.entries(verbs, level: level) }
-        return builtIn(section).filter { $0.level ?? .a1 <= level } + (section == .vocabulary ? ownWords : [])
+    private static func entries(in section: Section, verbs: VerbOptions, level: Level, limit: Level, ownWords: [Entry]) -> [Entry] {
+        if section == .verbs { return VerbCatalog.entries(verbs, level: level, limit: limit) }
+        return builtIn(section).filter { $0.level ?? .a1 <= limit } + (section == .vocabulary ? ownWords : [])
     }
 
     static func builtIn(_ section: Section) -> [Entry] {
