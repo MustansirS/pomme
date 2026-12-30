@@ -65,12 +65,14 @@ You need a Mac with Xcode, an iPhone with iOS 17 or later, and a cable. A free A
 
 1. Open `FrenchGate.xcodeproj` in Xcode.
 2. In the left column, click the blue **FrenchGate** at the top. Open **Signing & Capabilities**.
-3. For the targets **FrenchGate** and **FrenchGateWidget**, tick **Automatically manage signing** and set **Team** to your name (Personal Team).
+3. For the targets **FrenchGate** and **FrenchGateWidget**, tick **Automatically manage signing** and set **Team** to your name.
 4. Connect the iPhone, unlock it, and trust the Mac if asked. On the iPhone, turn on **Settings › Privacy & Security › Developer Mode**.
 5. At the top of the Xcode window, choose your iPhone from the list of devices, then press **▶**.
 6. If the iPhone refuses to open the app, go to **Settings › General › VPN & Device Management** and trust your account.
 
 With a free account **the app stops opening after 7 days**. Connect the iPhone and press ▶ again. Your progress is kept, as long as you don't delete the app.
+
+With a paid developer account it lasts a year, and you can share the app with friends through TestFlight: see [docs/testflight.md](docs/testflight.md).
 
 If Xcode says the app's identifier is taken, change `com.frenchgate.personal` to something of your own. It appears in the targets' settings, and as `group.com.frenchgate.personal` in the App Group that the app and the widget share.
 

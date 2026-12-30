@@ -275,6 +275,14 @@ To add a rule or a question, edit `article_rules.tsv`; the first lines explain t
 - [x] Installed on the iPhone (free account: press ▶ in Xcode again every 7 days)
 - [ ] Set up the automation and test the full loop on the phone
 
+### Step 8: sharing with friends through TestFlight
+- [x] Paid Apple developer account
+- [x] Privacy manifest: no data collected, no tracking. It names the one thing Apple wants explained, the app's own saved settings
+- [x] Encryption question answered and category set (Education) in the project
+- [x] Texts for testers and for Apple's reviewers, in `docs/testflight.md`
+- [ ] Create the app in App Store Connect, upload it, and invite friends
+- [ ] Hear back about the rights to the Greek Myths pictures. All six themes are in the shared version
+
 ## How much content there is
 
 Questions available at each level (each level includes the ones below it).
