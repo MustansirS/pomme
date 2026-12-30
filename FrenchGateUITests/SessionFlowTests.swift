@@ -151,19 +151,22 @@ final class SessionFlowTests: XCTestCase {
         goBack()
         open("verbs")
         start("Conjugations")
-        // The verbs are drawn at random, so one that takes something may need a few exercises to turn up.
-        for i in 1...36 where !app.staticTexts["prompt"].label.contains("(") {
-            if i.isMultiple(of: 9) {
-                app.buttons["Leave"].tap()
+        // About one verb in three takes something. Right answers bring new verbs, while wrong ones and an exercise left early come back.
+        for _ in 0..<40 where !app.staticTexts["prompt"].label.contains("(") {
+            answerCurrentWord()
+            app.buttons["Continue"].tap()
+            if !app.staticTexts["prompt"].exists, appears(app.buttons["Done"], within: 3) {
+                app.buttons["Done"].tap()
                 start("Conjugations")
-            } else {
-                app.buttons["I don't know"].tap()
-                app.buttons["Continue"].tap()
             }
         }
         XCTAssertTrue(app.staticTexts["prompt"].label.contains("("), app.staticTexts["prompt"].label)
         screenshot("85-brackets")
-        app.buttons["I don't know"].tap()
+        // Not with a button: they move while the keyboard comes back.
+        let field = app.descendants(matching: .any)["answer"].firstMatch
+        field.tap()
+        field.typeText("zut\n")
+        XCTAssertTrue(appears(app.buttons["Continue"]))
         for _ in 0..<4 where !(panel.exists && panel.isHittable) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(panel.exists)
         screenshot("86-explained")

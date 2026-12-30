@@ -427,7 +427,8 @@ struct KnownWordsView: View {
         let type = KnownWordTest.type(kinds: kinds, levels: levels, topic: topic, count: count, direction: direction)
         let words = all.filter { KnownWordTest.asks($0, in: type) }
         ScrollView {
-            LazyVStack(spacing: 10) {
+            // Only the words are in the lazy stack: with the grid and menus in it too, iOS 26 freezes when the grouping changes.
+            VStack(spacing: 10) {
                 Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                 Text(all.isEmpty
                     ? "Words you mark as known or get right first time are listed here."
@@ -445,15 +446,17 @@ struct KnownWordsView: View {
                     }
                     .tint(Theme.action)
                 }
-                ForEach(WordList.arrange(words, order: order, by: grouping)) { group in
-                    if !group.title.isEmpty {
-                        Text("\(group.title) (\(group.words.count))").font(Theme.heading).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
-                    }
-                    // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
-                    ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { word in
-                        WordRow(word: word.word, action: "Undo") { model.removeMark(word.word.id) }
+                LazyVStack(spacing: 10) {
+                    ForEach(WordList.arrange(words, order: order, by: grouping)) { group in
+                        if !group.title.isEmpty {
+                            Text("\(group.title) (\(group.words.count))").font(Theme.heading).foregroundStyle(Theme.text)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+                                .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
+                        }
+                        // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
+                        ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { word in
+                            WordRow(word: word.word, action: "Undo") { model.removeMark(word.word.id) }
+                        }
                     }
                 }
             }

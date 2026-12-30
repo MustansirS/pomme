@@ -174,13 +174,13 @@ enum DragonArt {
     }
 
     private static func tailTip(_ spine: Ribbon) -> Path {
-        let (p, _, _) = spine.at(0), d = spine.direction(0), n = SIMD2(-d.y, d.x)
+        let (p, _, _) = spine.at(0), d = spine.direction(0), n = SIMD2(-d.y, d.x), corner: SIMD2<Double> = p - d * 0.5
         return Path { path in
             path.move(to: point(p - d * 6))
-            path.addQuadCurve(to: point(p + d * 2 + n * 4), control: point(p - d * 0.5 + n * 1.5))
+            path.addQuadCurve(to: point(p + d * 2 + n * 4), control: point(corner + n * 1.5))
             path.addLine(to: point(p + d * 1.2))
             path.addLine(to: point(p + d * 2 - n * 4))
-            path.addQuadCurve(to: point(p - d * 6), control: point(p - d * 0.5 - n * 1.5))
+            path.addQuadCurve(to: point(p - d * 6), control: point(corner - n * 1.5))
         }
     }
 
@@ -208,9 +208,15 @@ private struct Ribbon {
             let a = joints[max(i - 1, 0)], b = joints[i], c = joints[i + 1], d = joints[min(i + 2, joints.count - 1)]
             return (0..<12).map { step -> SIMD3<Double> in
                 let t = Double(step) / 12, t2 = t * t, t3 = t2 * t
-                let p0 = b * 2, p1 = (c - a) * t
-                let p2 = (a * 2 - b * 5 + c * 4 - d) * t2, p3 = (b * 3 - a - c * 3 + d) * t3
-                return (p0 + p1 + p2 + p3) * 0.5
+                // In small steps with their types: Xcode 26 gives up on longer sums of vectors.
+                let a2: DragonArt.Joint = a * 2, b5: DragonArt.Joint = b * 5, c4: DragonArt.Joint = c * 4
+                let b3: DragonArt.Joint = b * 3, c3: DragonArt.Joint = c * 3
+                let square: DragonArt.Joint = a2 - b5 + c4 - d, cube: DragonArt.Joint = b3 - a - c3 + d
+                var sum: DragonArt.Joint = b * 2
+                sum += (c - a) * t
+                sum += square * t2
+                sum += cube * t3
+                return sum * 0.5
             }
         } + [joints[joints.count - 1]]
     }
@@ -235,18 +241,23 @@ private struct Ribbon {
         }
         // Rounded at both ends.
         return [sides[0], sides[sides.count - 1]].reduce(band) { path, end in
-            path.union(Path(ellipseIn: CGRect(x: end.0.x - end.2, y: end.0.y - end.2, width: 2 * end.2, height: 2 * end.2)))
+            let (centre, _, radius) = end
+            let box = CGRect(x: centre.x - radius, y: centre.y - radius, width: 2 * radius, height: 2 * radius)
+            return path.union(Path(ellipseIn: box))
         }
     }
 
     func spikes(from: Double, to: Double, count: Int, side: Double) -> [Path] {
         (0..<count).map { i in
             let t = from + (to - from) * Double(i) / Double(count - 1)
-            let (p, n, w) = at(t), d = SIMD2(n.y, -n.x), base = p + n * side * (w - 0.8), size = 1.6 + w * 0.32
+            let (p, n, w) = at(t), size: Double = 1.6 + w * 0.32
+            let along: SIMD2<Double> = SIMD2(n.y, -n.x) * size, out: SIMD2<Double> = n * side
+            let base: SIMD2<Double> = p + out * (w - 0.8)
+            let tip: SIMD2<Double> = base + out * (size * 1.25)
             return Path { path in
-                path.move(to: DragonArt.point(base - d * size * 0.7))
-                path.addLine(to: DragonArt.point(base + n * side * size * 1.25 - d * size * 0.6))
-                path.addLine(to: DragonArt.point(base + d * size * 0.7))
+                path.move(to: DragonArt.point(base - along * 0.7))
+                path.addLine(to: DragonArt.point(tip - along * 0.6))
+                path.addLine(to: DragonArt.point(base + along * 0.7))
                 path.closeSubpath()
             }
         }
