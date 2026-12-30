@@ -59,6 +59,15 @@ public enum Catalog {
         id.hasPrefix("verb/") ? .verbs : sectionByID[id]
     }
 
+    /// How hard a built-in exercise is. See `EntrySelector.difficulty`.
+    static func level(ofExercise id: String) -> Level? {
+        if id.contains("/link/") { return VerbLinks.level(ofExercise: id) }
+        return id.hasPrefix("verb/") ? VerbCatalog.verb(ofExercise: id)?.level : levelByID[id]
+    }
+
+    private static let levelByID = Dictionary(
+        Section.withContent.flatMap(builtIn).map { ($0.id, $0.level ?? .a1) }, uniquingKeysWith: { first, _ in first })
+
     private static let sectionByID = Dictionary(
         Section.withContent.flatMap(builtIn).map { ($0.id, $0.section) }, uniquingKeysWith: { first, _ in first })
 

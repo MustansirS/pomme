@@ -57,7 +57,8 @@ final class SessionFlowTests: XCTestCase {
             return exercise
         }
         let field = app.descendants(matching: .any)["answer"].firstMatch
-        field.tap()
+        // On a slow computer, tapping a field that is already active opens its edit menu, which swallows the typing.
+        if field.value(forKey: "hasKeyboardFocus") as? Bool != true { field.tap() }
         let answer = wrongly ? "zut" : change(exercise.accepted[0])
         if withButton {
             field.typeText(answer)
@@ -384,7 +385,7 @@ final class SessionFlowTests: XCTestCase {
             XCTAssertEqual(app.staticTexts["instruction"].label, "Imparfait")
             XCTAssertTrue(app.staticTexts["verb-group"].label.hasPrefix("group 3"), "only the group that was left on")
             if number == 1 { screenshot("9-question") }
-            answerCurrentWord(wrongly: number == 1)
+            let exercise = answerCurrentWord(wrongly: number == 1)
             XCTAssertTrue(app.descendants(matching: .any)["present-reference"].firstMatch.exists, "after a miss and after a hit")
             if number < 3 { screenshot("9-conjugation-\(number)") }
             if number == 2 {
@@ -394,7 +395,8 @@ final class SessionFlowTests: XCTestCase {
                 let short = conditional.label
                 conditional.tap()
                 Thread.sleep(forTimeInterval: 0.5)
-                XCTAssertGreaterThan(conditional.label.count, short.count, "all persons are listed")
+                let hasOnePerson = exercise.id.contains("/pleuvoir/") || exercise.id.contains("/falloir/")
+                XCTAssertTrue(hasOnePerson || conditional.label.count > short.count, "all persons are listed")
                 screenshot("9-every-tense")
             }
             app.buttons["Continue"].tap()

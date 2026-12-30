@@ -16,7 +16,7 @@ The Android version is [androide](https://github.com/MustansirS/androide).
 
 ### Nine sections, five levels
 
-One switch on the home screen sets the level for the whole app, from A1 to C1. Questions are a mix: about half at your level, most of the rest from the levels below, and now and then one from the level above. This is how many there are at each level, counting the easier ones:
+One switch on the home screen sets the level for the whole app, from A1 to C1. Questions are a mix around it that adapts to your answers: about half at your level at first, most of the rest from the levels below, and now and then one from the level above. This is how many there are at each level, counting the easier ones:
 
 | Section | What you practise | A1 | A2 | B1 | B2 | C1 |
 |---|---|--:|--:|--:|--:|--:|
@@ -100,7 +100,7 @@ To stop blocking for a while, use the switch in the app's settings. The automati
 
 ## How it decides what to ask
 
-- **New material** is about half from your own level. Most of the rest comes from the levels below, and at most one question in ten from the level above. *Être*, *avoir*, *aller* and *faire* come up more often than other verbs.
+- **New material** is a mix of levels that follows your answers, in each section separately. At first, about half comes from your own level, 45% from the levels below (mostly the nearest one) and 5% from the level above. When the easier questions go well, they shrink to about 15% (30% for verbs) and harder ones grow to at most 15% for vocabulary and 4% for grammar and sentences. When they go badly, they grow to 60% or more, and harder ones stop. Only your first answer to a question counts, and only the last 20 questions of each level. About one new conjugation in seven is of *être*, *avoir*, *aller* or *faire*.
 - **Reviews** come back after a day, then less and less often. Something counts as *learned* once you have got it right three times over at least four days, or for a single word, as soon as you get it right on the first try.
 - **Skills** such as "Imparfait" or "Nouns: Gender" get a score in which recent answers count more. They are shared: missing the imparfait in Verbs also brings up sentences that use it.
 - **Lean towards**, in the exercise editor, sets the mix: balanced, weak spots, new material or reviews.

@@ -91,6 +91,9 @@ public struct VerbLinks: Identifiable, Sendable {
         parsed.entries.filter { $0.entry.level! <= level && $0.verb.belongs(to: kinds) }.map(\.entry)
     }
 
+    static func level(ofExercise id: String) -> Level? { levels[id] }
+    private static let levels = Dictionary(uniqueKeysWithValues: parsed.entries.map { ($0.entry.id, $0.entry.level!) })
+
     /// "Avoir besoin" goes with "avoir". Verbs that the app doesn't conjugate are sorted by their ending.
     private static func plainVerb(_ infinitive: String) -> Verb {
         let words = infinitive.split(separator: " ").map(String.init)

@@ -1,3 +1,7 @@
+# 1.2.0
+
+- **Exercises adapt to you.** When easier questions go well, you get fewer of them and more at your own level. When they go badly, more of them come back. Each section is judged on its own.
+
 # 1.1.0
 
 - **A better mix of levels.** About half of the new questions are at your level. The others are mostly easier, and now and then one is harder. This goes for every kind of exercise.

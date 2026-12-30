@@ -92,7 +92,7 @@ final class SkillTests: XCTestCase {
         var shares: [Double] = [], returned: [Int] = []
         for round in 0..<8 {
             let now = Date(timeIntervalSinceReferenceDate: 800_000_000 + Double(round) * 20 * 60)
-            let session = EntrySelector.select(10, from: entries, records: records, skills: SkillReport(answers: answers), now: now, using: &generator)
+            let session = EntrySelector.select(10, from: entries, level: .a2, levels: LevelReport(answers: answers), records: records, skills: SkillReport(answers: answers), now: now, using: &generator)
             shares.append(Double(session.filter(hard).count) / 10)
             returned.append(session.filter { missed.contains($0.id) }.count)
             for entry in session {
