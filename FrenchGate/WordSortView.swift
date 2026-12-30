@@ -427,7 +427,7 @@ struct KnownWordsView: View {
         let type = KnownWordTest.type(kinds: kinds, levels: levels, topic: topic, count: count, direction: direction)
         let words = all.filter { KnownWordTest.asks($0, in: type) }
         ScrollView {
-#if SPLIT
+            // Only the words are in the lazy stack: with the grid and menus in it too, iOS 26 freezes when the grouping changes.
             VStack(spacing: 10) {
                 Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                 Text(all.isEmpty
@@ -447,83 +447,21 @@ struct KnownWordsView: View {
                     .tint(Theme.action)
                 }
                 LazyVStack(spacing: 10) {
-#if FLAT
-                ForEach(WordList.arrange(words, order: order, by: grouping).flatMap { g in
-                    (g.title.isEmpty ? [] : [FlatRow(id: "group/" + g.title, title: "\(g.title) (\(g.words.count))", word: nil)]) + g.words.map { FlatRow(id: g.title + "/" + $0.id, title: "", word: $0) }
-                }) { row in
-                    if let word = row.word {
-                        WordRow(word: word, action: "Undo") { model.removeMark(word.id) }
-                    } else {
-                        Text(row.title).font(Theme.heading).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
+                    ForEach(WordList.arrange(words, order: order, by: grouping)) { group in
+                        if !group.title.isEmpty {
+                            Text("\(group.title) (\(group.words.count))").font(Theme.heading).foregroundStyle(Theme.text)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+                                .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
+                        }
+                        // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
+                        ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { word in
+                            WordRow(word: word.word, action: "Undo") { model.removeMark(word.word.id) }
+                        }
                     }
-                }
-#else
-                ForEach(WordList.arrange(words, order: order, by: grouping)) { group in
-                    if !group.title.isEmpty {
-                        Text("\(group.title) (\(group.words.count))").font(Theme.heading).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
-                    }
-                    // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
-                    ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { word in
-                        WordRow(word: word.word, action: "Undo") { model.removeMark(word.word.id) }
-                    }
-                }
-#endif
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
-#else
-            LazyVStack(spacing: 10) {
-                Text("Words you know").font(Theme.hero).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
-                Text(all.isEmpty
-                    ? "Words you mark as known or get right first time are listed here."
-                    : "These stay out of the widget and your exercises. Now and then one comes back as a check, and if you miss it, it returns to normal practice. Verbs you know are still conjugated.")
-                    .font(Theme.caption).foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                    .padding(.bottom, 8)
-                if !all.isEmpty {
-                    test(all, type, chosen: words.count)
-                    SectionLabel(words.count == 1 ? "1 word" : "\(words.count) words").padding(.top, 8)
-                    HStack {
-                        Picker("Order", selection: $order) { ForEach(WordList.Order.allCases, id: \.self) { Text($0.rawValue) } }.accessibilityIdentifier("order")
-                        Spacer(minLength: 0)
-                        Picker("Groups", selection: $grouping) { ForEach(WordList.Grouping.allCases, id: \.self) { Text($0.rawValue) } }.accessibilityIdentifier("grouping")
-                    }
-                    .tint(Theme.action)
-                }
-#if FLAT
-                ForEach(WordList.arrange(words, order: order, by: grouping).flatMap { g in
-                    (g.title.isEmpty ? [] : [FlatRow(id: "group/" + g.title, title: "\(g.title) (\(g.words.count))", word: nil)]) + g.words.map { FlatRow(id: g.title + "/" + $0.id, title: "", word: $0) }
-                }) { row in
-                    if let word = row.word {
-                        WordRow(word: word, action: "Undo") { model.removeMark(word.id) }
-                    } else {
-                        Text(row.title).font(Theme.heading).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
-                    }
-                }
-#else
-                ForEach(WordList.arrange(words, order: order, by: grouping)) { group in
-                    if !group.title.isEmpty {
-                        Text("\(group.title) (\(group.words.count))").font(Theme.heading).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group")
-                    }
-                    // A word can be in several groups, and a lazy list leaves out rows it takes for the same.
-                    ForEach(group.words.map { (id: group.title + "/" + $0.id, word: $0) }, id: \.id) { word in
-                        WordRow(word: word.word, action: "Undo") { model.removeMark(word.word.id) }
-                    }
-                }
-#endif
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-#endif
         }
         .background { ThemeBackground() }
         .navigationBarTitleDisplayMode(.inline)
@@ -612,5 +550,3 @@ struct WordSheet: View {
         dismiss()
     }
 }
-
-private struct FlatRow: Identifiable { let id: String; let title: String; let word: Entry? }

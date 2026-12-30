@@ -18,38 +18,42 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 
 jobs:
-  freeze:
-    name: Freeze (${{ matrix.v }})
+  logic:
+    name: Logic tests and iPhone build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Logic tests
+        run: swift test --package-path FrenchGateCore
+      - name: Build for the iPhone
+        if: ${{ !cancelled() }}
+        run: xcodebuild build -quiet -project FrenchGate.xcodeproj -scheme FrenchGate -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+
+  app:
+    name: App tests (${{ matrix.lane }})
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        v: [NONE, FLAT, SPLIT, FLAT SPLIT]
+        lane: [0, 1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Repeat the test and look at the app when it hangs
+      - name: App tests
+        env:
+          LANE: ${{ matrix.lane }}
         run: |
-          O=$RUNNER_TEMP/results; mkdir -p "$O"
-          phone=$(xcrun simctl create "French Gate tests" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-5)
-          xcrun simctl bootstatus "$phone" -b >/dev/null 2>&1 &
-          xcodebuild -quiet -project FrenchGate.xcodeproj -scheme FrenchGate -destination "id=$phone" -derivedDataPath "$O/dd" SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG ${{ matrix.v }}' build-for-testing > "$O/build.log" 2>&1 || { grep error: "$O/build.log"; exit 1; }
-          wait; sleep 60
-          (busy=0; n=0; while [ $n -lt 4 ]; do
-            pid=$(pgrep -x FrenchGate | head -1); cpu=$([ -n "$pid" ] && ps -o %cpu= -p "$pid" | cut -d. -f1 | tr -d ' ')
-            if [ "${cpu:-0}" -gt 70 ]; then busy=$((busy + 1)); else busy=0; fi
-            if [ $busy -ge 8 ]; then n=$((n + 1)); echo "busy at $(date)"; sample "$pid" 4 -file "$O/sample$n.txt" >/dev/null 2>&1; xcrun simctl io "$phone" screenshot "$O/busy$n.png" 2>/dev/null; busy=0; sleep 15; fi
-            sleep 3; done) &
-          for i in 1 2; do
-            xcodebuild test-without-building -xctestrun "$(ls "$O"/dd/Build/Products/*.xctestrun)" -destination "id=$phone" -only-testing:FrenchGateUITests/SessionFlowTests/testAWordStandsUnderEachOfItsTopics > "$O/try$i.log" 2>&1 || true
-            grep -hE "Test Case.*(passed|failed) \(|idle notification not" "$O/try$i.log"
-          done
-          rm -rf "$O/dd"; ls "$O"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+          phone=$(xcrun simctl create "French Gate tests" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)
+          bash tools/test.sh "$RUNNER_TEMP/results" "$phone"
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: freeze-${{ matrix.v }}
-          path: ${{ runner.temp }}/results
+          name: app-tests-${{ matrix.lane }}
+          path: ${{ runner.temp }}/results/run.*
           retention-days: 7
