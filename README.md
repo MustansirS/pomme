@@ -1,7 +1,5 @@
 # Pomme: French Gate for iPhone
 
-[![Tests](https://github.com/MustansirS/pomme/actions/workflows/tests.yml/badge.svg)](https://github.com/MustansirS/pomme/actions/workflows/tests.yml)
-
 **Instagram and YouTube stay closed until you finish a short French exercise.** Finish one and both open for 15 minutes. You can also turn the blocking off and use the app just to learn French.
 
 Everything works offline and stays on the phone: no account, no server, no tracking, no third-party code. It is a personal app, installed from Xcode or shared through TestFlight.
@@ -162,7 +160,7 @@ bash tools/test.sh OUTPUT_FOLDER SIMULATOR SIMULATOR SIMULATOR   # everything
 
 The second also uses the app in three simulators at once and builds it for the iPhone. `xcrun simctl list devices` lists the simulators' ids. Screenshots of most screens are saved with the results.
 
-GitHub runs all of them for every pull request and after every merge (`.github/workflows/tests.yml`). A new app test has to be added to one of the three lists in `tools/test.sh`, or the run stops and says so.
+GitHub can run all of them too, but for now only when started by hand (**Actions > Tests > Run workflow**), because it is short of Macs. So run them here before each pull request. A new app test has to be added to one of the three lists in `tools/test.sh`, or the run stops and says so.
 
 ## Versions
 
@@ -172,7 +170,7 @@ To make a new version:
 
 1. Add it at the top of `FrenchGateCore/Sources/FrenchGateCore/Resources/whats_new.md`, with a few lines on what changed, written for the people who use the app.
 2. Give **MARKETING_VERSION** the same number in Xcode: the **Version** of both targets, under **General**. A test fails if you forget.
-3. Merge it. Once all tests have passed, GitHub makes a release with the same notes.
+3. Merge it. GitHub then makes a release with the same notes.
 
 After an update, the app shows these notes once, with those of any version that was skipped. They can be read again in Settings.
 

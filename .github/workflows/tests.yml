@@ -1,7 +1,9 @@
-# Runs every test on GitHub's Macs, for each pull request and after each merge.
+# Makes a release after each merge that brings a new version.
+# The tests are off for now, because GitHub is short of Macs: they only run when started by hand (Actions > Tests > Run workflow).
+# To bring them back, add "pull_request:" below, take out both "if: github.event_name == 'workflow_dispatch'",
+# and give the release "needs: [logic, app]".
 name: Tests
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,6 +22,7 @@ env:
 jobs:
   logic:
     name: Logic tests and iPhone build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -34,6 +37,7 @@ jobs:
 
   app:
     name: App tests (${{ matrix.lane }})
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
@@ -58,10 +62,9 @@ jobs:
           path: ${{ runner.temp }}/results/run.*
           retention-days: 7
 
-  # A merge that brings a new version, with its notes in whats_new.md, becomes a release once all tests have passed.
+  # A merge that brings a new version, with its notes in whats_new.md, becomes a release.
   release:
     name: Release
-    needs: [logic, app]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
