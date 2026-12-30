@@ -8,7 +8,8 @@ public struct LevelReport: Sendable {
     /// Every level starts from this score, so a few answers cannot swing it.
     static let startingScore = 0.75, startingWeight = 4.0
 
-    private let scores: [Section: [Level: Double]]
+    private struct Tally { let right: Int, count: Int }
+    private let tallies: [Section: [Level: Tally]]
 
     public init(answers: [AnswerRecord] = []) {
         var ids = Set<String>(), results: [Section: [Level: [Bool]]] = [:]
@@ -17,14 +18,30 @@ public struct LevelReport: Sendable {
             guard let section = Catalog.section(ofExercise: answer.exerciseID), let level = Catalog.level(ofExercise: answer.exerciseID) else { continue }
             results[section, default: [:]][level, default: []].append(answer.correct)
         }
-        scores = results.mapValues { $0.mapValues { all in
+        tallies = results.mapValues { $0.mapValues { all in
             let latest = all.suffix(Self.window)
-            return (Double(latest.count { $0 }) + Self.startingScore * Self.startingWeight) / (Double(latest.count) + Self.startingWeight)
+            return Tally(right: latest.count { $0 }, count: latest.count)
         } }
     }
 
     /// From 0 to 1.
-    func score(_ section: Section, _ level: Level) -> Double { scores[section]?[level] ?? Self.startingScore }
+    func score(_ section: Section, _ level: Level) -> Double {
+        let tally = tallies[section]?[level] ?? Tally(right: 0, count: 0)
+        return (Double(tally.right) + Self.startingScore * Self.startingWeight) / (Double(tally.count) + Self.startingWeight)
+    }
+
+    /// How many in 100 were right, for showing to the user. `nil` after too few answers.
+    public func percentRight(_ section: Section, _ level: Level) -> Int? {
+        guard let tally = tallies[section]?[level], tally.count >= 5 else { return nil }
+        return Int((Double(tally.right) / Double(tally.count) * 100).rounded())
+    }
+
+    /// "15% A1, 30% A2, 50% B1, 5% B2"
+    public func mix(_ section: Section, around own: Level) -> String {
+        let shares = shares(section, around: own).filter { $0.key <= Catalog.levels.last! }, all = shares.values.reduce(0, +)
+        return shares.sorted { $0.key < $1.key }.map { (level: $0.key, percent: Int(($0.value / all * 100).rounded())) }
+            .filter { $0.percent > 0 }.map { "\($0.percent)% \($0.level.name)" }.joined(separator: ", ")
+    }
 
     /// The share of new questions for each level up to the one above `own`. They add up to 1.
     /// The aim is that most answers are right, but not all: easier levels fade as they go well, and return if they don't.

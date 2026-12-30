@@ -100,6 +100,31 @@ final class StudyDay {
     init(key: String) { self.key = key }
 }
 
+/// The time spent on one activity on one day.
+@Model
+final class StoredPractice {
+    @Attribute(.unique) var id: String
+    var day: String
+    /// A `PracticeActivity` by its key.
+    var activity: String
+    var seconds: Double
+    var exercises: Int
+
+    init(day: String, activity: PracticeActivity) {
+        id = Self.id(day: day, activity: activity)
+        self.day = day
+        self.activity = activity.key
+        seconds = 0
+        exercises = 0
+    }
+
+    static func id(day: String, activity: PracticeActivity) -> String { "\(day)/\(activity.key)" }
+
+    var time: PracticeTime? {
+        PracticeActivity(key: activity).map { PracticeTime(day: day, activity: $0, seconds: seconds, exercises: exercises) }
+    }
+}
+
 enum Storage {
     /// Each app test names its own empty storage with `-testRun`, so none has to reinstall the app.
     private static let testRun = UserDefaults.standard.string(forKey: "testRun")
@@ -115,7 +140,7 @@ enum Storage {
     static func makeContainer() throws -> ModelContainer {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try ModelContainer(
-            for: StoredReview.self, StoredAnswer.self, StoredSessionType.self, StudyDay.self, StoredMark.self, StoredOwnAnswer.self,
+            for: StoredReview.self, StoredAnswer.self, StoredSessionType.self, StudyDay.self, StoredMark.self, StoredOwnAnswer.self, StoredPractice.self,
             configurations: ModelConfiguration(url: folder.appending(path: "progress.store")))
     }
 

@@ -83,12 +83,17 @@ struct WordSortView: View {
         } message: { Text(model.finishedLevel?.note ?? "") }
         .navigationDestination(item: $shownLevel) { LearningWordsView(level: $0) }
         // A word marked elsewhere meanwhile, such as in the list, must not be offered again.
-        .onAppear { if word.map({ model.marks[$0.id] != nil }) ?? true { word = model.nextWordToSort() } }
+        .onAppear {
+            if word.map({ model.marks[$0.id] != nil }) ?? true { word = model.nextWordToSort() }
+            model.startTiming(.sorting)
+        }
         .onDisappear {
             Speaker.shared.stop()
+            model.stopSorting()
             model.refresh()
         }
         .onChange(of: word?.id) {
+            model.keepTime()
             if model.readsAloud, let word { Speaker.shared.say(word.answers(in: .french)[0], wasAsked: false) }
         }
     }
@@ -263,12 +268,17 @@ struct RecallView: View {
         .toolbar {
             Button("Undo", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty || isLeaving)
         }
-        .onAppear { if words == nil { words = model.wordsToRecall(type) } }
+        .onAppear {
+            if words == nil { words = model.wordsToRecall(type) }
+            model.startTiming(.sorting)
+        }
         .onDisappear {
             Speaker.shared.stop()
+            model.stopSorting()
             model.refresh()
         }
         .onChange(of: word?.id) {
+            model.keepTime()
             if model.readsAloud, let word { Speaker.shared.say(word.answers(in: .french)[0], wasAsked: false) }
         }
     }
