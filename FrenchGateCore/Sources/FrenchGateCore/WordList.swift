@@ -39,12 +39,12 @@ public enum WordList {
         // A word with several topics stands under each of them.
         let placed = sorted.flatMap { word in titles(of: word, by: grouping).map { (title: $0, word: word) } }
         let groups = Dictionary(grouping: placed) { $0.title }
-        let titles = switch grouping {
+        let inOrder = switch grouping {
         case .none: [""]
         case .gender: ["Masculine nouns", "Feminine nouns", "Nouns that can be both", "Other words"]
         case .topic: topics + [ownWords]
         }
-        return titles.compactMap { title in groups[title].map { found in Group(title: title, words: found.map { $0.word }) } }
+        return inOrder.compactMap { title in groups[title].map { found in Group(title: title, words: found.map { $0.word }) } }
     }
 
     private static func titles(of word: Entry, by grouping: Grouping) -> [String] {

@@ -29,6 +29,7 @@ jobs:
       - name: Logic tests
         run: swift test --package-path FrenchGateCore
       - name: Build for the iPhone
+        if: ${{ !cancelled() }}
         run: xcodebuild build -quiet -project FrenchGate.xcodeproj -scheme FrenchGate -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
 
   app:
