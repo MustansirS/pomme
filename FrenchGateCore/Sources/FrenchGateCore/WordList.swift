@@ -35,15 +35,16 @@ public enum WordList {
 
     /// - Parameter words: newest first.
     public static func arrange(_ words: [Entry], order: Order, by grouping: Grouping) -> [Group] {
-        let sorted = pluralsBesideSingulars(order == .newest ? words : words.map { ($0, sortKey($0)) }.sorted { $0.1.lexicographicallyPrecedes($1.1) }.map(\.0))
+        let sorted = pluralsBesideSingulars(order == .newest ? words : words.map { ($0, sortKey($0)) }.sorted { $0.1.lexicographicallyPrecedes($1.1) }.map { $0.0 })
         // A word with several topics stands under each of them.
-        let groups = Dictionary(grouping: sorted.flatMap { word in titles(of: word, by: grouping).map { (title: $0, word: word) } }, by: \.title)
+        let placed = sorted.flatMap { word in titles(of: word, by: grouping).map { (title: $0, word: word) } }
+        let groups = Dictionary(grouping: placed) { $0.title }
         let titles = switch grouping {
         case .none: [""]
         case .gender: ["Masculine nouns", "Feminine nouns", "Nouns that can be both", "Other words"]
         case .topic: topics + [ownWords]
         }
-        return titles.compactMap { title in groups[title].map { Group(title: title, words: $0.map(\.word)) } }
+        return titles.compactMap { title in groups[title].map { found in Group(title: title, words: found.map { $0.word }) } }
     }
 
     private static func titles(of word: Entry, by grouping: Grouping) -> [String] {
