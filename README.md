@@ -2,7 +2,7 @@
 
 **Instagram and YouTube stay closed until you finish a short French exercise.** Finish one and both open for 15 minutes. You can also turn the blocking off and use the app just to learn French.
 
-Everything works offline and stays on the phone: no account, no server, no tracking, no third-party code. It is a personal app, installed from Xcode with a free Apple account.
+Everything works offline and stays on the phone: no account, no server, no tracking, no third-party code. It is a personal app, installed from Xcode or shared through TestFlight.
 
 The Android version is [androide](https://github.com/MustansirS/androide).
 
@@ -10,7 +10,7 @@ The Android version is [androide](https://github.com/MustansirS/androide).
 |:-:|:-:|:-:|:-:|
 | <img src="docs/home.jpg" width="200" alt="The home screen, with the castle gate closed"> | <img src="docs/answer.jpg" width="200" alt="A right answer, with the wizard cheering"> | <img src="docs/sentence.jpg" width="200" alt="A sentence with the wrong word struck out and other ways to say it"> | <img src="docs/tenses.jpg" width="200" alt="The same person of a verb in every tense"> |
 
-**Contents:** [What it does](#what-it-does) · [Install it](#install-it) · [Set up blocking](#set-up-blocking) · [How it decides what to ask](#how-it-decides-what-to-ask) · [How answers are checked](#how-answers-are-checked) · [Project layout](#project-layout) · [Change things](#change-things) · [Tests](#tests) · [Limits](#limits) · [Credits and licences](#credits-and-licences)
+**Contents:** [What it does](#what-it-does) · [Install it](#install-it) · [Set up blocking](#set-up-blocking) · [How it decides what to ask](#how-it-decides-what-to-ask) · [How answers are checked](#how-answers-are-checked) · [Project layout](#project-layout) · [Change things](#change-things) · [Tests](#tests) · [Limits](#limits) · [Ideas for later](#ideas-for-later) · [Credits and licences](#credits-and-licences)
 
 ## What it does
 
@@ -128,7 +128,7 @@ FrenchGate/           The app: screens, drawings, themes, storage, Shortcuts act
 FrenchGateWidget/     The widgets
 FrenchGateUITests/    Tests that use the app like a person would
 tools/                Scripts for tests, sentences and pictures
-PLAN.md               What is built, what is next, and decisions made
+docs/                 Pictures for this page, and notes on sharing through TestFlight
 ```
 
 It is written in Swift 6 with SwiftUI and SwiftData.
@@ -141,6 +141,9 @@ It is written in Swift 6 with SwiftUI and SwiftData.
 | Correct a sentence, or accept more answers | Edit `Resources/more_answers.tsv`. Its first lines explain the format |
 | Correct a word's topics or gender | Edit `Resources/words.tsv`: `French\|topic;topic\|gender\|singular of a plural`. Every new word needs a line, and the tests name any that is missing |
 | Remove a sentence | Add its Tatoeba number to `tools/sentences_rejected.txt` and rerun `tools/build_sentences.py` |
+| Change what follows a verb (*à*, *de* or nothing) | Edit `Resources/verb_links.tsv`. Its first lines explain the format |
+| Change the rules or questions of "De or du, à or au?" | Edit `Resources/article_rules.tsv`. Its first lines explain the format |
+| Change an example sentence | Edit `Resources/examples.tsv` |
 | Mark a word as slang | Add it in `Slang.swift` |
 | Add a theme | A name in `Theme.swift`, colours and lettering in `Looks.swift`, scene and cast in `ThemePacks.swift`. It won't build until everything required is there |
 | Add pictures | `swift tools/add_pictures.swift FOLDER CATALOG "file name=name in app=size"` |
@@ -165,12 +168,21 @@ The second also uses the app in three simulators at once and builds it for the i
 - B1 and above have few questions in some topics.
 - There is no C2.
 
-`PLAN.md` lists what has been tried on a real iPhone and what has only been tested in the simulator.
+## Ideas for later
+
+- Your own word lists, and multiple choice as a way to answer
+- Export and import of your progress
+- Listening exercises, and "listen and repeat"
+- A hint when you are ready for the next level
+- More questions at B1 and above, and C2
 
 ## Credits and licences
 
 - Most sentences, and most questions in "De or du, à or au?", come from [Tatoeba](https://tatoeba.org), written and translated by its volunteers, under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Some were given extra accepted answers.
-- The pictures in Greek Myths were bought from the Etsy seller terrafique. **Keep this repository private** until that licence has been checked for sharing. The original files are not in it.
+- The pictures in Greek Myths are by the Etsy seller terrafique, bought and used with permission. They are not free to take from here: please buy your own copy from the seller.
 - The characters in Transhumans are drawn by [Pablo Stanley](https://www.transhumans.xyz), who gave them away under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The colours were added for this app.
 - The characters in Cat King are by Josef Sparrow ([facesfilledwithflies](https://www.deviantart.com/facesfilledwithflies)), used with his permission. They remain his, all rights reserved, so ask him before using them in anything else.
+- The rules in "De or du, à or au?" were checked against [Tex's French Grammar](https://www.laits.utexas.edu/tex/gr/det4.html), the [Académie française](https://www.dictionnaire-academie.fr/article/QDL064), the [OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/23514/la-grammaire/les-determinants/determinants-indefinis/de-dans-une-phrase-negative) and [French Today](https://www.frenchtoday.com/?p=646). The explanations are our own.
 - The other drawings are drawn in code, and the remaining content was written for this app. Levels follow common CEFR practice but are a judgement.
+
+**The code has no open licence.** You are welcome to read it and learn from it, but please ask before you copy it or publish an app made from it. The material listed above keeps its own terms.
