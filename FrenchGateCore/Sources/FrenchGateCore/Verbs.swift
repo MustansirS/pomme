@@ -300,13 +300,19 @@ public enum VerbCatalog {
         }
     }
 
-    /// Asked more often than other verbs, because so much else is built on them.
+    /// Asked more often than other verbs at every level, because so much else is built on them.
     private static let essential: Set = ["être", "avoir", "aller", "faire"]
+    /// Next to 1 for all other verbs, so about one new question in seven.
+    static let essentialShare = 0.17
+    static func isEssential(_ entry: Entry) -> Bool {
+        !entry.id.contains("/link/") && verb(ofExercise: entry.id).map { essential.contains($0.infinitive) } ?? false
+    }
+
     private static let common: Set = ["pouvoir", "vouloir", "devoir", "savoir", "venir", "prendre", "dire", "voir", "mettre"]
 
     /// How much likelier a new question about this verb is than one about any other verb of its level.
     static func weight(_ verb: Verb) -> Double {
-        essential.contains(verb.infinitive) ? 16 : common.contains(verb.infinitive) ? 4 : 1
+        common.contains(verb.infinitive) ? 4 : 1
     }
 
     /// - Parameters:

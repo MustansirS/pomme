@@ -61,11 +61,13 @@ public enum EntrySelector {
     /// Words the user marked as known stay out, except for one check question now and then,
     /// or when nothing else is left.
     /// The chosen entries come back in random order. A small pool gives a shorter session.
-    /// - Parameter level: the user's own. New material is a mix around it, and at most one question in ten is above it.
+    /// - Parameter level: the user's own. New material is a mix around it.
+    /// - Parameter levels: how well each level goes, which decides the mix. It also limits what is above the user's level, reviews included.
     public static func select(
         _ count: Int,
         from entries: [Entry],
         level: Level = .c2,
+        levels: LevelReport = LevelReport(),
         records: [String: ReviewRecord],
         skills: SkillReport = SkillReport(),
         focus: SessionType.Focus = .balanced,
@@ -87,17 +89,19 @@ public enum EntrySelector {
         // Weak skills take turns, weakest first. Fresh examples come before ones already seen.
         let weakSkills = skills.skills(.weak).map(\.skill)
         let weak = weakSkills.isEmpty ? [] : roundRobin(weakSkills.map { skill in
-            inOrder(unseen.filter { $0.skills.contains(skill) }, level, using: &generator) + early.filter { $0.skills.contains(skill) }
+            inOrder(unseen.filter { $0.skills.contains(skill) }, level, levels, using: &generator) + early.filter { $0.skills.contains(skill) }
         })
         // What is already strong can wait: its reviews keep it alive.
         let isStrong = { (entry: Entry) in entry.skills.first.map { skills.standing($0) == .strong } ?? false }
-        let new = inOrder(unseen.filter { !isStrong($0) }, level, using: &generator) + inOrder(unseen.filter(isStrong), level, using: &generator)
+        let new = inOrder(unseen.filter { !isStrong($0) }, level, levels, using: &generator) + inOrder(unseen.filter(isStrong), level, levels, using: &generator)
 
         // What the user said they don't know, the longest waiting first.
         let asked = unseen.filter { marks[$0.id] != nil }.sorted { marks[$0.id]!.date < marks[$1.id]!.date }
 
         let count = max(0, count)
-        var chosen: [Entry] = [], taken = Set<String>(), harder = (count + 9) / 10
+        var chosen: [Entry] = [], taken = Set<String>()
+        let share = Level(rawValue: level.rawValue + 1).map { above in Set(pool.map(\.section)).map { levels.shares($0, around: level)[above] ?? 0 }.max() ?? 0 } ?? 0
+        var harder = Int((Double(count) * share).rounded(.up))
         func take(_ limit: Int, from source: [Entry]) {
             var left = min(limit, count - chosen.count)
             for entry in source where left > 0 && !taken.contains(entry.id) {
@@ -132,22 +136,32 @@ public enum EntrySelector {
 
     /// A mix of levels, taking turns between sections and strands,
     /// so 5,000 conjugations cannot crowd out 80 participles.
-    private static func inOrder(_ entries: [Entry], _ level: Level, using generator: inout some RandomNumberGenerator) -> [Entry] {
+    private static func inOrder(_ entries: [Entry], _ level: Level, _ report: LevelReport, using generator: inout some RandomNumberGenerator) -> [Entry] {
         let sections = Dictionary(grouping: entries, by: \.section).values.map { section in
-            let levels = Dictionary(grouping: section) { $0.level == nil ? level : difficulty($0) }.sorted { $0.key < $1.key }.map { part in
-                (part.key, takeTurns(Dictionary(grouping: part.value, by: \.strand).values.map { shuffled($0, using: &generator) }, using: &generator))
+            let shares = report.shares(section[0].section, around: level)
+            // The essential verbs have a share of their own, because every level brings new tenses of them.
+            let essential = section.filter(VerbCatalog.isEssential), other = section.filter { !VerbCatalog.isEssential($0) }
+            var parts = Dictionary(grouping: other) { $0.level == nil ? level : difficulty($0) }.sorted { $0.key < $1.key }.map { part in
+                // A level with no share still comes last, for when nothing else is left.
+                (share: max(shares[part.key] ?? 0, 1e-9), entries: inTurns(part.value, using: &generator))
             }
-            return mixed(levels, around: level, using: &generator)
+            if parts.isEmpty { return inTurns(essential, using: &generator) }
+            if !essential.isEmpty {
+                parts.append((parts.reduce(0) { $0 + $1.share } * VerbCatalog.essentialShare, inTurns(essential, using: &generator)))
+            }
+            return mixed(parts, using: &generator)
         }
         return takeTurns(sections, using: &generator)
     }
 
-    /// About half from the user's own level and one in twenty from above it. The levels below share the rest.
-    private static func mixed(_ levels: [(level: Level, entries: [Entry])], around own: Level, using generator: inout some RandomNumberGenerator) -> [Entry] {
-        let below = Double(max(levels.count { $0.level < own }, 1))
-        var left = levels.map { part in
-            (weight: part.level == own ? 0.5 : part.level > own ? 0.05 : 0.45 / below, entries: part.entries[...])
-        }
+    /// In random order, but with every strand in turn.
+    private static func inTurns(_ entries: [Entry], using generator: inout some RandomNumberGenerator) -> [Entry] {
+        takeTurns(Dictionary(grouping: entries, by: \.strand).values.map { shuffled($0, using: &generator) }, using: &generator)
+    }
+
+    /// Draws each next one from a part picked by its share.
+    private static func mixed(_ parts: [(share: Double, entries: [Entry])], using generator: inout some RandomNumberGenerator) -> [Entry] {
+        var left = parts.map { (weight: $0.share, entries: $0.entries[...]) }
         var result: [Entry] = []
         while !left.isEmpty {
             var place = Double.random(in: 0..<left.reduce(0) { $0 + $1.weight }, using: &generator)

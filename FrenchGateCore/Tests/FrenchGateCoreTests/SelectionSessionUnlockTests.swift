@@ -38,6 +38,7 @@ final class SelectionTests: XCTestCase {
     }
 
     func testNewMaterialIsAMixOfLevels() {
+        var harder = 0
         for section in Section.withContent {
             let type = SessionType(section: section) { if section == .verbs { $0.verbs.practice = [.conjugations] } }
             let pool = Catalog.entries(for: type, level: .b1, looksAhead: true)
@@ -47,18 +48,19 @@ final class SelectionTests: XCTestCase {
                 XCTAssertLessThanOrEqual(picked.count { $0 > .b1 }, 1, "at most one in ten is harder")
                 for level in picked { counts[level, default: 0] += 1 }
             }
-            XCTAssertTrue((100...200).contains(counts[.b1]!), "\(section): \(counts)")
-            XCTAssertGreaterThan(counts[.a1]!, 30, "\(section): \(counts)")
-            XCTAssertGreaterThan(counts[.a2]!, 30, "\(section): \(counts)")
-            XCTAssertGreaterThan(counts[.b2] ?? 0, 0, "\(section): \(counts)")
+            XCTAssertTrue((90...200).contains(counts[.b1]!), "\(section): \(counts)")
+            XCTAssertGreaterThan(counts[.a1]!, 15, "\(section): \(counts)")
+            XCTAssertGreaterThan(counts[.a2]!, 35, "\(section): \(counts)")
+            harder += counts[.b2] ?? 0
         }
+        XCTAssertGreaterThan(harder, 20)
     }
 
     func testTheMostUsefulVerbsComeUpOften() {
         let pool = Catalog.entries(for: SessionType(section: .verbs) { $0.verbs.practice = [.conjugations] }, level: .b1, looksAhead: true)
         let picked = (0..<30).flatMap { _ in EntrySelector.select(10, from: pool, level: .b1, records: [:], now: now, using: &rng) }
         let verbs = picked.compactMap { VerbCatalog.verb(ofExercise: $0.id)?.infinitive }
-        XCTAssertGreaterThan(verbs.count { ["être", "avoir", "aller", "faire"].contains($0) }, 15)
+        XCTAssertTrue((20...75).contains(verbs.count { ["être", "avoir", "aller", "faire"].contains($0) }), "about one in seven")
         // Harder verbs come in the tenses of the user's own level.
         XCTAssertTrue(pool.allSatisfy { Tense(rawValue: $0.id.components(separatedBy: "/")[2])!.level <= .b1 })
     }

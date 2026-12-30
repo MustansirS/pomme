@@ -70,6 +70,7 @@ final class AppModel {
     private(set) var ownAnswers: [StoredOwnAnswer] = []
     private(set) var streak = 0
     private(set) var skills = SkillReport()
+    private var levels = LevelReport()
     private(set) var sessionTypes: [SessionType] = []
     /// The session used when a blocked app sends the user here.
     private(set) var unlockTypeID: UUID?
@@ -152,7 +153,9 @@ final class AppModel {
         progress = LearningProgress(records: practised.values, known: records.count - practised.count, now: now)
         updateWidget(records: records, now: now)
         shareTheme()
-        skills = SkillReport(answers: recentAnswers())
+        let answers = recentAnswers()
+        skills = SkillReport(answers: answers)
+        levels = LevelReport(answers: answers)
         let days = (try? context.fetch(FetchDescriptor<StudyDay>())) ?? []
         streak = Streak.length(days: Set(days.map(\.key)), now: now)
     }
@@ -366,7 +369,7 @@ final class AppModel {
             : type.practisesLearningWords
             ? LearningWords.entries(for: type, marks: marks, records: records(), using: &generator)
             : EntrySelector.select(
-                type.wordCount, from: Catalog.entries(for: type, level: level, looksAhead: true), level: level, records: records(),
+                type.wordCount, from: Catalog.entries(for: type, level: level, looksAhead: true), level: level, levels: levels, records: records(),
                 skills: skills, focus: type.focus, marks: marks, now: now, using: &generator)
         guard !entries.isEmpty else {
             errorMessage = type.testsKnownWords ? "None of the words you know are of this kind." : "This exercise has no questions at level \(level.name). Edit it to include more."
