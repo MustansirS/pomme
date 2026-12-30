@@ -41,6 +41,7 @@ Each section comes with ready-made exercises, and you can change, delete or add 
 
 ### The rest
 
+- **Your progress** (tap your day streak) shows how long you practised in the last 7 or 30 days, per day and per section, and how much was right first time. It also shows how each level is going, and which mix of levels that gives you. Time stops counting when you leave the app or do nothing for a minute.
 - **Your skills** shows what is weak and what is strong, with an exercise made from your weak spots.
 - **Sort words** lets you swipe away words you already know, from all levels or from one you choose. Words you get right on the first try in practice join them. They come back only as an occasional check, or when you test yourself on them.
 - **Answer by speaking** (off until you turn it on in Settings) adds a microphone button wherever the answer is in French. It fills in the answer box and you check it yourself, so being misheard never counts against you. It goes by sound, so it can't tell "parle" from "parlent": what sounds right is written right.

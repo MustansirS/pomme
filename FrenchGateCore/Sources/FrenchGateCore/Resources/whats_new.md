@@ -1,3 +1,8 @@
+# 1.3.0
+
+- **Your progress.** Tap your day streak to see how long you practised, on which days and in which sections. It also shows how each level is going, and which mix of levels you get because of it.
+- **Your time so far.** Before this version the app didn't measure time, so earlier time is estimated from when you answered.
+
 # 1.2.0
 
 - **Exercises adapt to you.** When easier questions go well, you get fewer of them and more at your own level. When they go badly, more of them come back. Each section is judged on its own.

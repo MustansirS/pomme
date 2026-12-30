@@ -45,7 +45,7 @@ final class AppModel {
     }
 
     private enum Key {
-        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", verbLinks = "showsVerbLinks", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType"
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", verbLinks = "showsVerbLinks", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType", timedSince = "timedSince"
     }
 
     private let context: ModelContext
@@ -70,7 +70,14 @@ final class AppModel {
     private(set) var ownAnswers: [StoredOwnAnswer] = []
     private(set) var streak = 0
     private(set) var skills = SkillReport()
-    private var levels = LevelReport()
+    /// How each level goes, which decides the mix of levels.
+    private(set) var levels = LevelReport()
+    private var clock = PracticeClock()
+    /// What the time counts for now. Kept while the app is in the background.
+    private var timedActivity: PracticeActivity?
+    /// Measured but not saved yet.
+    private var unsavedTime: TimeInterval = 0
+    private let timedSince: Date
     private(set) var sessionTypes: [SessionType] = []
     /// The session used when a blocked app sends the user here.
     private(set) var unlockTypeID: UUID?
@@ -127,11 +134,15 @@ final class AppModel {
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
         sortOnly = Level(rawValue: defaults.integer(forKey: Key.sortOnly))
         Theme.look = .saved(as: defaults.string(forKey: Key.theme))
+        timedSince = defaults.object(forKey: Key.timedSince) as? Date ?? Date()
+        defaults.set(timedSince, forKey: Key.timedSince)
         session = savedSession()
         Self.current = self
         refresh()
         // The app tests can't run the Shortcuts automation.
         if Storage.isTest, UserDefaults.standard.bool(forKey: "sentByBlockedApp") { startUnlockSession() }
+        // Nor can they practise for weeks.
+        if Storage.isTest, UserDefaults.standard.bool(forKey: "samplePractice") { addSamplePractice() }
         // Nor can they sort a whole level, so all but one of its words can be known from the start.
         if Storage.isTest, let known = Level(rawValue: UserDefaults.standard.integer(forKey: "knownLevel")) {
             for word in WordSorter.unsorted(at: known, marks: marks, records: [:]).dropFirst() { mark(word.id, isKnown: true) }
@@ -361,6 +372,7 @@ final class AppModel {
         sentByBlockedApp = false
         if canResume(type, at: now) {
             isInSession = true
+            timeCurrentQuestion(from: now)
             return
         }
         var generator = SystemRandomNumberGenerator()
@@ -377,6 +389,7 @@ final class AppModel {
         }
         session = Session(type: type, entries: entries, now: now, using: &generator)
         isInSession = true
+        timeCurrentQuestion(from: now)
         saveSession()
     }
 
@@ -411,6 +424,7 @@ final class AppModel {
             context.insert(answer)
             stored = answer
         }
+        keepTime(at: now)
         lastMiss = verdict.isCorrect ? nil : Miss(exercise: exercise, typed: answer, wasFirstTry: isFirstTry, earlierRecord: earlier, answer: stored)
         advance(to: current, now: now)
         return verdict
@@ -454,14 +468,19 @@ final class AppModel {
         if next.isFinished { finishSession(now: now) }
     }
 
+    /// Called once the user has read the feedback, and moves on to the next question.
+    func continueSession(now: Date = Date()) { timeCurrentQuestion(from: now) }
+
     /// Called once the user has read the feedback on the last answer.
     func closeSession() {
+        stopTiming()
         if session?.isFinished == true { finishSession() }  // Saving the unlock failed; try again.
         if summary != nil { isInSession = false }
     }
 
     /// Leaving early earns nothing, but the session can be resumed for 10 minutes.
     func leaveSession(now: Date = Date()) {
+        stopTiming(at: now)
         isInSession = false
         session?.markLeft(at: now)
         saveSession()
@@ -470,13 +489,19 @@ final class AppModel {
 
     func wentToBackground(now: Date = Date()) {
         updateWidget(now: now)
+        unsavedTime += clock.stop(at: now)
+        saveTime(at: now)
         guard isInSession, session?.isFinished == false else { return }
         session?.markLeft(at: now)
         saveSession()
     }
 
     func returnedToFront(now: Date = Date()) {
-        if isInSession, let session, !session.isFinished, !session.canResume(at: now) { isInSession = false }
+        if isInSession, let session, !session.isFinished, !session.canResume(at: now) {
+            isInSession = false
+            timedActivity = nil
+        }
+        if timedActivity != nil { keepTime(at: now, startsClock: true) }
         refresh(now: now)
     }
 
@@ -496,6 +521,7 @@ final class AppModel {
         let key = Streak.dayKey(for: now)
         let existing = try? context.fetchCount(FetchDescriptor<StudyDay>(predicate: #Predicate { $0.key == key }))
         if existing == 0 { context.insert(StudyDay(key: key)) }
+        saveTime(at: now, finished: .section(finished.type.section))
         save()
 
         summary = Summary(
@@ -507,6 +533,81 @@ final class AppModel {
     }
 
     func closeSummary() { summary = nil }
+
+    // MARK: Practice time
+
+    /// Everything the page with the statistics shows.
+    func practiceReport() -> PracticeReport {
+        let times = ((try? context.fetch(FetchDescriptor<StoredPractice>())) ?? []).compactMap(\.time)
+        return PracticeReport(times: times, answers: recentAnswers(), timedSince: timedSince)
+    }
+
+    func startTiming(_ activity: PracticeActivity, at now: Date = Date()) {
+        stopTiming(at: now)
+        timedActivity = activity
+        clock.start(at: now)
+    }
+
+    /// Call at any sign that the user is busy, such as a letter typed.
+    func keepTime(at now: Date = Date(), startsClock: Bool = false) {
+        if startsClock { clock.start(at: now) } else { unsavedTime += clock.touch(at: now) }
+    }
+
+    func stopTiming(at now: Date = Date()) {
+        guard timedActivity != nil else { return }
+        unsavedTime += clock.stop(at: now)
+        saveTime(at: now)
+        timedActivity = nil
+    }
+
+    /// An exercise may already have begun when the sorting screen goes away.
+    func stopSorting() { if timedActivity == .sorting { stopTiming() } }
+
+    private func timeCurrentQuestion(from now: Date) {
+        guard let session, let exercise = session.current else { return }
+        startTiming(.section(Catalog.section(ofExercise: exercise.id) ?? session.type.section), at: now)
+    }
+
+    private func saveTime(at now: Date, finished: PracticeActivity? = nil) {
+        let day = Streak.dayKey(for: now)
+        if let timedActivity, unsavedTime > 0 { storedPractice(on: day, timedActivity).seconds += unsavedTime }
+        unsavedTime = 0
+        if let finished { storedPractice(on: day, finished).exercises += 1 }
+        do { try context.save() } catch { errorMessage = "Your progress could not be saved." }
+    }
+
+    private func storedPractice(on day: String, _ activity: PracticeActivity) -> StoredPractice {
+        let id = StoredPractice.id(day: day, activity: activity)
+        if let stored = try? context.fetch(FetchDescriptor<StoredPractice>(predicate: #Predicate { $0.id == id })).first { return stored }
+        let new = StoredPractice(day: day, activity: activity)
+        context.insert(new)
+        return new
+    }
+
+    /// Two months of made-up practice, for the app tests.
+    private func addSamplePractice() {
+        let sections = FrenchGateCore.Section.withContent
+        for back in 0..<60 where back % 7 != 3 {
+            let date = Calendar.current.date(byAdding: .day, value: -back, to: Date())!, day = Streak.dayKey(for: date)
+            for (index, section) in sections.enumerated() where (index + back) % 3 != 0 && section != .adverbs {
+                let stored = storedPractice(on: day, .section(section))
+                stored.seconds = Double((70 - back) * (sections.count - index) * (3 + back % 4)) / 3
+                stored.exercises = index % 2
+            }
+            storedPractice(on: day, .sorting).seconds = 50
+        }
+        for (index, section) in sections.enumerated() where section != .adverbs {
+            for level in Catalog.levels.prefix(4) where level.rawValue < 4 || index < 2 {
+                let entries = Catalog.entries(for: SessionType(section: section), level: level).filter { Catalog.level(ofExercise: $0.id) == level }
+                for (number, entry) in entries.prefix(20).enumerated() {
+                    let isRight = (number * 7 + index) % 20 < 21 - level.rawValue * 3 - index % 3
+                    context.insert(StoredAnswer(exerciseID: entry.id, date: Date() - Double(number * 40_000), correct: isRight))
+                }
+            }
+        }
+        save()
+        refresh()
+    }
 
     // MARK: Saving
 

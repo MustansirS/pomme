@@ -30,7 +30,9 @@ struct HomeView: View {
                 LevelPicker()
                 HStack(spacing: 12) {
                     Stat(value: model.progress.practised, label: "Practised")
-                    Stat(value: model.streak, label: "Day streak")
+                    NavigationLink { PracticeView() } label: { Stat(value: model.streak, label: "Day streak", opens: true) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("practice")
                 }
                 if model.progress.practised > 0 { ProgressPanel(progress: model.progress) }
                 NavigationLink { SkillsView() } label: { SkillsRow() }
@@ -218,10 +220,18 @@ private struct ProgressPanel: View {
 private struct Stat: View {
     let value: Int
     let label: String
+    /// Whether a tap shows more.
+    var opens = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value, format: .number).font(Theme.readout).foregroundStyle(Theme.text)
+            HStack {
+                Text(value, format: .number).font(Theme.readout).foregroundStyle(Theme.text)
+                if opens {
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").foregroundStyle(Theme.action).accessibilityHidden(true)
+                }
+            }
             Text(label).font(Theme.caption).foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

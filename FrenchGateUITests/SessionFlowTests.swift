@@ -969,6 +969,56 @@ final class SessionFlowTests: XCTestCase {
         screenshot("whats-new-again")
     }
 
+    func testPracticeTime() {
+        let practice = app.buttons["practice"], time = app.staticTexts["practice-time"]
+        app.launchArguments += ["-blockingOn", "NO"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        scroll(to: practice)
+        practice.tap()
+        XCTAssertTrue(appears(time))
+        XCTAssertEqual(time.label, "0 min")
+        screenshot("practice-empty")
+        goBack()
+
+        // One question, and the time it took.
+        open("nouns")
+        start("Le or la?")
+        answerCurrentWord()
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(appears(app.staticTexts["prompt"]))
+        app.buttons["Leave"].tap()
+        goBack()
+        scroll(to: practice)
+        practice.tap()
+        XCTAssertTrue(appears(time))
+        XCTAssertTrue(["under 1 min", "1 min"].contains(time.label), time.label)
+        let today = app.buttons.matching(identifier: "day").element(boundBy: 6), details = app.staticTexts["day-details"]
+        scroll(to: today)
+        today.tap()
+        XCTAssertTrue(details.label.contains("100% right first time. Nouns"), details.label)
+
+        // Two months of it.
+        app.launchArguments += ["-samplePractice", "YES", "-testRun", UUID().uuidString, "-level", "3"]
+        app.launch()
+        XCTAssertTrue(appears(app.buttons["Settings"], within: 10))
+        scroll(to: practice)
+        practice.tap()
+        XCTAssertTrue(appears(time))
+        let week = time.label
+        screenshot("practice-1")
+        app.buttons["30 days"].tap()
+        XCTAssertNotEqual(time.label, week)
+        XCTAssertEqual(app.buttons.matching(identifier: "day").count, 30)
+        screenshot("practice-2-month")
+        let verbs = app.descendants(matching: .any)["levels-verbs"].firstMatch
+        scroll(to: verbs)
+        verbs.tap()
+        XCTAssertTrue(app.staticTexts["mix"].label.hasPrefix("Verbs: new questions are now "), app.staticTexts["mix"].label)
+        app.swipeUp()
+        screenshot("practice-3-levels")
+    }
+
     func testSwitchingThemes() {
         app.launch()
         XCTAssertTrue(appears(app.buttons["Settings"], within: 10))

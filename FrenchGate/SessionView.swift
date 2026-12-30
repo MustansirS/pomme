@@ -194,6 +194,7 @@ struct SessionView: View {
                 .disabled(answered != nil || isListening)
                 // A field that can grow treats Return as a new line, so it is caught here.
                 .onChange(of: typed) { _, text in
+                    model.keepTime()
                     guard text.contains("\n") else { return }
                     typed = text.replacing("\n", with: "")
                     check(typed)
@@ -369,6 +370,7 @@ struct SessionView: View {
             typed = ""
             heardNothing = false
             fieldFocused = true
+            model.continueSession()
             readQuestion()
         }
     }

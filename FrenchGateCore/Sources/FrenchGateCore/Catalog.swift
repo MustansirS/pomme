@@ -60,7 +60,7 @@ public enum Catalog {
     }
 
     /// How hard a built-in exercise is. See `EntrySelector.difficulty`.
-    static func level(ofExercise id: String) -> Level? {
+    public static func level(ofExercise id: String) -> Level? {
         if id.contains("/link/") { return VerbLinks.level(ofExercise: id) }
         return id.hasPrefix("verb/") ? VerbCatalog.verb(ofExercise: id)?.level : levelByID[id]
     }
