@@ -108,6 +108,8 @@ enum Storage {
         ?? URL.applicationSupportDirectory.appending(path: "FrenchGate")
     nonisolated(unsafe) static let defaults = testRun.flatMap { UserDefaults(suiteName: "test-\($0)") } ?? .standard
     static let gate = FileGate(url: folder.appending(path: "unlock.json"))
+    /// Where the version whose news the user has seen is kept.
+    static let seenVersion = "seenVersion"
     static let sessionFile = folder.appending(path: "current-session.json")
 
     static func makeContainer() throws -> ModelContainer {
@@ -120,6 +122,8 @@ enum Storage {
     /// Adds the starter sessions the first time the app runs, and brings older data up to date.
     @MainActor
     static func addStarterData(to context: ModelContext) throws {
+        // Nothing is new to a new user.
+        if !defaults.bool(forKey: "addedStarterSessions") { defaults.set(WhatsNew.version, forKey: seenVersion) }
         try once("addedStarterSessions") {
             guard try context.fetchCount(FetchDescriptor<StoredSessionType>()) == 0 else { return }
             for (index, type) in SessionType.starters.enumerated() {

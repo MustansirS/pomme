@@ -18,7 +18,7 @@ The Android version is [androide](https://github.com/MustansirS/androide).
 
 ### Nine sections, five levels
 
-One switch on the home screen sets the level for the whole app, from A1 to C1. You see questions at your level and below. This is how many there are:
+One switch on the home screen sets the level for the whole app, from A1 to C1. Questions are a mix: about half at your level, most of the rest from the levels below, and now and then one from the level above. This is how many there are at each level, counting the easier ones:
 
 | Section | What you practise | A1 | A2 | B1 | B2 | C1 |
 |---|---|--:|--:|--:|--:|--:|
@@ -102,7 +102,7 @@ To stop blocking for a while, use the switch in the app's settings. The automati
 
 ## How it decides what to ask
 
-- **New material** comes from your own level first.
+- **New material** is about half from your own level. Most of the rest comes from the levels below, and at most one question in ten from the level above. *Être*, *avoir*, *aller* and *faire* come up more often than other verbs.
 - **Reviews** come back after a day, then less and less often. Something counts as *learned* once you have got it right three times over at least four days, or for a single word, as soon as you get it right on the first try.
 - **Skills** such as "Imparfait" or "Nouns: Gender" get a score in which recent answers count more. They are shared: missing the imparfait in Verbs also brings up sentences that use it.
 - **Lean towards**, in the exercise editor, sets the mix: balanced, weak spots, new material or reviews.
@@ -163,6 +163,18 @@ bash tools/test.sh OUTPUT_FOLDER SIMULATOR SIMULATOR SIMULATOR   # everything
 The second also uses the app in three simulators at once and builds it for the iPhone. `xcrun simctl list devices` lists the simulators' ids. Screenshots of most screens are saved with the results.
 
 GitHub runs all of them for every pull request and after every merge (`.github/workflows/tests.yml`). A new app test has to be added to one of the three lists in `tools/test.sh`, or the run stops and says so.
+
+## Versions
+
+The number says how much changed: **1.1.1** only repairs something, **1.2.0** adds something, and **2.0.0** is a very big change. The two apps are numbered separately.
+
+To make a new version:
+
+1. Add it at the top of `FrenchGateCore/Sources/FrenchGateCore/Resources/whats_new.md`, with a few lines on what changed, written for the people who use the app.
+2. Give **MARKETING_VERSION** the same number in Xcode: the **Version** of both targets, under **General**. A test fails if you forget.
+3. Merge it. Once all tests have passed, GitHub makes a release with the same notes.
+
+After an update, the app shows these notes once, with those of any version that was skipped. They can be read again in Settings.
 
 ## Limits
 

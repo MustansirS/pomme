@@ -37,9 +37,36 @@ final class SelectionTests: XCTestCase {
         XCTAssertTrue(EntrySelector.select(10, from: [], records: [:], now: now, using: &rng).isEmpty)
     }
 
-    func testNewMaterialComesFromTheHighestLevelFirst() {
-        let picked = EntrySelector.select(12, from: makeEntries(50) + makeEntries(10, level: .b1), records: [:], now: now, using: &rng)
-        XCTAssertEqual(picked.filter { $0.level == .b1 }.count, 10)
+    func testNewMaterialIsAMixOfLevels() {
+        for section in Section.withContent {
+            let type = SessionType(section: section) { if section == .verbs { $0.verbs.practice = [.conjugations] } }
+            let pool = Catalog.entries(for: type, level: .b1, looksAhead: true)
+            var counts: [Level: Int] = [:]
+            for _ in 0..<30 {
+                let picked = EntrySelector.select(10, from: pool, level: .b1, records: [:], now: now, using: &rng).map(EntrySelector.difficulty)
+                XCTAssertLessThanOrEqual(picked.count { $0 > .b1 }, 1, "at most one in ten is harder")
+                for level in picked { counts[level, default: 0] += 1 }
+            }
+            XCTAssertTrue((100...200).contains(counts[.b1]!), "\(section): \(counts)")
+            XCTAssertGreaterThan(counts[.a1]!, 30, "\(section): \(counts)")
+            XCTAssertGreaterThan(counts[.a2]!, 30, "\(section): \(counts)")
+            XCTAssertGreaterThan(counts[.b2] ?? 0, 0, "\(section): \(counts)")
+        }
+    }
+
+    func testTheMostUsefulVerbsComeUpOften() {
+        let pool = Catalog.entries(for: SessionType(section: .verbs) { $0.verbs.practice = [.conjugations] }, level: .b1, looksAhead: true)
+        let picked = (0..<30).flatMap { _ in EntrySelector.select(10, from: pool, level: .b1, records: [:], now: now, using: &rng) }
+        let verbs = picked.compactMap { VerbCatalog.verb(ofExercise: $0.id)?.infinitive }
+        XCTAssertGreaterThan(verbs.count { ["être", "avoir", "aller", "faire"].contains($0) }, 15)
+        // Harder verbs come in the tenses of the user's own level.
+        XCTAssertTrue(pool.allSatisfy { Tense(rawValue: $0.id.components(separatedBy: "/")[2])!.level <= .b1 })
+    }
+
+    func testHarderMaterialStaysRareWhenNothingElseIsLeft() {
+        let picked = EntrySelector.select(10, from: makeEntries(4) + makeEntries(50, level: .a2), level: .a1, records: [:], now: now, using: &rng)
+        XCTAssertEqual(picked.count { $0.level == .a2 }, 1)
+        XCTAssertEqual(picked.count, 5)
     }
 
     func testStrandsAndSectionsTakeTurns() {

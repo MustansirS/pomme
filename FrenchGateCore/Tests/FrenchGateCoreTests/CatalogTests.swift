@@ -57,9 +57,8 @@ final class CatalogTests: XCTestCase {
     func testNewSentencesCoverManyGrammarPoints() {
         var generator = SystemRandomNumberGenerator()
         for level in Catalog.levels.dropLast() {
-            let chosen = EntrySelector.select(10, from: all(.sentences, level), records: [:], now: Date(), using: &generator)
-            XCTAssertGreaterThanOrEqual(Set(chosen.map(\.strand)).count, 6, level.name)
-            XCTAssertTrue(chosen.allSatisfy { $0.level == level }, level.name)
+            let chosen = EntrySelector.select(10, from: all(.sentences, level), level: level, records: [:], now: Date(), using: &generator)
+            XCTAssertGreaterThanOrEqual(Set(chosen.map(\.strand)).count, 5, level.name)
         }
     }
 

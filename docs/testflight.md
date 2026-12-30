@@ -30,8 +30,9 @@
 
 ## Making a new version
 
-1. In Xcode, choose **Any iOS Device** at the top, then **Product › Archive**.
-2. In the window that opens, choose **Distribute App**, then the option for TestFlight and the App Store. Keep the suggested settings: Xcode raises the build number by itself.
-3. When Apple emails that it has been processed, open **TestFlight** in App Store Connect and add the new build to your group.
+1. Check that `whats_new.md` and the version number are up to date: see "Versions" in the [README](../README.md).
+2. In Xcode, choose **Any iOS Device** at the top, then **Product › Archive**.
+3. In the window that opens, choose **Distribute App**, then the option for TestFlight and the App Store. Keep the suggested settings: Xcode raises the build number by itself.
+4. When Apple emails that it has been processed, open **TestFlight** in App Store Connect and add the new build to your group.
 
 A version stops working 90 days after its upload. Updating keeps everyone's progress.

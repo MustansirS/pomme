@@ -57,3 +57,25 @@ jobs:
           name: app-tests-${{ matrix.lane }}
           path: ${{ runner.temp }}/results/run.*
           retention-days: 7
+
+  # A merge that brings a new version, with its notes in whats_new.md, becomes a release once all tests have passed.
+  release:
+    name: Release
+    needs: [logic, app]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      NOTES: FrenchGateCore/Sources/FrenchGateCore/Resources/whats_new.md
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          version=$(head -1 "$NOTES" | sed 's/^# *//')
+          if gh release view "v$version" >/dev/null 2>&1; then echo "Version $version is out already."; exit 0; fi
+          awk '/^# /{n++; next} n == 1' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "French Gate $version" --notes-file "$RUNNER_TEMP/notes.md"

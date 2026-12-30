@@ -300,11 +300,24 @@ public enum VerbCatalog {
         }
     }
 
-    static func entries(_ options: VerbOptions, level: Level) -> [Entry] {
+    /// Asked more often than other verbs, because so much else is built on them.
+    private static let essential: Set = ["être", "avoir", "aller", "faire"]
+    private static let common: Set = ["pouvoir", "vouloir", "devoir", "savoir", "venir", "prendre", "dire", "voir", "mettre"]
+
+    /// How much likelier a new question about this verb is than one about any other verb of its level.
+    static func weight(_ verb: Verb) -> Double {
+        essential.contains(verb.infinitive) ? 16 : common.contains(verb.infinitive) ? 4 : 1
+    }
+
+    /// - Parameters:
+    ///   - level: decides which tenses there are.
+    ///   - limit: the level of the hardest verbs, if not `level` too.
+    static func entries(_ options: VerbOptions, level: Level, limit: Level? = nil) -> [Entry] {
+        let limit = limit ?? level
         let tenses = options.activeTenses(at: level)
         let practice = options.practice
-        let links = practice.contains(.links) ? VerbLinks.entries(options.kinds, level: level) : []
-        return verbs.filter { $0.level <= level && $0.belongs(to: options.kinds) }.flatMap { verb -> [Entry] in
+        let links = practice.contains(.links) ? VerbLinks.entries(options.kinds, level: limit) : []
+        return verbs.filter { $0.level <= limit && $0.belongs(to: options.kinds) }.flatMap { verb -> [Entry] in
             var result: [Entry] = []
             if practice.contains(.infinitives) { result.append(infinitive(verb)) }
             if practice.contains(.pastParticiples) {

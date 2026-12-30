@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 O=$1; shift; SIMS=("$@"); mkdir -p "$O"; R=$(mktemp -d "$O/run.XXXX"); START=$SECONDS
 # Slowest tests first, spread so that the three simulators finish together.
 LANES=("testLevelAndTenseControls testLeavingEarnsNothingAndFinishingUnlocksAcrossRestart testSpeakerButtonAndReadingAloud testSpeakingTest testAWordStandsUnderEachOfItsTopics testThemesAreReadable"
-       "testSwitchingThemes testPracticeSessionDoesNotUnlock testSortingWords testSortingOneLevel testKnownWordsTest testWhatFollowsAVerb"
+       "testSwitchingThemes testWhatsNew testPracticeSessionDoesNotUnlock testSortingWords testSortingOneLevel testKnownWordsTest testWhatFollowsAVerb"
        "testMixedSession testSentByABlockedApp testAnsweringBySpeaking testWordsStillToLearn testLearningWithBlockingOff testFeedbackOnSentences testWeakSpotsAreFoundAndPractised testBlockingSwitchInSettings testGoingThroughKnownWords testWordOpensFromTheWidget testSetupScreenLeadsToShortcuts testDeOrDu testSentenceCreditIsShown")
 WANT=$(grep -c "func test" FrenchGateUITests/SessionFlowTests.swift)
 [ "$(wc -w <<< "${LANES[*]}" | tr -d ' ')" = "$WANT" ] || { echo "Every app test must be in exactly one lane in tools/test.sh."; exit 1; }

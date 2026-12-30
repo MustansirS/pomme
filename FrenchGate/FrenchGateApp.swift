@@ -43,6 +43,10 @@ struct RootView: View {
     /// Kept here so that leaving a session returns to the section it began in.
     @State private var path: [FrenchGateCore.Section] = []
 
+    private var showsNews: Bool {
+        !model.news.isEmpty && !model.isInSession && model.summary == nil && path.isEmpty && model.openedWord == nil
+    }
+
     var body: some View {
         @Bindable var model = model
         Group {
@@ -61,6 +65,10 @@ struct RootView: View {
         .preferredColorScheme(Theme.look.isDark ? .dark : .light)
         .onOpenURL { model.openWord(from: $0) }
         .sheet(item: $model.openedWord) { WordSheet(word: $0) }
+        .background {
+            // A view takes only one sheet. This one is never in the way of an exercise, or of a word opened from the widget.
+            Color.clear.sheet(isPresented: Binding(get: { showsNews }, set: { if !$0, showsNews { model.readNews() } })) { WhatsNewSheet(releases: model.news) }
+        }
         .alert("Something went wrong", isPresented: Binding(
             get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })
         ) {} message: { Text(model.errorMessage ?? "") }
