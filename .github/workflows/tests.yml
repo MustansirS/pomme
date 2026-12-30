@@ -1,0 +1,58 @@
+# Runs every test on GitHub's Macs, for each pull request and after each merge.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+
+jobs:
+  logic:
+    name: Logic tests and iPhone build
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Logic tests
+        run: swift test --package-path FrenchGateCore
+      - name: Build for the iPhone
+        run: xcodebuild build -quiet -project FrenchGate.xcodeproj -scheme FrenchGate -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+
+  app:
+    name: App tests (${{ matrix.lane }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: App tests
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          phone=$(xcrun simctl create "French Gate tests" com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro)
+          bash tools/test.sh "$RUNNER_TEMP/results" "$phone"
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-tests-${{ matrix.lane }}
+          path: ${{ runner.temp }}/results/run.*
+          retention-days: 7

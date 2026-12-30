@@ -1,5 +1,7 @@
 # Pomme: French Gate for iPhone
 
+[![Tests](https://github.com/MustansirS/pomme/actions/workflows/tests.yml/badge.svg)](https://github.com/MustansirS/pomme/actions/workflows/tests.yml)
+
 **Instagram and YouTube stay closed until you finish a short French exercise.** Finish one and both open for 15 minutes. You can also turn the blocking off and use the app just to learn French.
 
 Everything works offline and stays on the phone: no account, no server, no tracking, no third-party code. It is a personal app, installed from Xcode or shared through TestFlight.
@@ -159,6 +161,8 @@ bash tools/test.sh OUTPUT_FOLDER SIMULATOR SIMULATOR SIMULATOR   # everything
 ```
 
 The second also uses the app in three simulators at once and builds it for the iPhone. `xcrun simctl list devices` lists the simulators' ids. Screenshots of most screens are saved with the results.
+
+GitHub runs all of them for every pull request and after every merge (`.github/workflows/tests.yml`). A new app test has to be added to one of the three lists in `tools/test.sh`, or the run stops and says so.
 
 ## Limits
 
