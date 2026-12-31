@@ -325,9 +325,7 @@ struct SessionView: View {
     }
 
     private func alternatives(_ answered: Answered) -> [Alternative] {
-        // A missed word already shows all its meanings.
-        guard answered.exercise.isSentence || answered.verdict.isCorrect else { return [] }
-        return answered.exercise.alternatives(to: answered.matched)
+        answered.exercise.alternatives(to: answered.matched, isRight: answered.verdict.isCorrect)
     }
 
     private func check(_ text: String) {

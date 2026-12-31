@@ -28,6 +28,7 @@ struct HomeView: View {
                 }
                 SectionLabel("Your level").padding(.top, 4)
                 LevelPicker()
+                if let advice = model.levelAdvice, model.suggestsNextLevel() { NextLevelPanel(advice: advice, canPostpone: true) }
                 HStack(spacing: 12) {
                     Stat(value: model.progress.practised, label: "Practised")
                     NavigationLink { PracticeView() } label: { Stat(value: model.streak, label: "Day streak", opens: true) }

@@ -138,7 +138,7 @@ final class SentenceVariantTests: XCTestCase {
         XCTAssertTrue(shown.contains { ["Aimes-tu lire ?", "Est-ce que tu aimes lire ?"].contains($0.text) }, "\(shown)")
         XCTAssertFalse(shown.contains { $0.text == "Tu aimes lire ?" })
         XCTAssertLessThanOrEqual(shown.count, 4)
-        XCTAssertEqual(sentence("Je suis fatigué.", "I'm tired.").alternatives(to: "Je suis fatigué."), [], "only the ending would differ")
+        XCTAssertEqual(sentence("Je suis fatigué.", "I'm tired.").alternatives(to: "Je suis fatigué."), [Alternative(text: "Je suis fatiguée.", label: "if a woman is speaking")])
         let word = Entry(id: "word/x", section: .vocabulary, topic: "", level: nil, content: .translation(french: ["la voiture"], english: ["car", "automobile"], isSentence: false))
         XCTAssertEqual(word.exercise(toFrench: false).alternatives(to: "car").map(\.text), ["automobile"])
     }

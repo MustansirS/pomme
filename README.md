@@ -41,7 +41,8 @@ Each section comes with ready-made exercises, and you can change, delete or add 
 
 ### The rest
 
-- **Your progress** (tap your day streak) shows how long you practised in the last 7 or 30 days, per day and per section, and how much was right first time. It also shows how each level is going, and which mix of levels that gives you. Time stops counting when you leave the app or do nothing for a minute.
+- **Your progress** (tap your day streak) shows how long you practised in the last 7 or 30 days, per day and per section, and how much was right first time. It also shows how each level is going, and which mix of levels that gives you. A table counts how many questions you have answered and got right, for every section and level. Time stops counting when you leave the app or do nothing for a minute.
+- **Your next level**: once you are ready for it, the home screen offers it. "Not yet" puts it off for two weeks. *Your progress* always shows how close you are.
 - **Your skills** shows what is weak and what is strong, with an exercise made from your weak spots.
 - **Sort words** lets you swipe away words you already know, from all levels or from one you choose. Words you get right on the first try in practice join them. They come back only as an occasional check, or when you test yourself on them.
 - **Answer by speaking** (off until you turn it on in Settings) adds a microphone button wherever the answer is in French. It fills in the answer box and you check it yourself, so being misheard never counts against you. It goes by sound, so it can't tell "parle" from "parlent": what sounds right is written right.
@@ -102,6 +103,7 @@ To stop blocking for a while, use the switch in the app's settings. The automati
 ## How it decides what to ask
 
 - **New material** is a mix of levels that follows your answers, in each section separately. At first, about half comes from your own level, 45% from the levels below (mostly the nearest one) and 5% from the level above. When the easier questions go well, they shrink to about 15% (30% for verbs) and harder ones grow to at most 15% for vocabulary and 4% for grammar and sentences. When they go badly, they grow to 60% or more, and harder ones stop. Only your first answer to a question counts, and only the last 20 questions of each level. About one new conjugation in seven is of *être*, *avoir*, *aller* or *faire*.
+- **Ready for the next level** means at least 40 different questions at your level, 85% of them right, and no section below 70%. It looks at the last 20 questions of each section, and at your latest answer to each, so what you have learned since the first time counts. A section only counts against you after 10 questions.
 - **Reviews** come back after a day, then less and less often. Something counts as *learned* once you have got it right three times over at least four days, or for a single word, as soon as you get it right on the first try.
 - **Skills** such as "Imparfait" or "Nouns: Gender" get a score in which recent answers count more. They are shared: missing the imparfait in Verbs also brings up sentences that use it.
 - **Lean towards**, in the exercise editor, sets the mix: balanced, weak spots, new material or reviews.
@@ -116,6 +118,8 @@ To stop blocking for a while, use the switch in the app's settings. The automati
 | Strict | wrong | wrong | shown the written form |
 
 Verb and grammar forms must always be exact: *parle* is never accepted for *parlé*.
+
+**Masculine or feminine**: either is right for adjectives (*grand*, *grande*) and for words for people (*le voisin*, *la voisine*), because the English doesn't say which one is meant. The other form is shown after the answer, also for sentences (*je suis fatigué*, *je suis fatiguée*) and verb forms (*je suis allé*, *je suis allée*).
 
 For sentences, any correct wording should count. The app works out question forms, *tu* or *vous*, *nous* or *on*, and *je vais faire* or *je ferai*, and about 1,650 sentences have more answers added by hand. Slang words are marked as slang. When the app still misses a correct answer, **I was right** makes it count from then on.
 
@@ -145,6 +149,7 @@ It is written in Swift 6 with SwiftUI and SwiftData.
 | Change what follows a verb (*à*, *de* or nothing) | Edit `Resources/verb_links.tsv`. Its first lines explain the format |
 | Change the rules or questions of "De or du, à or au?" | Edit `Resources/article_rules.tsv`. Its first lines explain the format |
 | Change an example sentence | Edit `Resources/examples.tsv` |
+| Add an adjective or a word for a person | Add its forms for both genders to `Resources/genders.tsv` too, unless they are the same |
 | Mark a word as slang | Add it in `Slang.swift` |
 | Add a theme | A name in `Theme.swift`, colours and lettering in `Looks.swift`, scene and cast in `ThemePacks.swift`. It won't build until everything required is there |
 | Add pictures | `swift tools/add_pictures.swift FOLDER CATALOG "file name=name in app=size"` |
@@ -188,7 +193,6 @@ After an update, the app shows these notes once, with those of any version that 
 - Your own word lists, and multiple choice as a way to answer
 - Export and import of your progress
 - Listening exercises, and "listen and repeat"
-- A hint when you are ready for the next level
 - More questions at B1 and above, and C2
 
 ## Credits and licences

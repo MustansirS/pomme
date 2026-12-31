@@ -373,6 +373,28 @@ public enum VerbCatalog {
         }
     }
 
+    /// Forms that differ from `matched` only in their last word: "je suis allée" for "je suis allé", or "je paye" for "je paie".
+    static func otherForms(than matched: String, for exercise: Exercise) -> [Alternative] {
+        guard let verb = verb(ofExercise: exercise.id), let pronoun = exercise.id.split(separator: "/").last.flatMap({ Pronoun(rawValue: String($0)) }) else { return [] }
+        func split(_ text: String) -> (start: Substring, last: String) {
+            let end = text.lastIndex(of: " ").map(text.index(after:)) ?? text.startIndex
+            return (text[..<end], String(text[end...]))
+        }
+        let given = split(matched), forms = Verb.agreements(of: verb.forms.pastParticiple, with: pronoun)
+        let labels: [String?] = switch pronoun {
+        case .je: ["if you are a man", "if you are a woman"]
+        case .tu: ["to a man", "to a woman"]
+        case .nous: ["if there is a man among you", "if you are all women"]
+        case .vous: ["to a man", "to a woman", "to several people", "to several women"]
+        case .on: [nil, nil, "when on means we", "when on means we, all women"]
+        case .il, .elle, .ils, .elles: [nil]
+        }
+        let agrees = verb.usesEtre && forms.contains(given.last)
+        return exercise.accepted.map(split).filter { $0.start == given.start && $0.last != given.last && !given.last.hasSuffix("'\($0.last)") }.map { other in
+            Alternative(text: other.start + other.last, label: agrees ? forms.firstIndex(of: other.last).flatMap { labels[$0] } : nil)
+        }.filter { !agrees || $0.label != nil }
+    }
+
     private static func precision(_ answer: String, _ verb: Verb) -> Exercise.Precision {
         let last = answer.split { $0 == " " || $0 == "'" }.last.map(String.init) ?? answer
         let plain = AnswerChecker.fold(last)

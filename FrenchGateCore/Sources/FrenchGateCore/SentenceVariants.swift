@@ -45,7 +45,7 @@ enum SentenceVariants {
             var moved = [weToOn(tokens), swapThat(tokens)].compactMap { $0 }
             if saysWe, let we = onToWe(tokens) { moved.append(we) }
             if person == nil { moved += [tuToVous(tokens), vousToTu(tokens)].compactMap { $0 } }
-            moved += otherAgreements(tokens) + timeMoves(tokens) + swapTag(tokens)
+            moved += otherAgreements(tokens, saysWe: saysWe) + timeMoves(tokens) + swapTag(tokens)
             if saysWill { moved += [goingToWill(tokens), willToGoing(tokens)].compactMap { $0 } }
             for other in moved { add(other.text, style) }
         }
@@ -433,32 +433,41 @@ enum SentenceVariants {
     private static let masculine = Dictionary(feminine.map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
     private static let between: Set<String> = ["très", "si", "trop", "pas", "vraiment", "un", "peu", "bien", "toujours", "plus", "aussi", "assez", "déjà", "encore", "jamais", "presque", "tellement", "du", "à", "complètement", "extrêmement", "mal", "enfin", "juste", "tôt", "tard", "souvent"]
 
-    /// The person speaking or spoken to may be a man or a woman, and "vous" may be several people.
-    private static func otherAgreements(_ tokens: SentenceTokens) -> [SentenceTokens] {
-        let words = tokens.words
+    /// The word that describes whoever speaks or is spoken to, and who that is: 0 for je, 1 for tu, 3 for nous or on, 4 for vous.
+    private static func description(in words: [String], saysWe: Bool) -> (index: Int, row: Int)? {
         let etre: [String: Set<Int>] = ["suis": [0], "étais": [0, 1], "serai": [0], "serais": [0, 1], "sois": [0, 1], "es": [1], "seras": [1],
+                                        "sommes": [3], "étions": [3], "serons": [3], "serions": [3], "soyons": [3],
                                         "êtes": [4], "étiez": [4], "serez": [4], "seriez": [4], "soyez": [4]]
+        let etreWithOn: Set<String> = ["est", "était", "sera", "serait", "soit"]
         var targets: [(index: Int, row: Int)] = []
         for index in words.indices {
-            guard let allowed = etre[words[index]] else { continue }
-            let row: Int
+            let isOn = saysWe && etreWithOn.contains(words[index])
+            guard isOn || etre[words[index]] != nil else { continue }
+            let subject: String
             var cursor = index + 1
-            if cursor < words.count, let after = rows[String(words[cursor].dropFirst())], words[cursor].hasPrefix("-") {
-                row = after
+            if cursor < words.count, words[cursor].hasPrefix("-"), rows[String(words[cursor].dropFirst())] != nil {
+                subject = String(words[cursor].dropFirst())
                 cursor += 1
             } else {
                 var before = index - 1
                 while before > 0, clitics.contains(words[before]), !(["vous", "nous"].contains(words[before]) && !clitics.contains(words[before - 1])) { before -= 1 }
-                guard before >= 0, let subject = rows[words[before]] else { continue }
-                row = subject
+                guard before >= 0 else { continue }
+                subject = words[before]
             }
-            guard allowed.contains(row) else { continue }
-            while cursor < words.count, between.contains(words[cursor]) { cursor += 1 }
+            guard let person = rows[subject], isOn ? subject == "on" : etre[words[index]]!.contains(person) else { continue }
+            // "Un" only belongs to "un peu". Otherwise a noun follows, which has a gender of its own.
+            while cursor < words.count, between.contains(words[cursor]), words[cursor] != "un" || words.dropFirst(cursor + 1).first == "peu" { cursor += 1 }
             guard cursor < words.count else { continue }
-            targets.append((cursor, row))
+            targets.append((cursor, isOn ? 3 : person))
         }
         // One description at a time: two of them would have to change together.
-        guard targets.count == 1, let target = targets.first else { return [] }
+        return targets.count == 1 ? targets[0] : nil
+    }
+
+    /// The person speaking or spoken to may be a man or a woman, and "vous" may be several people.
+    private static func otherAgreements(_ tokens: SentenceTokens, saysWe: Bool) -> [SentenceTokens] {
+        let words = tokens.words
+        guard let target = description(in: words, saysWe: saysWe) else { return [] }
         let word = words[target.index]
         let after = target.index + 1 < words.count ? words[target.index + 1] : ""
         guard !["et", "ou"].contains(after), feminine[after] == nil, masculine[after] == nil else { return [] }
@@ -466,12 +475,47 @@ enum SentenceVariants {
         let singular = [word, String(word.dropLast())].first { feminine[$0] != nil || masculine[$0] != nil && (word == $0 || word.hasSuffix("s")) }
         guard let singular, let man = feminine[singular] != nil ? singular : masculine[singular], let woman = feminine[man] else { return [] }
         let men = man.hasSuffix("s") || man.hasSuffix("x") ? man : (man.hasSuffix("al") ? String(man.dropLast(2)) + "aux" : man + "s")
-        let options = target.row == 4 ? [man, woman, men, woman + "s"] : [man, woman]
+        let options = target.row == 4 ? [man, woman, men, woman + "s"] : target.row == 3 ? [men, woman + "s"] : [man, woman]
         return options.filter { $0 != word }.map {
             var other = words
             other[target.index] = $0
             return SentenceTokens(words: other)
         }
+    }
+
+    /// Of the wordings, one that differs from `matched` only in whether it is about men or women, and when to use it.
+    static func otherGender(than matched: String, among texts: [String]) -> Alternative? {
+        let words = SentenceTokens(matched).words
+        for text in texts {
+            let others = SentenceTokens(text).words
+            guard others.count == words.count else { continue }
+            let changed = words.indices.filter { words[$0] != others[$0] }
+            guard !changed.isEmpty else { continue }
+            let isFeminine = changed.allSatisfy { isFeminineForm(others[$0], of: words[$0]) }
+            guard isFeminine || changed.allSatisfy({ isFeminineForm(words[$0], of: others[$0]) }) else { continue }
+            let target = description(in: words, saysWe: true).flatMap { changed == [$0.index] ? $0 : nil }
+            let isPlural = target.map { others[$0.index].hasSuffix("s") && (!isFeminine || others[$0.index].hasSuffix("es")) } ?? false
+            let label = switch target?.row {
+            case 0: isFeminine ? "if a woman is speaking" : "if a man is speaking"
+            case 1: isFeminine ? "to a woman" : "to a man"
+            case 3: isFeminine ? "if you are all women" : "if there is a man among you"
+            case 4 where isPlural: isFeminine ? "to several women" : "to several people"
+            case 4: isFeminine ? "to a woman" : "to a man"
+            default: isFeminine ? "feminine" : "masculine"
+            }
+            return Alternative(text: text, label: label)
+        }
+        return nil
+    }
+
+    private static func isFeminineForm(_ word: String, of other: String) -> Bool {
+        // "J'aie" is another mood of "j'ai".
+        guard other != "ai" else { return false }
+        if word == other + "e" || feminine[other] == word || WordGender.feminine(of: other).contains(word) { return true }
+        // Several people: "allés" and "allées", "heureux" and "heureuses".
+        guard word.hasSuffix("es") else { return false }
+        return word == other + "es" && "sx".contains(other.last!) || other.hasSuffix("s") && isFeminineForm(String(word.dropLast()), of: String(other.dropLast()))
+            || other.hasSuffix("x") && feminine[other] == String(word.dropLast())
     }
 
     private static let times: [[String]] = [["hier"], ["demain"], ["aujourd'hui"], ["maintenant"], ["ce", "matin"], ["ce", "soir"], ["hier", "soir"], ["cet", "après-midi"], ["cette", "nuit"], ["cette", "semaine"]]

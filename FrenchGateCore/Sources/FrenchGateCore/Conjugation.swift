@@ -225,7 +225,7 @@ public struct Verb: Hashable, Identifiable, Sendable {
         return Set(tables + (forms.imperative ?? []) + [bare, forms.pastParticiple] + [forms.presentParticiple].compactMap { $0 })
     }
 
-    private static func agreements(of participle: String, with pronoun: Pronoun) -> [String] {
+    static func agreements(of participle: String, with pronoun: Pronoun) -> [String] {
         let m = participle, f = participle + "e"
         let ms = participle.hasSuffix("s") ? participle : participle + "s", fs = f + "s"
         switch pronoun {

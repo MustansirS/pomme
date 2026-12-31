@@ -10,18 +10,35 @@ public struct LevelReport: Sendable {
 
     private struct Tally { let right: Int, count: Int }
     private let tallies: [Section: [Level: Tally]]
+    /// The same for how the latest different questions went when they last came up, which also counts what was learned since the first time.
+    private let current: [Section: [Level: Tally]]
 
     public init(answers: [AnswerRecord] = []) {
-        var ids = Set<String>(), results: [Section: [Level: [Bool]]] = [:]
         // Later answers to the same question say how well it was remembered, not how hard its level is.
-        for answer in answers.sorted(by: { $0.date < $1.date }) where ids.insert(answer.exerciseID).inserted {
+        let sorted = answers.sorted { $0.date < $1.date }
+        tallies = Self.tallies(sorted).mapValues { $0.mapValues { Self.tally($0.suffix(Self.window)) } }
+        current = Self.tallies(sorted.reversed()).mapValues { $0.mapValues { Self.tally($0.prefix(Self.window)) } }
+    }
+
+    /// Whether the first answer to each question was right, by level.
+    private static func tallies(_ answers: [AnswerRecord]) -> [Section: [Level: [Bool]]] {
+        var ids = Set<String>(), results: [Section: [Level: [Bool]]] = [:]
+        for answer in answers where ids.insert(answer.exerciseID).inserted {
             guard let section = Catalog.section(ofExercise: answer.exerciseID), let level = Catalog.level(ofExercise: answer.exerciseID) else { continue }
             results[section, default: [:]][level, default: []].append(answer.correct)
         }
-        tallies = results.mapValues { $0.mapValues { all in
-            let latest = all.suffix(Self.window)
-            return Tally(right: latest.count { $0 }, count: latest.count)
-        } }
+        return results
+    }
+
+    private static func tally(_ results: ArraySlice<Bool>) -> Tally { Tally(right: results.count { $0 }, count: results.count) }
+
+    /// Whether it is time for the level above `own`. `nil` at the highest level.
+    public func advice(at own: Level) -> LevelAdvice? {
+        guard let next = Catalog.levels.first(where: { $0 > own }) else { return nil }
+        let sections = Section.withContent.compactMap { section in
+            current[section]?[own].map { LevelAdvice.Result(section: section, right: $0.right, count: $0.count) }
+        }
+        return LevelAdvice(level: own, next: next, sections: sections)
     }
 
     /// From 0 to 1.

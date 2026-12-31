@@ -1017,7 +1017,60 @@ final class SessionFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["mix"].label.hasPrefix("Verbs: new questions are now "), app.staticTexts["mix"].label)
         app.swipeUp()
         screenshot("practice-3-levels")
+        let all = app.descendants(matching: .any)["totals-all"].firstMatch
+        scroll(to: all)
+        XCTAssertTrue((all.value as? String ?? "").contains(" right of "), "\(all.value ?? "")")
+        screenshot("practice-4-totals")
     }
+
+    func testNextLevel() {
+        app.launchArguments += ["-blockingOn", "NO", "-samplePractice", "YES", "-level", "1"]
+        app.launch()
+        let advice = app.descendants(matching: .any)["next-level"].firstMatch
+        XCTAssertTrue(appears(advice, within: 10))
+        XCTAssertTrue(advice.label.hasPrefix("You are ready for A2"), advice.label)
+        screenshot("next-level-home")
+        app.buttons["Not yet"].tap()
+        XCTAssertTrue(advice.waitForNonExistence(timeout: 5))
+
+        // The page with the progress still offers it.
+        let practice = app.buttons["practice"]
+        scroll(to: practice)
+        practice.tap()
+        let move = app.buttons["Move up to A2"]
+        XCTAssertTrue(appears(app.staticTexts["practice-time"]))
+        scroll(to: move)
+        screenshot("next-level-page")
+        move.tap()
+        XCTAssertTrue(appears(advice))
+        XCTAssertFalse(advice.label.contains("ready for A2"), advice.label)
+        XCTAssertFalse(move.exists)
+        goBack()
+        for _ in 0..<4 where !app.buttons["Level A2"].isHittable { app.swipeDown() }
+        XCTAssertTrue(app.buttons["Level A2"].isSelected)
+    }
+
+    func testEitherGenderIsRight() {
+        app.launchArguments += ["-blockingOn", "NO", "-level", "1", "-startTopic", "Describing things"]
+        app.launch()
+        let feedback = app.descendants(matching: .any)["feedback"].firstMatch, others = app.descendants(matching: .any)["alternatives"].firstMatch
+        var seen = 0
+        for _ in 0..<10 where seen < 2 && !app.staticTexts["right first time"].exists {
+            // The feminine whenever there is one, and then a mistake.
+            let isMistake = seen == 1
+            let exercise = answerCurrentWord(wrongly: isMistake) { self.feminine[$0] ?? $0 }
+            if feminine[exercise.accepted[0]] != nil {
+                XCTAssertTrue(feedback.label.contains(isMistake ? "Not quite" : "Correct"), feedback.label)
+                XCTAssertTrue(appears(others))
+                XCTAssertTrue(others.label.contains(isMistake ? "feminine" : "masculine"), others.label)
+                screenshot(isMistake ? "gender-wrong" : "gender-right")
+                seen += 1
+            }
+            app.buttons["Continue"].tap()
+        }
+        XCTAssertEqual(seen, 2)
+    }
+    private let feminine = ["grand": "grande", "petit": "petite", "bon": "bonne", "vieux": "vieille", "nouveau": "nouvelle", "beau": "belle", "froid": "froide", "heureux": "heureuse", "cher": "chère"]
 
     func testSwitchingThemes() {
         app.launch()
