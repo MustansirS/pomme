@@ -20,14 +20,32 @@ extension Exercise {
     }
 
     /// A few other ways to say it that are worth seeing next to `matched`, the best first.
-    public func alternatives(to matched: String, limit: Int = 4) -> [Alternative] {
-        guard isTranslatedSentence || id.hasPrefix("word/") else { return [] }
-        let start = Self.group(matched, answerLanguage)
-        var shown: Set<String> = [start]
-        guard isTranslatedSentence, answerLanguage == .french else {
-            return variants.map(\.text).filter { shown.insert(Self.group($0, answerLanguage)).inserted }.prefix(limit).map { Alternative(text: $0, label: nil) }
+    /// - Parameter isRight: a missed word already shows all its translations, so only its other genders are left to tell.
+    public func alternatives(to matched: String, isRight: Bool = true, limit: Int = 4) -> [Alternative] {
+        if isTranslatedSentence, answerLanguage == .french {
+            let other = SentenceVariants.otherGender(than: matched, among: variants.filter { $0.style <= .casual }.map(\.text))
+            return otherWordings(than: matched, limit: other == nil ? limit : limit - 1) + [other].compactMap { $0 }
         }
+        if isTranslatedSentence { return others(than: matched, among: variants.map(\.text), limit: limit) }
+        if id.hasPrefix("word/") {
+            let genders = answerLanguage == .french ? WordGender.others(than: matched, in: accepted) : []
+            guard isRight else { return genders }
+            let known = Set(WordGender.withOthers([matched]))
+            return genders + others(than: matched, among: accepted.filter { !known.contains($0) }, limit: limit)
+        }
+        guard isRight, choices.isEmpty else { return [] }
+        if id.hasPrefix("verb/") { return VerbCatalog.otherForms(than: matched, for: self) }
+        // When every accepted answer is shown to someone who missed it, they are all worth seeing.
+        return answer == accepted.joined(separator: " / ") ? others(than: matched, among: accepted, limit: limit) : []
+    }
 
+    private func others(than matched: String, among texts: [String], limit: Int) -> [Alternative] {
+        var shown: Set<String> = [Self.group(matched, answerLanguage)]
+        return texts.filter { shown.insert(Self.group($0, answerLanguage)).inserted }.prefix(limit).map { Alternative(text: $0, label: nil) }
+    }
+
+    private func otherWordings(than matched: String, limit: Int) -> [Alternative] {
+        var shown: Set<String> = [Self.group(matched, answerLanguage)]
         let person = Self.person(matched), curated = Set(accepted)
         let words = Phrase.words(of: matched, language: .french)
         func closeness(_ variant: Variant) -> Double { AnswerDiff.distance(words, Phrase.words(of: variant.text, language: .french)) }

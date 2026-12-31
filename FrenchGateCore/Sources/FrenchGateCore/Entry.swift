@@ -81,13 +81,13 @@ public struct Entry: Hashable, Identifiable, Sendable {
         case let .translation(french, english, isSentence):
             // One version of a sentence is enough to read; a word shows all its meanings.
             func shown(_ texts: [String]) -> String { isSentence ? texts[0] : texts.joined(separator: " / ") }
-            let accepted = toFrench ? french : english
+            let accepted = toFrench ? (isSentence ? french : WordGender.withOthers(french)) : english
             return Exercise(
                 id: id,
                 instruction: toFrench ? "Translate into French" : "Translate into English",
                 prompt: shown(toFrench ? english : french),
                 detail: toFrench ? hint : nil,
-                answer: shown(accepted), accepted: accepted,
+                answer: shown(toFrench ? french : english), accepted: accepted,
                 answerLanguage: toFrench ? .french : .english, note: note, isSentence: isSentence)
         }
     }

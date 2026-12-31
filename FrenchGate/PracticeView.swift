@@ -5,6 +5,7 @@ import SwiftUI
 struct PracticeView: View {
     @Environment(AppModel.self) private var model
     @State private var report = PracticeReport()
+    @State private var totals = AnswerTotals()
     @State private var days = 7
     @State private var chosenDay: Date?
     @State private var now = Date()
@@ -27,8 +28,14 @@ struct PracticeView: View {
                 DayChart(days: shown, chosen: $chosenDay)
                 SectionLabel("Time per section").padding(.top, 12)
                 SectionChart(total: total)
+                if let advice = model.levelAdvice {
+                    SectionLabel("Your next level").padding(.top, 12)
+                    NextLevelPanel(advice: advice)
+                }
                 SectionLabel("How each level is going").padding(.top, 12)
                 LevelTable(levels: model.levels, own: model.level)
+                SectionLabel("Questions answered").padding(.top, 12)
+                TotalsTable(totals: totals, own: model.level)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -38,6 +45,7 @@ struct PracticeView: View {
         .onAppear {
             now = Date()
             report = model.practiceReport()
+            totals = model.answerTotals()
         }
     }
 }
@@ -192,6 +200,101 @@ private struct SectionChart: View {
     }
 }
 
+/// Whether it is time to move up, and what is still missing if not.
+struct NextLevelPanel: View {
+    @Environment(AppModel.self) private var model
+    let advice: LevelAdvice
+    /// On the home screen, where it comes up by itself.
+    var canPostpone = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(advice.title).font(Theme.heading).foregroundStyle(Theme.text)
+                Text(advice.text).font(Theme.body).foregroundStyle(Theme.text)
+                if advice.isReady {
+                    Text(note).font(Theme.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("next-level")
+            if advice.isReady {
+                Button("Move up to \(advice.next.name)") { model.level = advice.next }.buttonStyle(GateButtonStyle())
+                if canPostpone { Button("Not yet") { model.postponeNextLevel() }.buttonStyle(GateButtonStyle(kind: .outlined)) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+    }
+
+    private var note: String {
+        let few = advice.hardlyPractised.map(\.title)
+        return (few.isEmpty ? "" : "You have hardly practised this at \(advice.level.name): \(few.joined(separator: ", ")). ")
+            + "Easier questions keep coming back after you move up, and you can always go back."
+    }
+}
+
+private struct LevelNames: View {
+    let own: Level
+
+    var body: some View {
+        GridRow {
+            Text("").accessibilityHidden(true)
+            ForEach(Catalog.levels) { level in
+                Text(level.name).font(Theme.heading).foregroundStyle(Theme.text)
+                    .overlay(alignment: .bottom) { if level == own { Rectangle().fill(Theme.accent).frame(height: 3).offset(y: 2) } }
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.bottom, 4)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct TotalsTable: View {
+    let totals: AnswerTotals
+    let own: Level
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("How many you got right, out of all you ever answered. A question counts each time it comes up, but only your first try.")
+                .font(Theme.caption).foregroundStyle(Theme.muted)
+            Grid(alignment: .leading, horizontalSpacing: 3, verticalSpacing: 8) {
+                LevelNames(own: own)
+                ForEach(FrenchGateCore.Section.withContent) { row($0.shortTitle, $0) }
+                Rectangle().fill(Theme.text.opacity(0.16)).frame(height: 1).gridCellUnsizedAxes(.horizontal)
+                row("All", nil)
+            }
+        }
+        .panel()
+    }
+
+    private func row(_ name: String, _ section: FrenchGateCore.Section?) -> some View {
+        let counts = Catalog.levels.map { ($0, totals.count(section, $0)) }
+        let spoken = counts.filter { $0.1.all > 0 }.map { "\($0.name) \($1.right) right of \($1.all)" }
+        return GridRow {
+            Text(name).font(Theme.body).foregroundStyle(Theme.text).fixedSize().padding(.trailing, 6)
+            ForEach(counts, id: \.0) { _, count in
+                VStack(spacing: 0) {
+                    if count.all > 0 {
+                        Text("\(count.right)").font(Theme.caption.bold()).foregroundStyle(Theme.text)
+                        Text("of \(count.all)").font(Theme.caption).foregroundStyle(Theme.muted)
+                    } else {
+                        Text("–").font(Theme.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(section?.title ?? "All sections")
+        .accessibilityValue(spoken.isEmpty ? "none yet" : spoken.joined(separator: ", "))
+        .accessibilityIdentifier("totals-\(section?.rawValue ?? "all")")
+    }
+}
+
 private struct LevelTable: View {
     let levels: LevelReport
     let own: Level
@@ -202,16 +305,7 @@ private struct LevelTable: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("How many in 100 you get right the first time. Your level is underlined.").font(Theme.caption).foregroundStyle(Theme.muted)
             Grid(alignment: .leading, horizontalSpacing: 3, verticalSpacing: 3) {
-                GridRow {
-                    Text("").accessibilityHidden(true)
-                    ForEach(Catalog.levels) { level in
-                        Text(level.name).font(Theme.heading).foregroundStyle(Theme.text)
-                            .overlay(alignment: .bottom) { if level == own { Rectangle().fill(Theme.accent).frame(height: 3).offset(y: 2) } }
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .padding(.bottom, 4)
-                .accessibilityHidden(true)
+                LevelNames(own: own)
                 ForEach(FrenchGateCore.Section.withContent) { section in
                     GridRow {
                         Text(section.shortTitle).font(Theme.body).foregroundStyle(Theme.text).fixedSize().padding(.trailing, 6)

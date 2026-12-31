@@ -1,3 +1,9 @@
+# 1.4.0
+
+- **When to move up.** The app now tells you when you are ready for the next level. You need at least 40 different questions at your level, 85% of the latest ones right, and no section far behind. "Your progress" shows how close you are.
+- **Questions answered.** "Your progress" also counts how many questions you have answered and got right, for every section and level.
+- **Masculine or feminine.** Both are right now for adjectives, such as *grand* and *grande*, and for people, such as *le voisin* and *la voisine*. After your answer you see the other one, also for sentences and verb forms.
+
 # 1.3.0
 
 - **Your progress.** Tap your day streak to see how long you practised, on which days and in which sections. It also shows how each level is going, and which mix of levels you get because of it.

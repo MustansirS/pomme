@@ -55,8 +55,8 @@ enum VocabularyContent {
             le grand-père = grandfather
             l'oncle = uncle
             la tante = aunt
-            l'ami = friend (male)
-            le voisin = neighbour (male) / neighbor (male)
+            l'ami = friend
+            le voisin = neighbour / neighbor
             """),
         Topic(name: "Home", level: .a1, text: """
             la maison = house / home
@@ -232,8 +232,8 @@ enum VocabularyContent {
             le travail = work / job
             le bureau = office / desk
             la réunion = meeting
-            le collègue = colleague (male) / coworker (male)
-            le patron = boss (male)
+            le collègue = colleague / coworker
+            le patron = boss
             le métier = profession / trade
             l'entreprise = company / business
             le salaire = salary

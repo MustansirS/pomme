@@ -45,7 +45,7 @@ final class AppModel {
     }
 
     private enum Key {
-        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", verbLinks = "showsVerbLinks", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType", timedSince = "timedSince"
+        static let blocking = GateCheck.blockingKey, timeUpNotice = "timeUpNotice", readAloud = "readAnswersAloud", microphone = "answersBySpeaking", verbLinks = "showsVerbLinks", theme = "theme", level = "level", sortOnly = "sortOnlyLevel", unlockType = "unlockSessionType", timedSince = "timedSince", notYet = "nextLevelNotYet"
     }
 
     private let context: ModelContext
@@ -72,6 +72,10 @@ final class AppModel {
     private(set) var skills = SkillReport()
     /// How each level goes, which decides the mix of levels.
     private(set) var levels = LevelReport()
+    /// Whether it is time for the next level. `nil` at the highest one.
+    var levelAdvice: LevelAdvice? { levels.advice(at: level) }
+    /// When the user last put the next level off.
+    private var notYet: Date? { didSet { defaults.set(notYet, forKey: Key.notYet) } }
     private var clock = PracticeClock()
     /// What the time counts for now. Kept while the app is in the background.
     private var timedActivity: PracticeActivity?
@@ -112,11 +116,19 @@ final class AppModel {
         didSet {
             guard level != oldValue else { return }
             defaults.set(level.rawValue, forKey: Key.level)
+            notYet = nil
             // An unfinished session was built for the old level.
             discardSession()
             updateWidget()
         }
     }
+
+    /// Whether to bring up the next level without being asked. Not for two weeks after "Not yet".
+    func suggestsNextLevel(at now: Date = Date()) -> Bool {
+        levelAdvice?.isReady == true && notYet.map { now.timeIntervalSince($0) > 14 * 86400 } != false
+    }
+
+    func postponeNextLevel(at now: Date = Date()) { notYet = now }
 
     /// The one level whose words the user wants to sort. `nil` leaves the choice to `WordSorter`.
     var sortOnly: Level? { didSet { defaults.set(sortOnly?.rawValue, forKey: Key.sortOnly) } }
@@ -134,6 +146,7 @@ final class AppModel {
         level = Level(rawValue: defaults.integer(forKey: Key.level)) ?? .a1
         sortOnly = Level(rawValue: defaults.integer(forKey: Key.sortOnly))
         Theme.look = .saved(as: defaults.string(forKey: Key.theme))
+        notYet = defaults.object(forKey: Key.notYet) as? Date
         timedSince = defaults.object(forKey: Key.timedSince) as? Date ?? Date()
         defaults.set(timedSince, forKey: Key.timedSince)
         session = savedSession()
@@ -141,6 +154,10 @@ final class AppModel {
         refresh()
         // The app tests can't run the Shortcuts automation.
         if Storage.isTest, UserDefaults.standard.bool(forKey: "sentByBlockedApp") { startUnlockSession() }
+        // Nor can they wait for one kind of word to come up.
+        if Storage.isTest, let topic = UserDefaults.standard.string(forKey: "startTopic") {
+            startSession(SessionType(section: .vocabulary) { ($0.topics, $0.direction) = ([topic], .englishToFrench) })
+        }
         // Nor can they practise for weeks.
         if Storage.isTest, UserDefaults.standard.bool(forKey: "samplePractice") { addSamplePractice() }
         // Nor can they sort a whole level, so all but one of its words can be known from the start.
@@ -540,6 +557,10 @@ final class AppModel {
     func practiceReport() -> PracticeReport {
         let times = ((try? context.fetch(FetchDescriptor<StoredPractice>())) ?? []).compactMap(\.time)
         return PracticeReport(times: times, answers: recentAnswers(), timedSince: timedSince)
+    }
+
+    func answerTotals() -> AnswerTotals {
+        AnswerTotals(answers: ((try? context.fetch(FetchDescriptor<StoredAnswer>())) ?? []).map(\.record))
     }
 
     func startTiming(_ activity: PracticeActivity, at now: Date = Date()) {

@@ -104,4 +104,43 @@ final class LevelReportTests: XCTestCase {
             if name == "ready for more" { XCTAssertGreaterThan(shares[.b1]!, 0.6) }
         }
     }
+
+    func testReadyForTheNextLevel() {
+        func advice(_ results: [(Section, Int, Int)]) -> LevelAdvice { LevelReport(answers: results.flatMap { answers($0.0, .a2, right: $0.1, of: $0.2) }).advice(at: .a2)! }
+        XCTAssertTrue(advice([(.vocabulary, 19, 20), (.grammar, 16, 20)]).isReady)
+        XCTAssertEqual(advice([(.vocabulary, 19, 20), (.grammar, 16, 20)]).next, .b1)
+        XCTAssertEqual(advice([(.vocabulary, 19, 20), (.grammar, 16, 20)]).text, "You got 35 of your latest 40 A2 questions right, or 87%.")
+
+        let one = advice([(.vocabulary, 50, 50)])
+        XCTAssertFalse(one.isReady, "one section is not enough")
+        XCTAssertEqual(one.count, 20)
+        XCTAssertFalse(advice([(.vocabulary, 17, 20), (.grammar, 16, 20)]).isReady)
+
+        let weak = advice([(.vocabulary, 20, 20), (.nouns, 20, 20), (.grammar, 13, 20)])
+        XCTAssertFalse(weak.isReady)
+        XCTAssertEqual(weak.behind?.section, .grammar)
+        XCTAssertTrue(advice([(.vocabulary, 20, 20), (.nouns, 20, 20), (.grammar, 2, 4)]).isReady, "a few answers don't make a section weak")
+        XCTAssertFalse(advice([(.vocabulary, 20, 20), (.nouns, 20, 20)]).hardlyPractised.contains(.nouns))
+        XCTAssertTrue(advice([(.vocabulary, 20, 20), (.nouns, 20, 20), (.grammar, 2, 4)]).hardlyPractised.contains(.grammar))
+
+        XCTAssertNil(LevelReport().advice(at: .c1), "nothing comes after it")
+        XCTAssertNotNil(LevelReport().advice(at: .a1))
+    }
+
+    /// The mix goes by first answers, but whoever has learned the questions since then is ready.
+    func testAdviceGoesByWhatIsKnownNow() {
+        let first = answers(.vocabulary, .a1, right: 0, of: 20) + answers(.sentences, .a1, right: 0, of: 20)
+        let later = first.map { AnswerRecord(exerciseID: $0.exerciseID, date: $0.date + 86400, correct: true) }
+        let report = LevelReport(answers: first + later)
+        XCTAssertEqual(report.percentRight(.vocabulary, .a1), 0)
+        XCTAssertTrue(report.advice(at: .a1)!.isReady)
+        XCTAssertFalse(LevelReport(answers: later.map { AnswerRecord(exerciseID: $0.exerciseID, date: $0.date - 2 * 86400, correct: true) } + first).advice(at: .a1)!.isReady)
+    }
+
+    func testTotalsCountEveryAnswer() {
+        let some = answers(.vocabulary, .a1, right: 3, of: 5), totals = AnswerTotals(answers: some + some + answers(.verbs, .a1, right: 1, of: 2) + [AnswerRecord(exerciseID: "gone", date: now, correct: true)])
+        XCTAssertEqual(totals.count(.vocabulary, .a1), .init(right: 6, all: 10))
+        XCTAssertEqual(totals.count(nil, .a1), .init(right: 7, all: 12))
+        XCTAssertEqual(totals.count(.vocabulary, .b1), .init())
+    }
 }

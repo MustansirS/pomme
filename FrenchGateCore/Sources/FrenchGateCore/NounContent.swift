@@ -8,7 +8,7 @@ enum NounContent {
         A1 | maison | f | house / home
         A1 | livre | m | book
         A1 | voiture | f | car / automobile
-        A1 | ami | m | friend (male)
+        A1 | ami | m | friend
         A1 | école | f | school
         A1 | stylo | m | pen
         A1 | sac | m | bag
